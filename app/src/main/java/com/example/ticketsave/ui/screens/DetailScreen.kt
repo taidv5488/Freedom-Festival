@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -100,8 +101,7 @@ fun DetailScreen(
                 },
                 navigationIcon = {
                     IconButton(
-                        onClick = onBackClick,
-                        modifier = Modifier.padding(bottom = 2.dp)
+                        onClick = onBackClick
                     ) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
@@ -112,10 +112,9 @@ fun DetailScreen(
                     }
                 },
                 actions = {
-                    // Nút Chia Sẻ & Tym (Yêu thích) Đẩy Lên Cao Gọn Gàng
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier.padding(bottom = 4.dp, end = 4.dp)
+                        modifier = Modifier.padding(end = 4.dp)
                     ) {
                         IconButton(onClick = { shareTicketInfo(context, ticket) }) {
                             Icon(
@@ -137,7 +136,9 @@ fun DetailScreen(
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = SecondaryBlue
-                )
+                ),
+                windowInsets = WindowInsets(top = 0.dp),
+                modifier = Modifier.height(48.dp)
             )
         },
         bottomBar = {
@@ -165,15 +166,15 @@ fun DetailScreen(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(180.dp)
+                    .height(170.dp)
                     .background(
                         brush = Brush.verticalGradient(
                             colors = listOf(SecondaryBlue, PrimaryOrange)
                         )
                     )
-                    .padding(horizontal = 16.dp, vertical = 12.dp)
+                    .padding(horizontal = 16.dp, vertical = 8.dp)
             ) {
-                // Thẻ Tiết Kiệm % Nằm Cao Góc Trên Bên Phải
+                // Thẻ Tiết Kiệm % Nằm Nhô Cao Sát Góc Trên Bên Phải
                 if (ticket.discountPercent > 0) {
                     Box(
                         modifier = Modifier
