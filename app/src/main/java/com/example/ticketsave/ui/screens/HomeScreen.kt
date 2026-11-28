@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -146,18 +147,19 @@ fun HomeScreen(
             }
         }
 
-        // 5. Đang được quan tâm (Grid 2 cột với Ô Quảng Cáo Cố Định)
+        // 5. Đang được quan tâm (Grid 2 cột với Ô Hình Vuông 1:1 và So Le)
         item {
             SectionTitle(title = "Đang được quan tâm")
         }
 
-        // Hàng đầu tiên: Ô Quảng Cáo Cố Định (Rộng 1 cột, dài 220dp) + Vé Đầu Tiên
+        // Hàng đầu tiên: Ô Quảng Cáo (Bên Trái) + Vé Đầu Tiên
         item {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp),
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                verticalAlignment = Alignment.Top
             ) {
                 Box(modifier = Modifier.weight(1f)) {
                     FixedPromoAdGridCard(onPromoClick = { onCategoryClick("Tất cả") })
@@ -165,10 +167,11 @@ fun HomeScreen(
 
                 if (trendingTickets.isNotEmpty()) {
                     Box(modifier = Modifier.weight(1f)) {
-                        TrendingTicketCardGrid(
+                        TrendingTicketCardSquare(
                             ticket = trendingTickets[0],
                             onClick = { onTicketClick(trendingTickets[0]) },
-                            onToggleFavorite = { viewModel.toggleFavorite(trendingTickets[0]) }
+                            onToggleFavorite = { viewModel.toggleFavorite(trendingTickets[0]) },
+                            modifier = Modifier.padding(top = 12.dp) // So le nhẹ
                         )
                     }
                 } else {
@@ -178,7 +181,7 @@ fun HomeScreen(
             Spacer(modifier = Modifier.height(10.dp))
         }
 
-        // Các hàng tiếp theo: Danh sách vé còn lại (Cặp 2 ô)
+        // Các hàng tiếp theo: Danh sách vé hình vuông 1:1 arranged so le
         items(trendingTickets.drop(1).chunked(2)) { pair ->
             Row(
                 modifier = Modifier
@@ -188,7 +191,7 @@ fun HomeScreen(
                 verticalAlignment = Alignment.Top
             ) {
                 Box(modifier = Modifier.weight(1f)) {
-                    TrendingTicketCardGrid(
+                    TrendingTicketCardSquare(
                         ticket = pair[0],
                         onClick = { onTicketClick(pair[0]) },
                         onToggleFavorite = { viewModel.toggleFavorite(pair[0]) }
@@ -197,10 +200,11 @@ fun HomeScreen(
 
                 if (pair.size > 1) {
                     Box(modifier = Modifier.weight(1f)) {
-                        TrendingTicketCardGrid(
+                        TrendingTicketCardSquare(
                             ticket = pair[1],
                             onClick = { onTicketClick(pair[1]) },
-                            onToggleFavorite = { viewModel.toggleFavorite(pair[1]) }
+                            onToggleFavorite = { viewModel.toggleFavorite(pair[1]) },
+                            modifier = Modifier.padding(top = 12.dp) // Layout so le nghệ thuật
                         )
                     }
                 } else {
@@ -235,7 +239,7 @@ private fun FixedPromoAdGridCard(
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .height(220.dp)
+            .aspectRatio(1f) // Hình vuông 1:1
             .clickable(onClick = onPromoClick),
         shape = RoundedCornerShape(14.dp),
         elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
@@ -261,7 +265,7 @@ private fun FixedPromoAdGridCard(
                     .background(
                         brush = Brush.verticalGradient(
                             colors = listOf(Color.Transparent, Color.Black.copy(alpha = 0.8f)),
-                            startY = 60f
+                            startY = 40f
                         )
                     )
             )
@@ -269,62 +273,55 @@ private fun FixedPromoAdGridCard(
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(12.dp),
+                    .padding(10.dp),
                 verticalArrangement = Arrangement.SpaceBetween
             ) {
                 // Top Tag Badge
                 Box(
                     modifier = Modifier
-                        .clip(RoundedCornerShape(8.dp))
+                        .clip(RoundedCornerShape(6.dp))
                         .background(Color.White)
-                        .padding(horizontal = 8.dp, vertical = 4.dp)
+                        .padding(horizontal = 6.dp, vertical = 2.dp)
                 ) {
                     Text(
-                        text = "🔥 GIẢM 50% HOT",
+                        text = "🔥 GIẢM 50%",
                         color = Color(0xFFE11D48),
-                        fontSize = 10.sp,
+                        fontSize = 9.sp,
                         fontWeight = FontWeight.Bold
                     )
                 }
 
                 Column {
                     Text(
-                        text = "SĂN VÉ SIÊU HỢI",
+                        text = "SĂN VÉ HOT",
                         color = Color.Yellow,
-                        fontSize = 11.sp,
+                        fontSize = 10.sp,
                         fontWeight = FontWeight.Bold
                     )
                     Spacer(modifier = Modifier.height(2.dp))
                     Text(
-                        text = "Ưu đãi Concert & V-League tuần này!",
+                        text = "Concert & V-League tuần này!",
                         color = Color.White,
-                        fontSize = 13.sp,
+                        fontSize = 12.sp,
                         fontWeight = FontWeight.Bold,
-                        lineHeight = 17.sp,
+                        lineHeight = 15.sp,
                         maxLines = 2
                     )
-                    Spacer(modifier = Modifier.height(4.dp))
-                    Text(
-                        text = "Mã: TICKETSAVE50",
-                        color = Color.White.copy(alpha = 0.9f),
-                        fontSize = 10.sp,
-                        fontWeight = FontWeight.Medium
-                    )
 
-                    Spacer(modifier = Modifier.height(8.dp))
+                    Spacer(modifier = Modifier.height(6.dp))
 
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(10.dp))
+                            .clip(RoundedCornerShape(8.dp))
                             .background(Color.White)
-                            .padding(vertical = 6.dp),
+                            .padding(vertical = 5.dp),
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
-                            text = "NHẬN MÃ NGAY ➔",
+                            text = "MÃ: TICKETSAVE50 ➔",
                             color = Color(0xFFE11D48),
-                            fontSize = 11.sp,
+                            fontSize = 10.sp,
                             fontWeight = FontWeight.Bold
                         )
                     }
@@ -736,15 +733,16 @@ private fun NearYouTicketCard(
 }
 
 @Composable
-private fun TrendingTicketCardGrid(
+private fun TrendingTicketCardSquare(
     ticket: Ticket,
     onClick: () -> Unit,
-    onToggleFavorite: () -> Unit
+    onToggleFavorite: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
     Card(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
-            .height(200.dp)
+            .aspectRatio(1f) // Kích thước Hình Vuông 1:1 (Rộng == Cao)
             .clickable(onClick = onClick),
         shape = RoundedCornerShape(14.dp),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
@@ -766,7 +764,7 @@ private fun TrendingTicketCardGrid(
                     .background(
                         brush = Brush.verticalGradient(
                             colors = listOf(Color.Transparent, Color.Black.copy(alpha = 0.92f)),
-                            startY = 80f
+                            startY = 60f
                         )
                     )
             )
@@ -779,22 +777,14 @@ private fun TrendingTicketCardGrid(
                 Text(
                     text = ticket.title,
                     color = Color.White,
-                    fontSize = 13.sp,
+                    fontSize = 12.sp,
                     fontWeight = FontWeight.Bold,
-                    lineHeight = 17.sp,
+                    lineHeight = 16.sp,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis
                 )
 
-                Spacer(modifier = Modifier.height(4.dp))
-
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Default.CalendarToday, contentDescription = null, tint = Color.White, modifier = Modifier.size(10.dp))
-                    Spacer(modifier = Modifier.width(3.dp))
-                    Text(text = ticket.date, color = Color.White, fontSize = 10.sp)
-                }
-
-                Spacer(modifier = Modifier.height(2.dp))
+                Spacer(modifier = Modifier.height(3.dp))
 
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Default.LocationOn, contentDescription = null, tint = DiscountBadgeRed, modifier = Modifier.size(10.dp))
@@ -802,18 +792,18 @@ private fun TrendingTicketCardGrid(
                     Text(
                         text = ticket.location,
                         color = Color.White,
-                        fontSize = 10.sp,
+                        fontSize = 9.sp,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
                 }
 
-                Spacer(modifier = Modifier.height(4.dp))
+                Spacer(modifier = Modifier.height(3.dp))
 
                 Text(
                     text = "từ ${formatVnd(ticket.price)}",
                     color = Color.White,
-                    fontSize = 12.sp,
+                    fontSize = 11.sp,
                     fontWeight = FontWeight.Bold
                 )
             }
@@ -825,7 +815,7 @@ private fun TrendingTicketCardGrid(
                 modifier = Modifier
                     .align(Alignment.TopEnd)
                     .padding(8.dp)
-                    .size(20.dp)
+                    .size(18.dp)
                     .clickable(onClick = onToggleFavorite)
             )
         }
