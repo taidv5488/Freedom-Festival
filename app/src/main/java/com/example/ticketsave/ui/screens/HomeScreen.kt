@@ -146,17 +146,46 @@ fun HomeScreen(
             }
         }
 
-        // 5. Đang được quan tâm (Grid 2 cột)
+        // 5. Đang được quan tâm (Grid 2 cột với Ô Quảng Cáo Cố Định)
         item {
             SectionTitle(title = "Đang được quan tâm")
         }
 
-        items(trendingTickets.chunked(2)) { pair ->
+        // Hàng đầu tiên: Ô Quảng Cáo Cố Định (Rộng 1 cột, dài 220dp) + Vé Đầu Tiên
+        item {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp),
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Box(modifier = Modifier.weight(1f)) {
+                    FixedPromoAdGridCard(onPromoClick = { onCategoryClick("Tất cả") })
+                }
+
+                if (trendingTickets.isNotEmpty()) {
+                    Box(modifier = Modifier.weight(1f)) {
+                        TrendingTicketCardGrid(
+                            ticket = trendingTickets[0],
+                            onClick = { onTicketClick(trendingTickets[0]) },
+                            onToggleFavorite = { viewModel.toggleFavorite(trendingTickets[0]) }
+                        )
+                    }
+                } else {
+                    Spacer(modifier = Modifier.weight(1f))
+                }
+            }
+            Spacer(modifier = Modifier.height(10.dp))
+        }
+
+        // Các hàng tiếp theo: Danh sách vé còn lại (Cặp 2 ô)
+        items(trendingTickets.drop(1).chunked(2)) { pair ->
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                verticalAlignment = Alignment.Top
             ) {
                 Box(modifier = Modifier.weight(1f)) {
                     TrendingTicketCardGrid(
@@ -196,6 +225,112 @@ fun HomeScreen(
             },
             onDismiss = { showLocationDialog = false }
         )
+    }
+}
+
+@Composable
+private fun FixedPromoAdGridCard(
+    onPromoClick: () -> Unit = {}
+) {
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(220.dp)
+            .clickable(onClick = onPromoClick),
+        shape = RoundedCornerShape(14.dp),
+        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+    ) {
+        Box(modifier = Modifier.fillMaxSize()) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(
+                        brush = Brush.verticalGradient(
+                            colors = listOf(
+                                Color(0xFFFF2A7A),
+                                Color(0xFFFF6F00),
+                                Color(0xFFE11D48)
+                            )
+                        )
+                    )
+            )
+
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(
+                        brush = Brush.verticalGradient(
+                            colors = listOf(Color.Transparent, Color.Black.copy(alpha = 0.8f)),
+                            startY = 60f
+                        )
+                    )
+            )
+
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(12.dp),
+                verticalArrangement = Arrangement.SpaceBetween
+            ) {
+                // Top Tag Badge
+                Box(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(8.dp))
+                        .background(Color.White)
+                        .padding(horizontal = 8.dp, vertical = 4.dp)
+                ) {
+                    Text(
+                        text = "🔥 GIẢM 50% HOT",
+                        color = Color(0xFFE11D48),
+                        fontSize = 10.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+
+                Column {
+                    Text(
+                        text = "SĂN VÉ SIÊU HỢI",
+                        color = Color.Yellow,
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Spacer(modifier = Modifier.height(2.dp))
+                    Text(
+                        text = "Ưu đãi Concert & V-League tuần này!",
+                        color = Color.White,
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.Bold,
+                        lineHeight = 17.sp,
+                        maxLines = 2
+                    )
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        text = "Mã: TICKETSAVE50",
+                        color = Color.White.copy(alpha = 0.9f),
+                        fontSize = 10.sp,
+                        fontWeight = FontWeight.Medium
+                    )
+
+                    Spacer(modifier = Modifier.height(8.dp))
+
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(10.dp))
+                            .background(Color.White)
+                            .padding(vertical = 6.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = "NHẬN MÃ NGAY ➔",
+                            color = Color(0xFFE11D48),
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                }
+            }
+        }
     }
 }
 
