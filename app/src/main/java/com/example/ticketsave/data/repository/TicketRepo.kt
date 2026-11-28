@@ -2,7 +2,6 @@ package com.example.ticketsave.data.repository
 
 import android.util.Log
 import com.example.ticketsave.data.api.ApiFootballClient
-import com.example.ticketsave.data.api.LaLigaMatchesData
 import com.example.ticketsave.data.api.PublicOpenApiClient
 import com.example.ticketsave.data.api.TicketApiClient
 import com.example.ticketsave.data.model.Artist
@@ -24,6 +23,7 @@ class TicketRepo {
     private var remoteTickets = mutableListOf<Ticket>()
     private var remoteArtists = mutableListOf<Artist>()
     private val bookedTicketsList = mutableListOf<BookedTicket>()
+    private val realtimeDbManager = RealtimeDatabaseManager()
 
     suspend fun fetchTicketsFromApi(query: String = "", category: String = "Tất cả"): List<Ticket> = withContext(Dispatchers.IO) {
         val fetchedList = mutableListOf<Ticket>()
@@ -41,15 +41,7 @@ class TicketRepo {
             Log.e("TicketRepo", "Lỗi mạng / HTTP khi gọi OpenFootball Public API", e)
         }
 
-        // 2. Kết nối La Liga Matches (Real Madrid, Real Betis, FC Barcelona)
-        try {
-            val laLigaMatches = LaLigaMatchesData.getSpanishLaLigaMatches()
-            fetchedList.addAll(laLigaMatches)
-        } catch (e: Exception) {
-            Log.e("TicketRepo", "Lỗi nạp La Liga Matches", e)
-        }
-
-        // 3. Kết nối API-Football (v3.football.api-sports.io - V.League 1 mùa 2024)
+        // 2. Kết nối API-Football (v3.football.api-sports.io - V.League 1 mùa 2024)
         try {
             val fbResponse = ApiFootballClient.api.getFixtures(leagueId = 340, season = 2024)
             val fbTickets = fbResponse.response?.map { it.toDomainModel() } ?: emptyList()
@@ -63,7 +55,7 @@ class TicketRepo {
             Log.e("TicketRepo", "Lỗi mạng / HTTP khi gọi API-Football", e)
         }
 
-        // 4. Kết nối TicketSave REST API Endpoint
+        // 3. Kết nối TicketSave REST API Endpoint
         try {
             val genericDtos = TicketApiClient.apiService.getEvents(category = category, query = query)
             val genericTickets = genericDtos.map { it.toDomainModel() }
@@ -163,6 +155,10 @@ class TicketRepo {
             qrCodeData = qrData
         )
         bookedTicketsList.add(0, bookedTicket)
+
+        // Đồng bộ dữ liệu đơn vé đặt trực tiếp lên Firebase Realtime Database
+        realtimeDbManager.saveBookingToRealtimeDb(bookedTicket)
+
         return bookedTicket
     }
 
