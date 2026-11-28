@@ -94,32 +94,45 @@ fun DetailScreen(
                     Text(
                         text = "Chi tiết vé",
                         fontWeight = FontWeight.Bold,
+                        fontSize = 18.sp,
                         color = Color.White
                     )
                 },
                 navigationIcon = {
-                    IconButton(onClick = onBackClick) {
+                    IconButton(
+                        onClick = onBackClick,
+                        modifier = Modifier.padding(bottom = 2.dp)
+                    ) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = "Back",
-                            tint = Color.White
+                            tint = Color.White,
+                            modifier = Modifier.size(22.dp)
                         )
                     }
                 },
                 actions = {
-                    IconButton(onClick = { shareTicketInfo(context, ticket) }) {
-                        Icon(
-                            imageVector = Icons.Default.Share,
-                            contentDescription = "Share Ticket",
-                            tint = Color.White
-                        )
-                    }
-                    IconButton(onClick = { viewModel.toggleFavorite(ticket) }) {
-                        Icon(
-                            imageVector = if (ticket.isFavorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
-                            contentDescription = "Favorite",
-                            tint = if (ticket.isFavorite) DiscountBadgeRed else Color.White
-                        )
+                    // Nút Chia Sẻ & Tym (Yêu thích) Đẩy Lên Cao Gọn Gàng
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.padding(bottom = 4.dp, end = 4.dp)
+                    ) {
+                        IconButton(onClick = { shareTicketInfo(context, ticket) }) {
+                            Icon(
+                                imageVector = Icons.Default.Share,
+                                contentDescription = "Share Ticket",
+                                tint = Color.White,
+                                modifier = Modifier.size(22.dp)
+                            )
+                        }
+                        IconButton(onClick = { viewModel.toggleFavorite(ticket) }) {
+                            Icon(
+                                imageVector = if (ticket.isFavorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
+                                contentDescription = "Favorite",
+                                tint = if (ticket.isFavorite) DiscountBadgeRed else Color.White,
+                                modifier = Modifier.size(22.dp)
+                            )
+                        }
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -152,14 +165,32 @@ fun DetailScreen(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(200.dp)
+                    .height(180.dp)
                     .background(
                         brush = Brush.verticalGradient(
                             colors = listOf(SecondaryBlue, PrimaryOrange)
                         )
                     )
-                    .padding(20.dp)
+                    .padding(horizontal = 16.dp, vertical = 12.dp)
             ) {
+                // Thẻ Tiết Kiệm % Nằm Cao Góc Trên Bên Phải
+                if (ticket.discountPercent > 0) {
+                    Box(
+                        modifier = Modifier
+                            .align(Alignment.TopEnd)
+                            .clip(RoundedCornerShape(8.dp))
+                            .background(DiscountBadgeRed)
+                            .padding(horizontal = 10.dp, vertical = 4.dp)
+                    ) {
+                        Text(
+                            text = "Tiết kiệm ${ticket.discountPercent}%",
+                            color = Color.White,
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                }
+
                 Column(
                     modifier = Modifier.align(Alignment.BottomStart)
                 ) {
@@ -172,35 +203,19 @@ fun DetailScreen(
                         Text(
                             text = ticket.category,
                             color = Color.White,
-                            fontSize = 12.sp,
+                            fontSize = 11.sp,
                             fontWeight = FontWeight.Bold
                         )
                     }
-                    Spacer(modifier = Modifier.height(8.dp))
+                    Spacer(modifier = Modifier.height(6.dp))
                     Text(
                         text = ticket.title,
                         color = Color.White,
-                        fontSize = 20.sp,
+                        fontSize = 19.sp,
                         fontWeight = FontWeight.Bold,
+                        lineHeight = 24.sp,
                         maxLines = 2
                     )
-                }
-
-                if (ticket.discountPercent > 0) {
-                    Box(
-                        modifier = Modifier
-                            .align(Alignment.TopEnd)
-                            .clip(RoundedCornerShape(8.dp))
-                            .background(DiscountBadgeRed)
-                            .padding(horizontal = 10.dp, vertical = 4.dp)
-                    ) {
-                        Text(
-                            text = "Tiết kiệm ${ticket.discountPercent}%",
-                            color = Color.White,
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.Bold
-                        )
-                    }
                 }
             }
 
