@@ -1,5 +1,6 @@
 package com.example.ticketsave.ui.screens
 
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.background
@@ -33,6 +34,7 @@ import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Map
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Remove
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -105,6 +107,13 @@ fun DetailScreen(
                     }
                 },
                 actions = {
+                    IconButton(onClick = { shareTicketInfo(context, ticket) }) {
+                        Icon(
+                            imageVector = Icons.Default.Share,
+                            contentDescription = "Share Ticket",
+                            tint = Color.White
+                        )
+                    }
                     IconButton(onClick = { viewModel.toggleFavorite(ticket) }) {
                         Icon(
                             imageVector = if (ticket.isFavorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
@@ -312,9 +321,30 @@ fun DetailScreen(
                         )
                     }
 
+                    // Share Event Button
+                    Spacer(modifier = Modifier.height(10.dp))
+                    OutlinedButton(
+                        onClick = { shareTicketInfo(context, ticket) },
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(12.dp),
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = PrimaryOrange)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Share,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(
+                            text = "Chia Sẻ Thông Tin Vé Này 📤",
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+
                     // Official Bandsintown Ticket URL Button
                     if (ticket.ticketUrl.isNotBlank()) {
-                        Spacer(modifier = Modifier.height(12.dp))
+                        Spacer(modifier = Modifier.height(10.dp))
                         OutlinedButton(
                             onClick = {
                                 val urlUri = Uri.parse(ticket.ticketUrl)
@@ -484,6 +514,24 @@ fun DetailScreen(
             }
         )
     }
+}
+
+private fun shareTicketInfo(context: Context, ticket: Ticket) {
+    val shareText = """
+        🎫 Săn vé '${ticket.title}' trên ứng dụng TicketSave!
+        🗓️ Thời gian: ${ticket.date} • ${ticket.time}
+        📍 Địa điểm: ${ticket.location}
+        💰 Mức giá từ: ${formatVnd(ticket.price)}
+        
+        👉 Đặt vé ngay tại: ${ticket.ticketUrl.ifBlank { "https://ticketsave.vn/events/${ticket.id}" }}
+    """.trimIndent()
+
+    val intent = Intent(Intent.ACTION_SEND).apply {
+        type = "text/plain"
+        putExtra(Intent.EXTRA_SUBJECT, ticket.title)
+        putExtra(Intent.EXTRA_TEXT, shareText)
+    }
+    context.startActivity(Intent.createChooser(intent, "Chia sẻ vé '${ticket.title}' qua"))
 }
 
 @Composable
