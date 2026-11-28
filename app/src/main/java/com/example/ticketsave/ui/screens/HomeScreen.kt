@@ -146,16 +146,38 @@ fun HomeScreen(
             }
         }
 
-        // 5. Đang được quan tâm (Vertical List)
+        // 5. Đang được quan tâm (Grid 2 cột)
         item {
             SectionTitle(title = "Đang được quan tâm")
         }
-        items(trendingTickets) { ticket ->
-            TrendingTicketCard(
-                ticket = ticket,
-                onClick = { onTicketClick(ticket) },
-                onToggleFavorite = { viewModel.toggleFavorite(ticket) }
-            )
+
+        items(trendingTickets.chunked(2)) { pair ->
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Box(modifier = Modifier.weight(1f)) {
+                    TrendingTicketCardGrid(
+                        ticket = pair[0],
+                        onClick = { onTicketClick(pair[0]) },
+                        onToggleFavorite = { viewModel.toggleFavorite(pair[0]) }
+                    )
+                }
+
+                if (pair.size > 1) {
+                    Box(modifier = Modifier.weight(1f)) {
+                        TrendingTicketCardGrid(
+                            ticket = pair[1],
+                            onClick = { onTicketClick(pair[1]) },
+                            onToggleFavorite = { viewModel.toggleFavorite(pair[1]) }
+                        )
+                    }
+                } else {
+                    Spacer(modifier = Modifier.weight(1f))
+                }
+            }
             Spacer(modifier = Modifier.height(10.dp))
         }
     }
@@ -579,7 +601,7 @@ private fun NearYouTicketCard(
 }
 
 @Composable
-private fun TrendingTicketCard(
+private fun TrendingTicketCardGrid(
     ticket: Ticket,
     onClick: () -> Unit,
     onToggleFavorite: () -> Unit
@@ -587,8 +609,7 @@ private fun TrendingTicketCard(
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp)
-            .height(135.dp)
+            .height(200.dp)
             .clickable(onClick = onClick),
         shape = RoundedCornerShape(14.dp),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
@@ -598,19 +619,19 @@ private fun TrendingTicketCard(
                 modifier = Modifier
                     .fillMaxSize()
                     .background(
-                        brush = Brush.horizontalGradient(
-                            colors = listOf(PrimaryOrange.copy(alpha = 0.8f), SecondaryBlue.copy(alpha = 0.8f))
+                        brush = Brush.verticalGradient(
+                            colors = listOf(PrimaryOrange.copy(alpha = 0.85f), SecondaryBlue.copy(alpha = 0.85f))
                         )
                     )
             )
-            
+
             Box(
                 modifier = Modifier
                     .fillMaxSize()
                     .background(
                         brush = Brush.verticalGradient(
-                            colors = listOf(Color.Transparent, Color.Black.copy(alpha = 0.88f)),
-                            startY = 25f
+                            colors = listOf(Color.Transparent, Color.Black.copy(alpha = 0.92f)),
+                            startY = 80f
                         )
                     )
             )
@@ -618,61 +639,58 @@ private fun TrendingTicketCard(
             Column(
                 modifier = Modifier
                     .align(Alignment.BottomStart)
-                    .padding(14.dp)
+                    .padding(10.dp)
             ) {
                 Text(
                     text = ticket.title,
                     color = Color.White,
-                    fontSize = 15.sp,
+                    fontSize = 13.sp,
                     fontWeight = FontWeight.Bold,
-                    maxLines = 1,
+                    lineHeight = 17.sp,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis
                 )
-                
-                Spacer(modifier = Modifier.height(6.dp))
-                
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Default.CalendarToday, contentDescription = null, tint = Color.White, modifier = Modifier.size(12.dp))
-                    Spacer(modifier = Modifier.width(4.dp))
-                    Text(text = ticket.date, color = Color.White, fontSize = 11.sp)
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Icon(Icons.Outlined.AccessTime, contentDescription = null, tint = Color.White, modifier = Modifier.size(12.dp))
-                    Spacer(modifier = Modifier.width(4.dp))
-                    Text(text = ticket.time, color = Color.White, fontSize = 11.sp)
-                }
-                
+
                 Spacer(modifier = Modifier.height(4.dp))
-                
+
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Default.LocationOn, contentDescription = null, tint = DiscountBadgeRed, modifier = Modifier.size(11.dp))
-                    Spacer(modifier = Modifier.width(4.dp))
+                    Icon(Icons.Default.CalendarToday, contentDescription = null, tint = Color.White, modifier = Modifier.size(10.dp))
+                    Spacer(modifier = Modifier.width(3.dp))
+                    Text(text = ticket.date, color = Color.White, fontSize = 10.sp)
+                }
+
+                Spacer(modifier = Modifier.height(2.dp))
+
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Default.LocationOn, contentDescription = null, tint = DiscountBadgeRed, modifier = Modifier.size(10.dp))
+                    Spacer(modifier = Modifier.width(3.dp))
                     Text(
-                        text = "${ticket.location} - ${ticket.distance}",
+                        text = ticket.location,
                         color = Color.White,
-                        fontSize = 11.sp,
+                        fontSize = 10.sp,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
                 }
-                
+
                 Spacer(modifier = Modifier.height(4.dp))
-                
+
                 Text(
                     text = "từ ${formatVnd(ticket.price)}",
                     color = Color.White,
-                    fontSize = 14.sp,
+                    fontSize = 12.sp,
                     fontWeight = FontWeight.Bold
                 )
             }
-            
+
             Icon(
                 imageVector = if (ticket.isFavorite) Icons.Default.Star else Icons.Default.StarBorder,
                 contentDescription = "Favorite",
                 tint = if (ticket.isFavorite) PrimaryOrange else Color.White,
                 modifier = Modifier
-                    .align(Alignment.BottomEnd)
-                    .padding(14.dp)
-                    .size(22.dp)
+                    .align(Alignment.TopEnd)
+                    .padding(8.dp)
+                    .size(20.dp)
                     .clickable(onClick = onToggleFavorite)
             )
         }
