@@ -141,9 +141,12 @@ class TicketViewModel(
     }
 
     private fun filterTickets() {
+        val q = _searchQuery.value.trim()
+        val cat = if (q.isNotBlank()) "Tất cả" else _selectedCategory.value
+
         var list = repository.getTickets(
-            query = _searchQuery.value,
-            category = _selectedCategory.value
+            query = q,
+            category = cat
         )
         val loc = _selectedLocation.value
         if (loc.isNotBlank() && loc != "Tất cả địa điểm") {
