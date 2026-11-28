@@ -321,27 +321,6 @@ fun DetailScreen(
                         )
                     }
 
-                    // Share Event Button
-                    Spacer(modifier = Modifier.height(10.dp))
-                    OutlinedButton(
-                        onClick = { shareTicketInfo(context, ticket) },
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(12.dp),
-                        colors = ButtonDefaults.outlinedButtonColors(contentColor = PrimaryOrange)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Share,
-                            contentDescription = null,
-                            modifier = Modifier.size(18.dp)
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(
-                            text = "Chia Sẻ Thông Tin Vé Này 📤",
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.Bold
-                        )
-                    }
-
                     // Official Bandsintown Ticket URL Button
                     if (ticket.ticketUrl.isNotBlank()) {
                         Spacer(modifier = Modifier.height(10.dp))
