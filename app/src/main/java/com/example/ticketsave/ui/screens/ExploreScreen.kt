@@ -25,16 +25,12 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.ConfirmationNumber
 import androidx.compose.material.icons.filled.Event
-import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.FlightTakeoff
-import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Movie
 import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.PersonAdd
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.SportsSoccer
-import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -58,7 +54,6 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -145,10 +140,9 @@ fun ExploreScreen(
                 items(tickets, key = { it.id }) { ticket ->
                     BandsintownConcertCard(
                         ticket = ticket,
-                        onClick = { onTicketClick(ticket) },
-                        onToggleFavorite = { viewModel.toggleFavorite(ticket) }
+                        onClick = { onTicketClick(ticket) }
                     )
-                    Spacer(modifier = Modifier.height(14.dp))
+                    Spacer(modifier = Modifier.height(8.dp))
                 }
             }
         }
@@ -299,13 +293,13 @@ private fun BandsintownHeader(onBackClick: (() -> Unit)? = null) {
 
             Column {
                 Text(
-                    text = "TicketSave Search",
-                    fontSize = 20.sp,
+                    text = "Khám Phá & Tìm Kiếm Vé",
+                    fontSize = 18.sp,
                     fontWeight = FontWeight.Bold,
                     color = Color.White
                 )
                 Text(
-                    text = "Theo dõi nghệ sĩ & Vé Bóng đá API-Football",
+                    text = "Đồng bộ vé trực tiếp từ Bandsintown & API-Football",
                     fontSize = 12.sp,
                     color = Color.White.copy(alpha = 0.85f)
                 )
@@ -327,13 +321,12 @@ private fun SearchBarSection(
         OutlinedTextField(
             value = query,
             onValueChange = onQueryChange,
-            modifier = Modifier.fillMaxWidth(),
-            placeholder = { Text("Tìm nghệ sĩ, trận bóng đá V-League...", fontSize = 14.sp) },
+            placeholder = { Text("Nhập từ khóa (vd: Sơn Tùng, Real Madrid...)", fontSize = 13.sp, color = TextSecondary) },
             leadingIcon = {
                 Icon(
                     imageVector = Icons.Default.Search,
                     contentDescription = "Search",
-                    tint = SecondaryBlue
+                    tint = PrimaryOrange
                 )
             },
             trailingIcon = {
@@ -348,12 +341,13 @@ private fun SearchBarSection(
                 }
             },
             singleLine = true,
+            modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(16.dp),
             colors = OutlinedTextFieldDefaults.colors(
-                focusedContainerColor = MaterialTheme.colorScheme.surface,
-                unfocusedContainerColor = MaterialTheme.colorScheme.surface,
                 focusedBorderColor = PrimaryOrange,
-                unfocusedBorderColor = Color.LightGray.copy(alpha = 0.6f)
+                unfocusedBorderColor = Color.LightGray.copy(alpha = 0.6f),
+                focusedContainerColor = MaterialTheme.colorScheme.surface,
+                unfocusedContainerColor = MaterialTheme.colorScheme.surface
             )
         )
     }
@@ -366,26 +360,12 @@ private fun ArtistsTrackSection(
     onArtistClick: (Artist) -> Unit
 ) {
     Column(modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp)) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 8.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                text = "Nghệ Sĩ Nổi Bật (Bandsintown API)",
-                fontSize = 15.sp,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onBackground
-            )
-            Text(
-                text = "Xem tất cả",
-                fontSize = 12.sp,
-                color = SecondaryBlue,
-                fontWeight = FontWeight.Bold
-            )
-        }
+        Text(
+            text = "Nghệ Sĩ Nổi Bật (Bandsintown)",
+            fontSize = 15.sp,
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
+        )
 
         LazyRow(
             contentPadding = PaddingValues(horizontal = 16.dp),
@@ -410,47 +390,43 @@ private fun ArtistTrackCard(
 ) {
     Card(
         modifier = Modifier
-            .width(140.dp)
-            .height(170.dp)
+            .width(130.dp)
             .clickable(onClick = onArtistClick),
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
         Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(12.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.SpaceBetween
+            modifier = Modifier.padding(12.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            // Avatar
             Box(
                 modifier = Modifier
-                    .size(48.dp)
+                    .size(52.dp)
                     .clip(CircleShape)
-                    .background(SecondaryBlue.copy(alpha = 0.15f)),
+                    .background(SecondaryBlue.copy(alpha = 0.1f)),
                 contentAlignment = Alignment.Center
             ) {
-                Text(text = artist.avatarEmoji, fontSize = 24.sp)
+                Text(text = artist.avatarEmoji, fontSize = 28.sp)
             }
 
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(
-                    text = artist.name,
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.Bold,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-                Text(
-                    text = "${formatCompactNumber(artist.trackerCount)} Fans",
-                    fontSize = 10.sp,
-                    color = TextSecondary
-                )
-            }
+            Spacer(modifier = Modifier.height(8.dp))
 
-            // Track Button
+            Text(
+                text = artist.name,
+                fontSize = 13.sp,
+                fontWeight = FontWeight.Bold,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+
+            Text(
+                text = "${formatCompactNumber(artist.trackerCount)} Fans",
+                fontSize = 11.sp,
+                color = TextSecondary,
+                modifier = Modifier.padding(bottom = 8.dp)
+            )
+
             if (artist.isTracking) {
                 Button(
                     onClick = onToggleTrack,
@@ -544,224 +520,45 @@ private fun CategoryFilterSection(
     }
 }
 
+// Card Tối Giản Cho Màn Hình Tìm Kiếm: CHỈ HIỂN THỊ TÊN VÀ GIÁ VÉ
 @Composable
 private fun BandsintownConcertCard(
     ticket: Ticket,
-    onClick: () -> Unit,
-    onToggleFavorite: () -> Unit
+    onClick: () -> Unit
 ) {
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp)
+            .padding(horizontal = 16.dp, vertical = 2.dp)
             .clickable(onClick = onClick),
-        shape = RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape(14.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
-        Column {
-            // Header Image / Banner
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(120.dp)
-                    .background(
-                        brush = Brush.horizontalGradient(
-                            colors = listOf(SecondaryBlue, PrimaryOrange)
-                        )
-                    )
-                    .padding(12.dp)
-            ) {
-                // Category Tag
-                Box(
-                    modifier = Modifier
-                        .align(Alignment.TopStart)
-                        .clip(RoundedCornerShape(8.dp))
-                        .background(Color.Black.copy(alpha = 0.4f))
-                        .padding(horizontal = 8.dp, vertical = 4.dp)
-                ) {
-                    Text(
-                        text = ticket.category,
-                        color = Color.White,
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.Medium
-                    )
-                }
-
-                // Favorite Button
-                IconButton(
-                    onClick = onToggleFavorite,
-                    modifier = Modifier
-                        .align(Alignment.TopEnd)
-                        .size(32.dp)
-                        .clip(CircleShape)
-                        .background(Color.White)
-                ) {
-                    Icon(
-                        imageVector = if (ticket.isFavorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
-                        contentDescription = "Favorite",
-                        tint = if (ticket.isFavorite) DiscountBadgeRed else TextSecondary,
-                        modifier = Modifier.size(18.dp)
-                    )
-                }
-
-                // Rating & Solds
-                Row(
-                    modifier = Modifier
-                        .align(Alignment.BottomStart)
-                        .clip(RoundedCornerShape(10.dp))
-                        .background(Color.White)
-                        .padding(horizontal = 8.dp, vertical = 3.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Star,
-                        contentDescription = null,
-                        tint = PrimaryOrange,
-                        modifier = Modifier.size(12.dp)
-                    )
-                    Spacer(modifier = Modifier.width(3.dp))
-                    Text(
-                        text = "${ticket.rating}",
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = Color.Black
-                    )
-                }
-            }
-
-            // Concert details
-            Column(modifier = Modifier.padding(14.dp)) {
-                // Artist Header
-                if (ticket.artistName.isNotEmpty()) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(text = ticket.artistAvatar, fontSize = 16.sp)
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Text(
-                            text = ticket.artistName,
-                            fontSize = 13.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = SecondaryBlue
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(
-                            text = "• ${formatCompactNumber(ticket.trackerCount)} Fans",
-                            fontSize = 11.sp,
-                            color = TextSecondary
-                        )
-                    }
-                    Spacer(modifier = Modifier.height(4.dp))
-                }
-
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(14.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
                 Text(
                     text = ticket.title,
-                    fontSize = 16.sp,
+                    fontSize = 14.sp,
                     fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurface,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis
                 )
-
-                // Lineup Pill Tags (Bandsintown Lineup)
-                if (ticket.lineup.isNotEmpty()) {
-                    Spacer(modifier = Modifier.height(6.dp))
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(text = "Lineup:", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = TextSecondary)
-                        ticket.lineup.take(3).forEach { artistName ->
-                            Box(
-                                modifier = Modifier
-                                    .clip(RoundedCornerShape(6.dp))
-                                    .background(Color.LightGray.copy(alpha = 0.25f))
-                                    .padding(horizontal = 6.dp, vertical = 2.dp)
-                            ) {
-                                Text(
-                                    text = artistName,
-                                    fontSize = 10.sp,
-                                    color = MaterialTheme.colorScheme.onSurface
-                                )
-                            }
-                        }
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(8.dp))
-
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        imageVector = Icons.Default.LocationOn,
-                        contentDescription = null,
-                        tint = TextSecondary,
-                        modifier = Modifier.size(14.dp)
-                    )
-                    Spacer(modifier = Modifier.width(4.dp))
-                    Text(
-                        text = "${ticket.location} - ${ticket.distance}",
-                        fontSize = 12.sp,
-                        color = TextSecondary,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
-
-                Spacer(modifier = Modifier.height(4.dp))
-
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        imageVector = Icons.Default.Event,
-                        contentDescription = null,
-                        tint = TextSecondary,
-                        modifier = Modifier.size(14.dp)
-                    )
-                    Spacer(modifier = Modifier.width(4.dp))
-                    Text(
-                        text = "${ticket.date} • ${ticket.time}",
-                        fontSize = 12.sp,
-                        color = TextSecondary
-                    )
-                }
-
-                Spacer(modifier = Modifier.height(12.dp))
-
-                // Price & Offer Status
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Column {
-                        if (ticket.originalPrice > ticket.price) {
-                            Text(
-                                text = formatVnd(ticket.originalPrice),
-                                fontSize = 11.sp,
-                                color = TextSecondary,
-                                textDecoration = TextDecoration.LineThrough
-                            )
-                        }
-                        Text(
-                            text = formatVnd(ticket.price),
-                            fontSize = 17.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = PrimaryOrange
-                        )
-                    }
-
-                    Box(
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(12.dp))
-                            .background(PrimaryOrange)
-                            .padding(horizontal = 16.dp, vertical = 8.dp)
-                    ) {
-                        Text(
-                            text = "Đặt Vé",
-                            color = Color.White,
-                            fontSize = 13.sp,
-                            fontWeight = FontWeight.Bold
-                        )
-                    }
-                }
             }
+
+            Text(
+                text = formatVnd(ticket.price),
+                fontSize = 14.sp,
+                fontWeight = FontWeight.Bold,
+                color = PrimaryOrange
+            )
         }
     }
 }
@@ -776,23 +573,23 @@ private fun EmptyStateView() {
         verticalArrangement = Arrangement.Center
     ) {
         Icon(
-            imageVector = Icons.Default.MusicNote,
+            imageVector = Icons.Default.Event,
             contentDescription = null,
             tint = Color.LightGray,
             modifier = Modifier.size(64.dp)
         )
         Spacer(modifier = Modifier.height(16.dp))
         Text(
-            text = "Không tìm thấy Concert hoặc Trận Bóng Đá",
+            text = "Không tìm thấy vé phù hợp",
             fontSize = 16.sp,
-            fontWeight = FontWeight.SemiBold,
-            color = TextSecondary
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.onBackground
         )
+        Spacer(modifier = Modifier.height(6.dp))
         Text(
-            text = "Thử tìm theo tên đội bóng (Hà Nội FC, Nam Định, Man Utd...) hoặc nghệ sĩ khác",
-            fontSize = 12.sp,
-            color = Color.Gray,
-            modifier = Modifier.padding(top = 4.dp)
+            text = "Thử tìm từ khóa khác như 'Sơn Tùng', 'V-League', 'Mỹ Đình'...",
+            fontSize = 13.sp,
+            color = TextSecondary
         )
     }
 }
@@ -803,11 +600,16 @@ private fun getCategoryIcon(category: String): ImageVector {
         "Bóng đá" -> Icons.Default.SportsSoccer
         "Âm nhạc" -> Icons.Default.MusicNote
         "Rạp phim" -> Icons.Default.Movie
+        "Sự kiện" -> Icons.Default.Event
         "Du lịch" -> Icons.Default.FlightTakeoff
         "Thể thao" -> Icons.Default.SportsSoccer
-        "Sự kiện" -> Icons.Default.Event
         else -> Icons.Default.ConfirmationNumber
     }
+}
+
+fun formatVnd(amount: Double): String {
+    val formatter = NumberFormat.getCurrencyInstance(Locale("vi", "VN"))
+    return formatter.format(amount)
 }
 
 private fun formatCompactNumber(number: Int): String {
@@ -816,9 +618,4 @@ private fun formatCompactNumber(number: Int): String {
         number >= 1_000 -> String.format(Locale.US, "%.1fK", number / 1_000.0)
         else -> number.toString()
     }
-}
-
-fun formatVnd(amount: Double): String {
-    val formatter = NumberFormat.getCurrencyInstance(Locale("vi", "VN"))
-    return formatter.format(amount)
 }
