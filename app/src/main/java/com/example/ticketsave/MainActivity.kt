@@ -177,6 +177,18 @@ fun MainAppScreen(
                 onBackClick = { showLoginScreen = false },
                 modifier = Modifier.padding(innerPadding)
             )
+        } else if (currentTicket != null) {
+            // Ưu tiên hiển thị Màn hình Chi Tiết Vé (DetailScreen) lập tức khi chọn vé!
+            DetailScreen(
+                ticket = currentTicket,
+                viewModel = ticketViewModel,
+                onBackClick = { ticketViewModel.selectTicket(null) },
+                onGoToMyTickets = {
+                    ticketViewModel.selectTicket(null)
+                    currentTab = NavigationTab.TICKETS
+                },
+                modifier = Modifier.padding(innerPadding)
+            )
         } else if (showMapScreen) {
             MapScreen(
                 viewModel = ticketViewModel,
@@ -191,20 +203,10 @@ fun MainAppScreen(
             ExploreScreen(
                 viewModel = ticketViewModel,
                 onTicketClick = { ticket ->
+                    showSearchScreen = false
                     ticketViewModel.selectTicket(ticket)
                 },
                 onBackClick = { showSearchScreen = false },
-                modifier = Modifier.padding(innerPadding)
-            )
-        } else if (currentTicket != null) {
-            DetailScreen(
-                ticket = currentTicket,
-                viewModel = ticketViewModel,
-                onBackClick = { ticketViewModel.selectTicket(null) },
-                onGoToMyTickets = {
-                    ticketViewModel.selectTicket(null)
-                    currentTab = NavigationTab.TICKETS
-                },
                 modifier = Modifier.padding(innerPadding)
             )
         } else {
