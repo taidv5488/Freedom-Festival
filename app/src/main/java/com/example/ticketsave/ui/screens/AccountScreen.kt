@@ -1,9 +1,5 @@
 package com.example.ticketsave.ui.screens
 
-import android.content.ClipData
-import android.content.ClipboardManager
-import android.content.Context
-import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -31,7 +27,6 @@ import androidx.compose.material.icons.automirrored.filled.Login
 import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.filled.AccountBalanceWallet
 import androidx.compose.material.icons.filled.AddPhotoAlternate
-import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.CreditCard
 import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.Edit
@@ -43,7 +38,6 @@ import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Phone
 import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.VpnKey
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -74,7 +68,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -95,7 +88,6 @@ fun AccountScreen(
     val context = LocalContext.current
     val user by viewModel.user.collectAsState()
     val currentLanguage by viewModel.language.collectAsState()
-    val fcmToken by viewModel.fcmToken.collectAsState()
     val isDarkMode by viewModel.isDarkMode.collectAsState()
 
     var showEditProfileDialog by remember { mutableStateOf(false) }
@@ -103,7 +95,6 @@ fun AccountScreen(
     var showPaymentDialog by remember { mutableStateOf(false) }
     var showLogoutConfirmDialog by remember { mutableStateOf(false) }
     var showHelpDialog by remember { mutableStateOf(false) }
-    var showFcmTokenDialog by remember { mutableStateOf(false) }
     var notificationsEnabled by remember { mutableStateOf(true) }
 
     Column(
@@ -252,18 +243,6 @@ fun AccountScreen(
 
             HorizontalDivider(color = Color.LightGray.copy(alpha = 0.3f), modifier = Modifier.padding(start = 68.dp))
 
-            // FCM Token Item
-            SettingsItem(
-                icon = Icons.Default.VpnKey,
-                title = "Mã Token FCM Push Notification",
-                subtitle = "Xem & Chép mã FCM",
-                iconTint = PrimaryOrange,
-                onClick = {
-                    viewModel.fetchFcmToken()
-                    showFcmTokenDialog = true
-                }
-            )
-
             SettingsItem(
                 icon = Icons.Default.Language,
                 title = "Ngôn ngữ",
@@ -293,7 +272,7 @@ fun AccountScreen(
             SettingsItem(
                 icon = Icons.Default.Settings,
                 title = "Phiên bản ứng dụng",
-                subtitle = "v1.2.0 (Bandsintown Live)",
+                subtitle = "v1.2.0 (Live)",
                 iconTint = TextSecondary,
                 showArrow = false,
                 onClick = {}
@@ -352,52 +331,6 @@ fun AccountScreen(
         }
 
         Spacer(modifier = Modifier.height(32.dp))
-    }
-
-    // FCM Token Dialog
-    if (showFcmTokenDialog) {
-        AlertDialog(
-            onDismissRequest = { showFcmTokenDialog = false },
-            title = { Text("Firebase FCM Registration Token", fontWeight = FontWeight.Bold, fontSize = 16.sp) },
-            text = {
-                Column {
-                    Text("Dùng mã token này để gửi thông báo Test từ Firebase Console:", fontSize = 12.sp, color = TextSecondary)
-                    Spacer(modifier = Modifier.height(10.dp))
-                    Card(
-                        shape = RoundedCornerShape(8.dp),
-                        colors = CardDefaults.cardColors(containerColor = Color(0xFFF1F5F9))
-                    ) {
-                        Text(
-                            text = fcmToken,
-                            fontSize = 11.sp,
-                            fontFamily = FontFamily.Monospace,
-                            modifier = Modifier.padding(10.dp),
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                    }
-                }
-            },
-            confirmButton = {
-                Button(
-                    onClick = {
-                        val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                        val clip = ClipData.newPlainText("FCM_TOKEN", fcmToken)
-                        clipboard.setPrimaryClip(clip)
-                        Toast.makeText(context, "Đã sao chép mã Token FCM!", Toast.LENGTH_SHORT).show()
-                    },
-                    colors = ButtonDefaults.buttonColors(containerColor = PrimaryOrange)
-                ) {
-                    Icon(Icons.Default.ContentCopy, contentDescription = null, modifier = Modifier.size(16.dp))
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text("Sao Chép Token", color = Color.White, fontWeight = FontWeight.Bold)
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { showFcmTokenDialog = false }) {
-                    Text("Đóng", color = TextSecondary)
-                }
-            }
-        )
     }
 
     // Edit Profile Dialog
