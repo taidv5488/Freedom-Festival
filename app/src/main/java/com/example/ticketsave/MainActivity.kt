@@ -7,6 +7,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ConfirmationNumber
 import androidx.compose.material.icons.filled.Explore
@@ -23,6 +24,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -45,6 +47,7 @@ import com.example.ticketsave.ui.theme.TicketSaveTheme
 import com.example.ticketsave.viewmodel.TicketViewModel
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.messaging.FirebaseMessaging
+import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
 
@@ -112,6 +115,9 @@ fun MainAppScreen(
     var showMapScreen by remember { mutableStateOf(false) }
     val selectedTicket by ticketViewModel.selectedTicket.collectAsState()
 
+    val homeLazyListState = rememberLazyListState()
+    val coroutineScope = rememberCoroutineScope()
+
     Scaffold(
         bottomBar = {
             // Hide bottom bar when viewing DetailScreen, LoginScreen, SearchScreen or MapScreen
@@ -125,7 +131,16 @@ fun MainAppScreen(
                         val isSelected = currentTab == tab
                         NavigationBarItem(
                             selected = isSelected,
-                            onClick = { currentTab = tab },
+                            onClick = {
+                                if (currentTab == tab && tab == NavigationTab.HOME) {
+                                    // Bấm lại nút "Trang chủ" khi đang ở Trang chủ -> Trượt mượt về đầu trang
+                                    coroutineScope.launch {
+                                        homeLazyListState.animateScrollToItem(0)
+                                    }
+                                } else {
+                                    currentTab = tab
+                                }
+                            },
                             icon = {
                                 Icon(
                                     imageVector = tab.icon,
@@ -205,6 +220,7 @@ fun MainAppScreen(
                             showSearchScreen = true
                         },
                         onMapClick = { showMapScreen = true },
+                        listState = homeLazyListState,
                         modifier = Modifier.padding(innerPadding)
                     )
                 }
