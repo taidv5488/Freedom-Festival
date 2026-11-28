@@ -29,6 +29,7 @@ import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -66,6 +67,10 @@ import com.example.ticketsave.ui.theme.PrimaryOrange
 import com.example.ticketsave.ui.theme.SecondaryBlue
 import com.example.ticketsave.ui.theme.TextSecondary
 import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.auth.FirebaseAuthInvalidCredentialsException
+import com.google.firebase.auth.FirebaseAuthUserCollisionException
+import com.google.firebase.auth.FirebaseAuthWeakPasswordException
+import com.google.firebase.auth.userProfileChangeRequest
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -83,6 +88,7 @@ fun LoginScreen(
     var fullName by remember { mutableStateOf("") }
     var phone by remember { mutableStateOf("") }
     var isPasswordVisible by remember { mutableStateOf(false) }
+    var isLoading by remember { mutableStateOf(false) }
 
     Scaffold(
         topBar = {
@@ -138,7 +144,7 @@ fun LoginScreen(
                             color = Color.White
                         )
                         Text(
-                            text = "Đăng nhập để săn vé & quản lý ví đơn dễ dàng",
+                            text = "Đăng nhập Firebase Auth để săn vé & tích điểm",
                             fontSize = 12.sp,
                             color = Color.White.copy(alpha = 0.85f)
                         )
@@ -254,7 +260,23 @@ fun LoginScreen(
 
                 if (selectedTab == 0) {
                     Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) {
-                        TextButton(onClick = { /* Forgot password */ }) {
+                        TextButton(
+                            onClick = {
+                                val inputEmail = email.trim()
+                                if (inputEmail.isNotEmpty()) {
+                                    auth.sendPasswordResetEmail(inputEmail)
+                                        .addOnCompleteListener { task ->
+                                            if (task.isSuccessful) {
+                                                Toast.makeText(context, "Đã gửi link khôi phục mật khẩu tới $inputEmail!", Toast.LENGTH_LONG).show()
+                                            } else {
+                                                Toast.makeText(context, "Lỗi khôi phục: ${task.exception?.localizedMessage}", Toast.LENGTH_SHORT).show()
+                                            }
+                                        }
+                                } else {
+                                    Toast.makeText(context, "Vui lòng nhập Email để khôi phục mật khẩu!", Toast.LENGTH_SHORT).show()
+                                }
+                            }
+                        ) {
                             Text("Quên mật khẩu?", color = SecondaryBlue, fontSize = 12.sp)
                         }
                     }
@@ -268,60 +290,80 @@ fun LoginScreen(
                         val inputEmail = email.trim()
                         val inputPassword = password.trim()
 
+                        if (inputEmail.isBlank() || inputPassword.isBlank()) {
+                            Toast.makeText(context, "Vui lòng nhập đầy đủ Email và Mật khẩu!", Toast.LENGTH_SHORT).show()
+                            return@Button
+                        }
+
+                        isLoading = true
+
                         if (selectedTab == 1) {
                             // Firebase Create Account (Register)
-                            if (inputEmail.isNotEmpty() && inputPassword.isNotEmpty()) {
-                                auth.createUserWithEmailAndPassword(inputEmail, inputPassword)
-                                    .addOnCompleteListener { task ->
-                                        if (task.isSuccessful) {
-                                            val user = auth.currentUser
-                                            val userName = fullName.ifBlank { user?.email?.substringBefore("@") ?: "Thành viên Mới" }
-                                            val userEmail = user?.email ?: inputEmail
-                                            Toast.makeText(context, "Tạo tài khoản thành công!", Toast.LENGTH_SHORT).show()
-                                            onLoginSuccess(userName, userEmail)
-                                        } else {
-                                            Toast.makeText(context, "Đăng ký thất bại: ${task.exception?.message}", Toast.LENGTH_SHORT).show()
+                            auth.createUserWithEmailAndPassword(inputEmail, inputPassword)
+                                .addOnCompleteListener { task ->
+                                    isLoading = false
+                                    if (task.isSuccessful) {
+                                        val firebaseUser = auth.currentUser
+                                        val userName = fullName.ifBlank { inputEmail.substringBefore("@") }
+
+                                        // Update Firebase User Profile Display Name
+                                        val profileUpdates = userProfileChangeRequest {
+                                            displayName = userName
                                         }
+                                        firebaseUser?.updateProfile(profileUpdates)
+
+                                        Toast.makeText(context, "Tạo tài khoản Firebase thành công!", Toast.LENGTH_SHORT).show()
+                                        onLoginSuccess(userName, inputEmail)
+                                    } else {
+                                        val exception = task.exception
+                                        val errorMsg = when (exception) {
+                                            is FirebaseAuthUserCollisionException -> "Email này đã được sử dụng bởi tài khoản khác."
+                                            is FirebaseAuthWeakPasswordException -> "Mật khẩu quá yếu, cần ít nhất 6 ký tự."
+                                            is FirebaseAuthInvalidCredentialsException -> "Email không đúng định dạng."
+                                            else -> "Đăng ký thất bại: ${exception?.localizedMessage}"
+                                        }
+                                        Toast.makeText(context, errorMsg, Toast.LENGTH_LONG).show()
                                     }
-                            } else {
-                                val userEmail = inputEmail.ifBlank { "nguyenvana@example.com" }
-                                val userName = fullName.ifBlank { "Nguyễn Văn A" }
-                                onLoginSuccess(userName, userEmail)
-                            }
+                                }
                         } else {
                             // Firebase Sign In (Login)
-                            if (inputEmail.isNotEmpty() && inputPassword.isNotEmpty()) {
-                                auth.signInWithEmailAndPassword(inputEmail, inputPassword)
-                                    .addOnCompleteListener { task ->
-                                        if (task.isSuccessful) {
-                                            val user = auth.currentUser
-                                            val userName = user?.displayName ?: user?.email?.substringBefore("@") ?: "Người dùng TicketSave"
-                                            val userEmail = user?.email ?: inputEmail
-                                            Toast.makeText(context, "Đăng nhập thành công!", Toast.LENGTH_SHORT).show()
-                                            onLoginSuccess(userName, userEmail)
-                                        } else {
-                                            Toast.makeText(context, "Đăng nhập thất bại: ${task.exception?.message}", Toast.LENGTH_SHORT).show()
+                            auth.signInWithEmailAndPassword(inputEmail, inputPassword)
+                                .addOnCompleteListener { task ->
+                                    isLoading = false
+                                    if (task.isSuccessful) {
+                                        val firebaseUser = auth.currentUser
+                                        val userName = firebaseUser?.displayName ?: firebaseUser?.email?.substringBefore("@") ?: "Thành viên TicketSave"
+                                        val userEmail = firebaseUser?.email ?: inputEmail
+                                        Toast.makeText(context, "Đăng nhập Firebase thành công!", Toast.LENGTH_SHORT).show()
+                                        onLoginSuccess(userName, userEmail)
+                                    } else {
+                                        val exception = task.exception
+                                        val errorMsg = when (exception) {
+                                            is FirebaseAuthInvalidCredentialsException -> "Sai mật khẩu hoặc tài khoản chưa đăng ký."
+                                            else -> "Đăng nhập thất bại: ${exception?.localizedMessage}"
                                         }
+                                        Toast.makeText(context, errorMsg, Toast.LENGTH_LONG).show()
                                     }
-                            } else {
-                                val userEmail = inputEmail.ifBlank { "nguyenvana@example.com" }
-                                val userName = fullName.ifBlank { "Nguyễn Văn A" }
-                                onLoginSuccess(userName, userEmail)
-                            }
+                                }
                         }
                     },
+                    enabled = !isLoading,
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(48.dp),
                     shape = RoundedCornerShape(14.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = PrimaryOrange)
                 ) {
-                    Text(
-                        text = if (selectedTab == 0) "ĐĂNG NHẬP" else "ĐĂNG KÝ TÀI KHOẢN",
-                        fontSize = 15.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = Color.White
-                    )
+                    if (isLoading) {
+                        CircularProgressIndicator(color = Color.White, modifier = Modifier.size(22.dp))
+                    } else {
+                        Text(
+                            text = if (selectedTab == 0) "ĐĂNG NHẬP FIREBASE" else "ĐĂNG KÝ TÀI KHOẢN FIREBASE",
+                            fontSize = 15.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = Color.White
+                        )
+                    }
                 }
 
                 Spacer(modifier = Modifier.height(24.dp))
@@ -333,7 +375,7 @@ fun LoginScreen(
                 ) {
                     Box(modifier = Modifier.weight(1f).height(1.dp).background(Color.LightGray))
                     Text(
-                        text = " Hoặc đăng nhập bằng ",
+                        text = " Hoặc đăng nhập nhanh bằng ",
                         fontSize = 12.sp,
                         color = TextSecondary,
                         modifier = Modifier.padding(horizontal = 8.dp)
