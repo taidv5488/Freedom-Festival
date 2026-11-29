@@ -33,6 +33,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.ticketsave.data.model.Ticket
 import com.example.ticketsave.ui.screens.AccountScreen
 import com.example.ticketsave.ui.screens.DetailScreen
 import com.example.ticketsave.ui.screens.ExploreScreen
@@ -113,6 +114,7 @@ fun MainAppScreen(
     var showLoginScreen by remember { mutableStateOf(false) }
     var showSearchScreen by remember { mutableStateOf(false) }
     var showMapScreen by remember { mutableStateOf(false) }
+    var pendingTicketForCheckout by remember { mutableStateOf<Ticket?>(null) }
     val selectedTicket by ticketViewModel.selectedTicket.collectAsState()
 
     val homeLazyListState = rememberLazyListState()
@@ -173,12 +175,23 @@ fun MainAppScreen(
                 onLoginSuccess = { name, email ->
                     ticketViewModel.loginUser(name, email)
                     showLoginScreen = false
+                    // Sau khi đăng nhập thành công -> Tự động quay trở lại Màn hình Đặt Vé đang dở!
+                    if (pendingTicketForCheckout != null) {
+                        ticketViewModel.selectTicket(pendingTicketForCheckout)
+                        pendingTicketForCheckout = null
+                    }
                 },
-                onBackClick = { showLoginScreen = false },
+                onBackClick = {
+                    showLoginScreen = false
+                    if (pendingTicketForCheckout != null) {
+                        ticketViewModel.selectTicket(pendingTicketForCheckout)
+                        pendingTicketForCheckout = null
+                    }
+                },
                 modifier = Modifier.padding(innerPadding)
             )
         } else if (currentTicket != null) {
-            // Ưu tiên hiển thị Màn hình Chi Tiết Vé (DetailScreen) lập tức khi chọn vé!
+            // Màn hình Chi Tiết Vé
             DetailScreen(
                 ticket = currentTicket,
                 viewModel = ticketViewModel,
@@ -186,6 +199,11 @@ fun MainAppScreen(
                 onGoToMyTickets = {
                     ticketViewModel.selectTicket(null)
                     currentTab = NavigationTab.TICKETS
+                },
+                onNavigateToLogin = {
+                    pendingTicketForCheckout = currentTicket
+                    ticketViewModel.selectTicket(null)
+                    showLoginScreen = true
                 },
                 modifier = Modifier.padding(innerPadding)
             )
