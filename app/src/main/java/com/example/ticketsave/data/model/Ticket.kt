@@ -78,13 +78,13 @@ data class Artist(
 )
 
 data class User(
-    val name: String = "Nguyễn Văn A",
-    val email: String = "nguyenvana@example.com",
-    val phone: String = "0987654321",
+    val name: String = "Du Khách",
+    val email: String = "",
+    val phone: String = "",
     val avatarEmoji: String = "👤",
     val avatarUrl: String = "",
-    val memberTier: String = "Thành viên Vàng",
-    val isLoggedIn: Boolean = true
+    val memberTier: String = "Thành viên Mới",
+    val isLoggedIn: Boolean = false
 )
 
 data class BookedTicket(

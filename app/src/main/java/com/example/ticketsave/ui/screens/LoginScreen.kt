@@ -400,7 +400,7 @@ fun LoginScreen(
                                     if (task.isSuccessful) {
                                         isLoading = false
                                         val user = auth.currentUser
-                                        val userName = user?.displayName ?: "Nguyễn Văn A (Google)"
+                                        val userName = user?.displayName ?: "Thành viên Google"
                                         Toast.makeText(context, "Đăng nhập Google trên Firebase Auth thành công!", Toast.LENGTH_SHORT).show()
                                         onLoginSuccess(userName, googleEmail)
                                     } else {
@@ -409,11 +409,11 @@ fun LoginScreen(
                                                 isLoading = false
                                                 val user = auth.currentUser
                                                 val profileUpdates = userProfileChangeRequest {
-                                                    displayName = "Nguyễn Văn A (Google)"
+                                                    displayName = "Thành viên Google"
                                                 }
                                                 user?.updateProfile(profileUpdates)
                                                 Toast.makeText(context, "Tạo & Đồng bộ tài khoản Google lên Firebase Auth!", Toast.LENGTH_SHORT).show()
-                                                onLoginSuccess("Nguyễn Văn A (Google)", googleEmail)
+                                                onLoginSuccess("Thành viên Google", googleEmail)
                                             }
                                     }
                                 }
@@ -439,7 +439,7 @@ fun LoginScreen(
                                     if (task.isSuccessful) {
                                         isLoading = false
                                         val user = auth.currentUser
-                                        val userName = user?.displayName ?: "Nguyễn Văn A (Facebook)"
+                                        val userName = user?.displayName ?: "Thành viên Facebook"
                                         Toast.makeText(context, "Đăng nhập Facebook thành công!", Toast.LENGTH_SHORT).show()
                                         onLoginSuccess(userName, fbEmail)
                                     } else {
@@ -448,11 +448,11 @@ fun LoginScreen(
                                                 isLoading = false
                                                 val user = auth.currentUser
                                                 val profileUpdates = userProfileChangeRequest {
-                                                    displayName = "Nguyễn Văn A (Facebook)"
+                                                    displayName = "Thành viên Facebook"
                                                 }
                                                 user?.updateProfile(profileUpdates)
                                                 Toast.makeText(context, "Tạo & Đồng bộ tài khoản Facebook!", Toast.LENGTH_SHORT).show()
-                                                onLoginSuccess("Nguyễn Văn A (Facebook)", fbEmail)
+                                                onLoginSuccess("Thành viên Facebook", fbEmail)
                                             }
                                     }
                                 }
@@ -484,7 +484,7 @@ fun LoginScreen(
                             Text("Apple ID", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
                         }
 
-                        // Firebase Anonymous (Ẩn Danh Thực Tế Trực Tiếp Trên Firebase Auth)
+                        // Firebase Anonymous (Ẩn Danh)
                         OutlinedButton(
                             onClick = {
                                 isLoading = true
@@ -494,7 +494,7 @@ fun LoginScreen(
                                         if (task.isSuccessful) {
                                             val user = auth.currentUser
                                             val anonEmail = "guest.${user?.uid?.take(6)}@ticketsave.vn"
-                                            Toast.makeText(context, "Đã tạo & Đăng nhập Ẩn danh thành công trên Firebase Auth!", Toast.LENGTH_LONG).show()
+                                            Toast.makeText(context, "Đã tạo & Đăng nhập Ẩn danh thành công trên Firebase Auth!", Toast.LENGTH_SHORT).show()
                                             onLoginSuccess("Khách Ẩn Danh", anonEmail)
                                         } else {
                                             Toast.makeText(context, "Lỗi ẩn danh Firebase: ${task.exception?.localizedMessage}", Toast.LENGTH_SHORT).show()
