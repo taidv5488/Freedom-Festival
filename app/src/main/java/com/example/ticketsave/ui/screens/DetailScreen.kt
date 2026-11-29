@@ -38,6 +38,7 @@ import androidx.compose.material.icons.filled.Map
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -45,6 +46,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -92,6 +94,7 @@ fun DetailScreen(
     val context = LocalContext.current
     var quantity by remember { mutableIntStateOf(1) }
     var selectedPackage by remember { mutableStateOf(ticket.availablePackages.first()) }
+    var showOrderConfirmationDialog by remember { mutableStateOf(false) }
     var showSuccessDialog by remember { mutableStateOf(false) }
 
     val effectiveUnitPrice = ticket.price * selectedPackage.priceMultiplier
@@ -108,7 +111,9 @@ fun DetailScreen(
                     )
                 },
                 navigationIcon = {
-                    IconButton(onClick = onBackClick) {
+                    IconButton(
+                        onClick = onBackClick
+                    ) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = "Back",
@@ -155,13 +160,8 @@ fun DetailScreen(
                 onQuantityDecrease = { if (quantity > 1) quantity-- },
                 onQuantityIncrease = { if (quantity < 10) quantity++ },
                 onBookClick = {
-                    viewModel.bookTicket(
-                        ticket = ticket,
-                        quantity = quantity,
-                        packageName = selectedPackage.name,
-                        totalPrice = effectiveUnitPrice * quantity
-                    )
-                    showSuccessDialog = true
+                    // Mở hộp thoại Xác nhận đơn vé trước khi thanh toán
+                    showOrderConfirmationDialog = true
                 }
             )
         },
@@ -468,6 +468,27 @@ fun DetailScreen(
         }
     }
 
+    // Order Confirmation Dialog
+    if (showOrderConfirmationDialog) {
+        OrderConfirmationDialog(
+            ticket = ticket,
+            quantity = quantity,
+            selectedPackage = selectedPackage,
+            unitPrice = effectiveUnitPrice,
+            onConfirmPayment = {
+                showOrderConfirmationDialog = false
+                viewModel.bookTicket(
+                    ticket = ticket,
+                    quantity = quantity,
+                    packageName = selectedPackage.name,
+                    totalPrice = effectiveUnitPrice * quantity
+                )
+                showSuccessDialog = true
+            },
+            onDismiss = { showOrderConfirmationDialog = false }
+        )
+    }
+
     // Booking Success Dialog
     if (showSuccessDialog) {
         AlertDialog(
@@ -542,6 +563,131 @@ fun DetailScreen(
             }
         )
     }
+}
+
+@Composable
+private fun OrderConfirmationDialog(
+    ticket: Ticket,
+    quantity: Int,
+    selectedPackage: TicketPackage,
+    unitPrice: Double,
+    onConfirmPayment: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    var selectedPaymentMethod by remember { mutableIntStateOf(0) } // 0: MoMo, 1: Visa, 2: Cổng vé
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(
+                    imageVector = Icons.Default.ShoppingCart,
+                    contentDescription = null,
+                    tint = PrimaryOrange,
+                    modifier = Modifier.size(24.dp)
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Text("Xác Nhận Đặt Vé & Thanh Toán", fontWeight = FontWeight.Bold, fontSize = 17.sp)
+            }
+        },
+        text = {
+            Column(modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
+                Text(
+                    text = ticket.title,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 15.sp,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = "${ticket.date} • ${ticket.time} | ${ticket.location}",
+                    fontSize = 12.sp,
+                    color = TextSecondary
+                )
+
+                Spacer(modifier = Modifier.height(12.dp))
+                HorizontalDivider(color = Color.LightGray.copy(alpha = 0.4f))
+                Spacer(modifier = Modifier.height(12.dp))
+
+                Text("Chi tiết đơn hàng:", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = SecondaryBlue)
+                Spacer(modifier = Modifier.height(6.dp))
+
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    Text("Hạng vé:", fontSize = 12.sp, color = TextSecondary)
+                    Text(selectedPackage.name, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = PrimaryOrange)
+                }
+                Spacer(modifier = Modifier.height(4.dp))
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    Text("Số lượng:", fontSize = 12.sp, color = TextSecondary)
+                    Text("$quantity vé", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                }
+                Spacer(modifier = Modifier.height(4.dp))
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    Text("Đơn giá / vé:", fontSize = 12.sp, color = TextSecondary)
+                    Text(formatVnd(unitPrice), fontSize = 12.sp, fontWeight = FontWeight.Medium)
+                }
+
+                Spacer(modifier = Modifier.height(12.dp))
+                HorizontalDivider(color = Color.LightGray.copy(alpha = 0.4f))
+                Spacer(modifier = Modifier.height(12.dp))
+
+                Text("Phương thức thanh toán:", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = SecondaryBlue)
+                Spacer(modifier = Modifier.height(6.dp))
+
+                val paymentMethods = listOf("Ví Điện Tử MoMo (098****321)", "Thẻ Visa / Mastercard", "Thanh toán trực tiếp tại cổng")
+                paymentMethods.forEachIndexed { index, method ->
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(8.dp))
+                            .clickable { selectedPaymentMethod = index }
+                            .padding(vertical = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        RadioButton(
+                            selected = selectedPaymentMethod == index,
+                            onClick = { selectedPaymentMethod = index },
+                            colors = RadioButtonDefaults.colors(selectedColor = PrimaryOrange)
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text(text = method, fontSize = 13.sp, fontWeight = FontWeight.Medium)
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(12.dp))
+                HorizontalDivider(color = Color.LightGray.copy(alpha = 0.4f))
+                Spacer(modifier = Modifier.height(12.dp))
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text("TỔNG THANH TOÁN:", fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                    Text(
+                        text = formatVnd(unitPrice * quantity),
+                        fontSize = 18.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = PrimaryOrange
+                    )
+                }
+            }
+        },
+        confirmButton = {
+            Button(
+                onClick = onConfirmPayment,
+                colors = ButtonDefaults.buttonColors(containerColor = PrimaryOrange),
+                shape = RoundedCornerShape(12.dp)
+            ) {
+                Text("XÁC NHẬN THANH TOÁN ➔", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text("Hủy / Bỏ qua", color = TextSecondary)
+            }
+        }
+    )
 }
 
 @Composable
