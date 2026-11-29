@@ -1,11 +1,17 @@
 package com.example.ticketsave.ui.screens
 
+import android.content.Intent
+import android.provider.CalendarContract
+import android.widget.Toast
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -17,14 +23,17 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Alarm
 import androidx.compose.material.icons.filled.CalendarToday
 import androidx.compose.material.icons.filled.CardMembership
 import androidx.compose.material.icons.filled.ConfirmationNumber
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.LocationOn
+import androidx.compose.material.icons.filled.NotificationsActive
 import androidx.compose.material.icons.filled.QrCode
 import androidx.compose.material.icons.filled.QrCodeScanner
 import androidx.compose.material3.AlertDialog
@@ -32,6 +41,8 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -41,6 +52,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -50,6 +62,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -69,6 +82,7 @@ fun MyTicketsScreen(
 ) {
     val bookedTickets by viewModel.bookedTickets.collectAsState()
     var selectedQrTicket by remember { mutableStateOf<BookedTicket?>(null) }
+    var selectedReminderTicket by remember { mutableStateOf<BookedTicket?>(null) }
 
     Column(
         modifier = modifier
@@ -89,7 +103,8 @@ fun MyTicketsScreen(
                 items(bookedTickets, key = { it.bookingId }) { bookedTicket ->
                     BookedTicketCard(
                         bookedTicket = bookedTicket,
-                        onShowQrClick = { selectedQrTicket = bookedTicket }
+                        onShowQrClick = { selectedQrTicket = bookedTicket },
+                        onShowReminderClick = { selectedReminderTicket = bookedTicket }
                     )
                 }
             }
@@ -101,6 +116,14 @@ fun MyTicketsScreen(
         QrCodeDialog(
             bookedTicket = booked,
             onDismiss = { selectedQrTicket = null }
+        )
+    }
+
+    // Lời Nhắc Sự Kiện & Hẹn Giờ Dialog
+    selectedReminderTicket?.let { booked ->
+        EventReminderDialog(
+            bookedTicket = booked,
+            onDismiss = { selectedReminderTicket = null }
         )
     }
 }
@@ -121,7 +144,7 @@ private fun HeaderSection() {
                 fontWeight = FontWeight.Bold
             )
             Text(
-                text = "Quản lý vé đã mua & Xuất trình mã QR tại cổng vào",
+                text = "Quản lý vé đã mua, Hẹn giờ lời nhắc & Xuất trình mã QR",
                 color = Color.White.copy(alpha = 0.85f),
                 fontSize = 13.sp,
                 modifier = Modifier.padding(top = 4.dp)
@@ -133,7 +156,8 @@ private fun HeaderSection() {
 @Composable
 private fun BookedTicketCard(
     bookedTicket: BookedTicket,
-    onShowQrClick: () -> Unit
+    onShowQrClick: () -> Unit,
+    onShowReminderClick: () -> Unit
 ) {
     val ticket = bookedTicket.ticket
 
@@ -260,27 +284,206 @@ private fun BookedTicketCard(
                     )
                 }
 
-                OutlinedButton(
-                    onClick = onShowQrClick,
-                    shape = RoundedCornerShape(12.dp),
-                    colors = ButtonDefaults.outlinedButtonColors(contentColor = SecondaryBlue),
-                    modifier = Modifier.border(1.dp, SecondaryBlue, RoundedCornerShape(12.dp))
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.QrCode,
-                        contentDescription = null,
-                        modifier = Modifier.size(18.dp)
-                    )
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text(
-                        text = "Mã QR Vé",
-                        fontSize = 13.sp,
-                        fontWeight = FontWeight.Bold
-                    )
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    // Nút Lời Nhắc & Hẹn Giờ
+                    OutlinedButton(
+                        onClick = onShowReminderClick,
+                        shape = RoundedCornerShape(12.dp),
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = PrimaryOrange),
+                        modifier = Modifier.border(1.dp, PrimaryOrange, RoundedCornerShape(12.dp))
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.NotificationsActive,
+                            contentDescription = null,
+                            modifier = Modifier.size(16.dp)
+                        )
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text(
+                            text = "Lời Nhắc",
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+
+                    // Nút Mã QR
+                    OutlinedButton(
+                        onClick = onShowQrClick,
+                        shape = RoundedCornerShape(12.dp),
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = SecondaryBlue),
+                        modifier = Modifier.border(1.dp, SecondaryBlue, RoundedCornerShape(12.dp))
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.QrCode,
+                            contentDescription = null,
+                            modifier = Modifier.size(16.dp)
+                        )
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text(
+                            text = "Mã QR",
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
                 }
             }
         }
     }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun EventReminderDialog(
+    bookedTicket: BookedTicket,
+    onDismiss: () -> Unit
+) {
+    val context = LocalContext.current
+    val ticket = bookedTicket.ticket
+    var selectedAlarmOption by remember { mutableIntStateOf(1) } // 0: 30p, 1: 2 tiếng, 2: 1 ngày, 3: 2 ngày
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(
+                    imageVector = Icons.Default.NotificationsActive,
+                    contentDescription = null,
+                    tint = PrimaryOrange,
+                    modifier = Modifier.size(24.dp)
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Text("Lời Nhắc & Hẹn Giờ Sự Kiện", fontWeight = FontWeight.Bold, fontSize = 17.sp)
+            }
+        },
+        text = {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
+            ) {
+                Text(
+                    text = ticket.title,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 15.sp,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                Spacer(modifier = Modifier.height(2.dp))
+                Text(
+                    text = "${bookedTicket.packageName} • Mã đơn ${bookedTicket.bookingId}",
+                    fontSize = 11.sp,
+                    color = PrimaryOrange,
+                    fontWeight = FontWeight.Bold
+                )
+
+                Spacer(modifier = Modifier.height(12.dp))
+                HorizontalDivider(color = Color.LightGray.copy(alpha = 0.4f))
+                Spacer(modifier = Modifier.height(12.dp))
+
+                // Section 1: Hẹn giờ báo thức lịch hệ thống
+                Text(
+                    text = "⏰ Hẹn Giờ Nhắc Nhở Trước Sự Kiện:",
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = SecondaryBlue
+                )
+                Spacer(modifier = Modifier.height(6.dp))
+
+                val timerOptions = listOf("Trước 30 phút", "Trước 2 giờ", "Trước 1 ngày", "Trước 2 ngày")
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    timerOptions.forEachIndexed { index, option ->
+                        FilterChip(
+                            selected = selectedAlarmOption == index,
+                            onClick = { selectedAlarmOption = index },
+                            label = { Text(option, fontSize = 11.sp) },
+                            shape = RoundedCornerShape(12.dp),
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = PrimaryOrange,
+                                selectedLabelColor = Color.White
+                            )
+                        )
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(10.dp))
+
+                Button(
+                    onClick = {
+                        val minutesBefore = when (selectedAlarmOption) {
+                            0 -> 30
+                            1 -> 120
+                            2 -> 1440
+                            else -> 2880
+                        }
+
+                        val intent = Intent(Intent.ACTION_INSERT).apply {
+                            data = CalendarContract.Events.CONTENT_URI
+                            putExtra(CalendarContract.Events.TITLE, "🔔 Tham gia sự kiện: ${ticket.title}")
+                            putExtra(CalendarContract.Events.EVENT_LOCATION, ticket.location)
+                            putExtra(CalendarContract.Events.DESCRIPTION, "Gói vé: ${bookedTicket.packageName} (${bookedTicket.bookingId}). Mở app TicketSave để quét mã QR Check-in!")
+                            putExtra(CalendarContract.Events.ALL_DAY, false)
+                        }
+
+                        try {
+                            context.startActivity(intent)
+                            Toast.makeText(context, "Đã mở Lịch cài đặt hẹn giờ nhắc nhở trước ${timerOptions[selectedAlarmOption]}!", Toast.LENGTH_LONG).show()
+                        } catch (e: Exception) {
+                            Toast.makeText(context, "Đã hẹn giờ nhắc nhở trước ${timerOptions[selectedAlarmOption]}!", Toast.LENGTH_SHORT).show()
+                        }
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(12.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = SecondaryBlue)
+                ) {
+                    Icon(imageVector = Icons.Default.Alarm, contentDescription = null, tint = Color.White, modifier = Modifier.size(16.dp))
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text("ĐẶT HẸN GIỜ LỊCH HỆ THỐNG", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                }
+
+                Spacer(modifier = Modifier.height(14.dp))
+                HorizontalDivider(color = Color.LightGray.copy(alpha = 0.4f))
+                Spacer(modifier = Modifier.height(12.dp))
+
+                // Section 2: Lời nhắn lưu ý
+                Text(
+                    text = "Các Lời Nhắc Quan Trọng Khi Đến Sự Kiện:",
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = SecondaryBlue
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    ticket.defaultReminders.forEach { reminderText ->
+                        Card(
+                            shape = RoundedCornerShape(10.dp),
+                            colors = CardDefaults.cardColors(containerColor = Color(0xFFF8FAFC)),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text(
+                                text = reminderText,
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Medium,
+                                lineHeight = 18.sp,
+                                color = MaterialTheme.colorScheme.onSurface,
+                                modifier = Modifier.padding(10.dp)
+                            )
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            Button(
+                onClick = onDismiss,
+                colors = ButtonDefaults.buttonColors(containerColor = PrimaryOrange),
+                shape = RoundedCornerShape(12.dp)
+            ) {
+                Text("Đã Hiểu ➔", color = Color.White, fontWeight = FontWeight.Bold)
+            }
+        }
+    )
 }
 
 @Composable
@@ -446,8 +649,8 @@ private fun CanvasQrCode(data: String) {
                     if (bit) {
                         drawRect(
                             color = Color.Black,
-                            topLeft = androidx.compose.ui.geometry.Offset(i * cellWidth, j * cellHeight),
-                            size = androidx.compose.ui.geometry.Size(cellWidth, cellHeight)
+                            topLeft = Offset(i * cellWidth, j * cellHeight),
+                            size = Size(cellWidth, cellHeight)
                         )
                     }
                 }

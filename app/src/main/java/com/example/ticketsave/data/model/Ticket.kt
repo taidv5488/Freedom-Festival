@@ -33,12 +33,22 @@ data class Ticket(
     val venueCity: String = "Hà Nội",
     val ticketStatus: String = "available",
     val ticketUrl: String = "",
-    val eventUrl: String = ""
+    val eventUrl: String = "",
+    val eventReminders: List<String> = emptyList()
 ) {
     val discountPercent: Int
         get() = if (originalPrice > price) {
             (((originalPrice - price) / originalPrice) * 100).toInt()
         } else 0
+
+    val defaultReminders: List<String>
+        get() = if (eventReminders.isNotEmpty()) eventReminders else listOf(
+            "⏰ Cổng kiểm soát vé mở cửa trước giờ diễn ra 60 phút. Vui lòng đến sớm để hoàn tất check-in.",
+            "🆔 Mang theo CCCD/CMND hoặc Hộ chiếu gốc trùng khớp với thông tin tài khoản mua vé.",
+            "📱 Tăng độ sáng màn hình điện thoại tối đa khi xuất trình mã QR tại cổng kiểm soát.",
+            "🚫 Không mang chai thủy tinh, gậy chụp ảnh, vật sắc nhọn hay chất cấm vào khu vực sự kiện.",
+            "🚗 Bãi gửi xe khán giả bố trí tại Cổng B & C của địa điểm tổ chức."
+        )
 
     val availablePackages: List<TicketPackage>
         get() = listOf(

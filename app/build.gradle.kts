@@ -12,8 +12,8 @@ val localProperties = Properties().apply {
         localFile.inputStream().use { load(it) }
     }
 }
-val mockApiToken = localProperties.getProperty("MOCK_API_TOKEN", "")
-val mockApiUrl = localProperties.getProperty("MOCK_API_URL", "http://127.0.0.1:3001")
+val mockApiToken = localProperties.getProperty("MOCK_API_TOKEN", "DaiHung-uth-student").ifBlank { "DaiHung-uth-student" }
+val mockApiUrl = localProperties.getProperty("MOCK_API_URL", "http://10.0.2.2:3001").ifBlank { "http://10.0.2.2:3001" }
 
 android {
     namespace = "com.example.ticketsave"
