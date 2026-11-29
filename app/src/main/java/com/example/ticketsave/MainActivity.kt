@@ -2,6 +2,7 @@ package com.example.ticketsave
 
 import android.os.Bundle
 import android.util.Log
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -34,6 +35,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.ticketsave.data.model.Ticket
+import com.example.ticketsave.data.repository.SessionManager
 import com.example.ticketsave.ui.screens.AccountScreen
 import com.example.ticketsave.ui.screens.DetailScreen
 import com.example.ticketsave.ui.screens.ExploreScreen
@@ -89,9 +91,14 @@ class MainActivity : ComponentActivity() {
 
     override fun onStart() {
         super.onStart()
-        val currentUser = auth.currentUser
-        if (currentUser != null) {
-            // Người dùng đã đăng nhập trước đó
+        // Kiểm tra quá hạn 7 ngày không hoạt động -> Tự động đăng xuất & Thông báo
+        val isSessionExpired = SessionManager.checkAndHandleSessionTimeout(this)
+        if (isSessionExpired) {
+            Toast.makeText(
+                this,
+                "Phiên đăng nhập đã hết hạn sau 7 ngày không hoạt động, vui lòng đăng nhập lại!",
+                Toast.LENGTH_LONG
+            ).show()
         }
     }
 }

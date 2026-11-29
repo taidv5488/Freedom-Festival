@@ -14,11 +14,13 @@ class LocalDatabaseManager(context: Context) : SQLiteOpenHelper(context, DATABAS
 
     companion object {
         private const val DATABASE_NAME = "ticketsave_local.db"
-        private const val DATABASE_VERSION = 2
+        private const val DATABASE_VERSION = 3
 
         private const val TABLE_TICKETS = "local_tickets"
         private const val TABLE_BOOKINGS = "local_bookings"
         private const val TABLE_REVIEWS = "local_reviews"
+        private const val TABLE_SESSION_META = "session_meta"
+        private const val KEY_LAST_ACTIVE_AT = "last_active_at"
     }
 
     private val gsonObj = Gson()
@@ -67,17 +69,70 @@ class LocalDatabaseManager(context: Context) : SQLiteOpenHelper(context, DATABAS
             )
         """.trimIndent()
 
+        val createSessionMetaTable = """
+            CREATE TABLE $TABLE_SESSION_META (
+                meta_key TEXT PRIMARY KEY,
+                meta_value TEXT
+            )
+        """.trimIndent()
+
         db.execSQL(createTicketsTable)
         db.execSQL(createBookingsTable)
         db.execSQL(createReviewsTable)
-        Log.d("LocalDB", "Đã khởi tạo CSDL SQLite nội địa (Tickets, Bookings & Reviews) thành công!")
+        db.execSQL(createSessionMetaTable)
+        Log.d("LocalDB", "Đã khởi tạo CSDL SQLite nội địa (Tickets, Bookings, Reviews & Session Meta) thành công!")
     }
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
-        db.execSQL("DROP TABLE IF EXISTS $TABLE_TICKETS")
-        db.execSQL("DROP TABLE IF EXISTS $TABLE_BOOKINGS")
-        db.execSQL("DROP TABLE IF EXISTS $TABLE_REVIEWS")
-        onCreate(db)
+        if (oldVersion < 3) {
+            val createSessionMetaTable = """
+                CREATE TABLE IF NOT EXISTS $TABLE_SESSION_META (
+                    meta_key TEXT PRIMARY KEY,
+                    meta_value TEXT
+                )
+            """.trimIndent()
+            db.execSQL(createSessionMetaTable)
+        }
+    }
+
+    // Save & Read Last Active Timestamp
+    fun updateLastActiveAt(timestamp: Long = System.currentTimeMillis()) {
+        try {
+            val db = writableDatabase
+            val values = ContentValues().apply {
+                put("meta_key", KEY_LAST_ACTIVE_AT)
+                put("meta_value", timestamp.toString())
+            }
+            db.insertWithOnConflict(TABLE_SESSION_META, null, values, SQLiteDatabase.CONFLICT_REPLACE)
+            Log.d("LocalDB", "Đã cập nhật thời gian hoạt động last_active_at: $timestamp")
+        } catch (e: Exception) {
+            Log.e("LocalDB", "Lỗi cập nhật last_active_at: ${e.localizedMessage}", e)
+        }
+    }
+
+    fun getLastActiveAt(): Long {
+        try {
+            val db = readableDatabase
+            val cursor = db.rawQuery("SELECT meta_value FROM $TABLE_SESSION_META WHERE meta_key = ?", arrayOf(KEY_LAST_ACTIVE_AT))
+            cursor.use { c ->
+                if (c.moveToFirst()) {
+                    return c.getString(0)?.toLongOrNull() ?: 0L
+                }
+            }
+        } catch (e: Exception) {
+            Log.e("LocalDB", "Lỗi đọc last_active_at: ${e.localizedMessage}", e)
+        }
+        return 0L
+    }
+
+    fun clearSession() {
+        try {
+            val db = writableDatabase
+            db.delete(TABLE_SESSION_META, "meta_key = ?", arrayOf(KEY_LAST_ACTIVE_AT))
+            Log.d("LocalDB", "Đã xóa phiên làm việc tạm (Session Meta Cleared)")
+        } catch (e: Exception) {
+            Log.e("LocalDB", "Lỗi xóa session_meta: ${e.localizedMessage}", e)
+        }
     }
 
     // Save ticket to local SQLite DB
