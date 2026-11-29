@@ -126,8 +126,8 @@ data class Artist(
 )
 
 data class User(
-    val name: String = "Du Khách",
-    val email: String = "",
+    val name: String = "Khách Ẩn Danh",
+    val email: String = "guest@ticketsave.vn",
     val phone: String = "",
     val address: String = "123 Đường Nguyễn Huệ, Quận 1, TP. Hồ Chí Minh",
     val avatarEmoji: String = "👤",

@@ -395,25 +395,15 @@ fun LoginScreen(
 
                             auth.signInWithEmailAndPassword(googleEmail, googlePass)
                                 .addOnCompleteListener { task ->
+                                    isLoading = false
                                     if (task.isSuccessful) {
-                                        isLoading = false
                                         val user = auth.currentUser
                                         val userName = user?.displayName ?: "Thành viên Google"
                                         Toast.makeText(context, "Đăng nhập Google thành công!", Toast.LENGTH_SHORT).show()
                                         onLoginSuccess(userName, googleEmail)
                                     } else {
-                                        // Nếu chưa tạo tài khoản Google trước đó -> Thông báo đăng ký
-                                        auth.createUserWithEmailAndPassword(googleEmail, googlePass)
-                                            .addOnCompleteListener {
-                                                isLoading = false
-                                                val user = auth.currentUser
-                                                val profileUpdates = userProfileChangeRequest {
-                                                    displayName = "Thành viên Google"
-                                                }
-                                                user?.updateProfile(profileUpdates)
-                                                Toast.makeText(context, "Tạo & Đăng ký tài khoản Google thành công!", Toast.LENGTH_SHORT).show()
-                                                onLoginSuccess("Thành viên Google", googleEmail)
-                                            }
+                                        Toast.makeText(context, "Tài khoản Google chưa được đăng ký trên hệ thống! Vui lòng bấm 'TẠO TÀI KHOẢN (ĐĂNG KÝ)' trước.", Toast.LENGTH_LONG).show()
+                                        selectedTab = 1
                                     }
                                 }
                         },
@@ -435,24 +425,15 @@ fun LoginScreen(
 
                             auth.signInWithEmailAndPassword(fbEmail, fbPass)
                                 .addOnCompleteListener { task ->
+                                    isLoading = false
                                     if (task.isSuccessful) {
-                                        isLoading = false
                                         val user = auth.currentUser
                                         val userName = user?.displayName ?: "Thành viên Facebook"
                                         Toast.makeText(context, "Đăng nhập Facebook thành công!", Toast.LENGTH_SHORT).show()
                                         onLoginSuccess(userName, fbEmail)
                                     } else {
-                                        auth.createUserWithEmailAndPassword(fbEmail, fbPass)
-                                            .addOnCompleteListener {
-                                                isLoading = false
-                                                val user = auth.currentUser
-                                                val profileUpdates = userProfileChangeRequest {
-                                                    displayName = "Thành viên Facebook"
-                                                }
-                                                user?.updateProfile(profileUpdates)
-                                                Toast.makeText(context, "Tạo & Đăng ký tài khoản Facebook thành công!", Toast.LENGTH_SHORT).show()
-                                                onLoginSuccess("Thành viên Facebook", fbEmail)
-                                            }
+                                        Toast.makeText(context, "Tài khoản Facebook chưa được đăng ký trên hệ thống! Vui lòng bấm 'TẠO TÀI KHOẢN (ĐĂNG KÝ)' trước.", Toast.LENGTH_LONG).show()
+                                        selectedTab = 1
                                     }
                                 }
                         },
@@ -483,7 +464,7 @@ fun LoginScreen(
                             Text("Apple ID", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
                         }
 
-                        // Firebase Anonymous (Ẩn Danh)
+                        // Firebase Anonymous (Ẩn Danh Mặc Định)
                         OutlinedButton(
                             onClick = {
                                 isLoading = true
@@ -493,7 +474,7 @@ fun LoginScreen(
                                         if (task.isSuccessful) {
                                             val user = auth.currentUser
                                             val anonEmail = "guest.${user?.uid?.take(6)}@ticketsave.vn"
-                                            Toast.makeText(context, "Trải nghiệm chế độ Ẩn danh!", Toast.LENGTH_SHORT).show()
+                                            Toast.makeText(context, "Trải nghiệm ở chế độ Khách Ẩn Danh!", Toast.LENGTH_SHORT).show()
                                             onLoginSuccess("Khách Ẩn Danh", anonEmail)
                                         } else {
                                             Toast.makeText(context, "Lỗi ẩn danh Firebase: ${task.exception?.localizedMessage}", Toast.LENGTH_SHORT).show()
