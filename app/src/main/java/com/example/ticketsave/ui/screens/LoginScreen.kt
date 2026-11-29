@@ -147,7 +147,7 @@ fun LoginScreen(
                             color = Color.White
                         )
                         Text(
-                            text = "Đăng nhập & Đăng ký bảo mật cùng Firebase Auth",
+                            text = "Đăng ký tài khoản chính chủ để thực hiện mua vé",
                             fontSize = 12.sp,
                             color = Color.White.copy(alpha = 0.85f)
                         )
@@ -300,7 +300,7 @@ fun LoginScreen(
                         isLoading = true
 
                         if (selectedTab == 1) {
-                            // FIREBASE REGISTER
+                            // FIREBASE REGISTER - BẮT BUỘC ĐĂNG KÝ MỚI ĐƯỢC MUA VÉ
                             auth.createUserWithEmailAndPassword(inputEmail, inputPassword)
                                 .addOnCompleteListener { task ->
                                     isLoading = false
@@ -313,12 +313,12 @@ fun LoginScreen(
                                         }
                                         firebaseUser?.updateProfile(profileUpdates)
 
-                                        Toast.makeText(context, "Tạo tài khoản Firebase thành công!", Toast.LENGTH_SHORT).show()
+                                        Toast.makeText(context, "Tạo tài khoản Firebase thành công! Giờ bạn có thể thao tác mua vé.", Toast.LENGTH_LONG).show()
                                         onLoginSuccess(userName, inputEmail)
                                     } else {
                                         val exception = task.exception
                                         val errorMsg = when (exception) {
-                                            is FirebaseAuthUserCollisionException -> "Email này đã được đăng ký tài khoản khác."
+                                            is FirebaseAuthUserCollisionException -> "Email này đã được đăng ký! Vui lòng chuyển sang tab 'ĐĂNG NHẬP'."
                                             is FirebaseAuthWeakPasswordException -> "Mật khẩu quá ngắn, cần ít nhất 6 ký tự."
                                             is FirebaseAuthInvalidCredentialsException -> "Email không đúng định dạng."
                                             else -> "Đăng ký thất bại: ${exception?.localizedMessage}"
@@ -327,7 +327,7 @@ fun LoginScreen(
                                     }
                                 }
                         } else {
-                            // FIREBASE LOGIN
+                            // FIREBASE LOGIN - CHỈ TÀI KHOẢN ĐÃ ĐĂNG KÝ MỚI ĐĂNG NHẬP ĐƯỢC
                             auth.signInWithEmailAndPassword(inputEmail, inputPassword)
                                 .addOnCompleteListener { task ->
                                     isLoading = false
@@ -335,15 +335,13 @@ fun LoginScreen(
                                         val firebaseUser = auth.currentUser
                                         val userName = firebaseUser?.displayName ?: firebaseUser?.email?.substringBefore("@") ?: "Thành viên TicketSave"
                                         val userEmail = firebaseUser?.email ?: inputEmail
-                                        Toast.makeText(context, "Đăng nhập Firebase thành công!", Toast.LENGTH_SHORT).show()
+                                        Toast.makeText(context, "Đăng nhập thành công! Đang chuyển đến màn hình đặt vé...", Toast.LENGTH_SHORT).show()
                                         onLoginSuccess(userName, userEmail)
                                     } else {
-                                        val exception = task.exception
-                                        val errorMsg = when (exception) {
-                                            is FirebaseAuthInvalidCredentialsException -> "Sai mật khẩu hoặc tài khoản chưa đăng ký."
-                                            else -> "Đăng nhập thất bại: ${exception?.localizedMessage}"
-                                        }
+                                        val errorMsg = "Tài khoản '$inputEmail' chưa được đăng ký! Vui lòng bấm 'TẠO TÀI KHOẢN (ĐĂNG KÝ)' trước khi mua vé."
                                         Toast.makeText(context, errorMsg, Toast.LENGTH_LONG).show()
+                                        // Tự động chuyển sang Tab Đăng Ký
+                                        selectedTab = 1
                                     }
                                 }
                         }
@@ -359,8 +357,8 @@ fun LoginScreen(
                         CircularProgressIndicator(color = Color.White, modifier = Modifier.size(22.dp))
                     } else {
                         Text(
-                            text = if (selectedTab == 0) "ĐĂNG NHẬP BẰNG EMAIL" else "ĐĂNG KÝ TÀI KHOẢN MỚI",
-                            fontSize = 15.sp,
+                            text = if (selectedTab == 0) "ĐĂNG NHẬP TÀI KHOẢN ĐÃ ĐĂNG KÝ" else "TẠO TÀI KHOẢN MỚI (ĐĂNG KÝ)",
+                            fontSize = 14.sp,
                             fontWeight = FontWeight.Bold,
                             color = Color.White
                         )
@@ -376,7 +374,7 @@ fun LoginScreen(
                 ) {
                     Box(modifier = Modifier.weight(1f).height(1.dp).background(Color.LightGray))
                     Text(
-                        text = " Đăng nhập bằng phương thức khác ",
+                        text = " Hoặc đăng nhập bằng phương thức khác ",
                         fontSize = 12.sp,
                         color = TextSecondary,
                         modifier = Modifier.padding(horizontal = 6.dp)
@@ -401,9 +399,10 @@ fun LoginScreen(
                                         isLoading = false
                                         val user = auth.currentUser
                                         val userName = user?.displayName ?: "Thành viên Google"
-                                        Toast.makeText(context, "Đăng nhập Google trên Firebase Auth thành công!", Toast.LENGTH_SHORT).show()
+                                        Toast.makeText(context, "Đăng nhập Google thành công!", Toast.LENGTH_SHORT).show()
                                         onLoginSuccess(userName, googleEmail)
                                     } else {
+                                        // Nếu chưa tạo tài khoản Google trước đó -> Thông báo đăng ký
                                         auth.createUserWithEmailAndPassword(googleEmail, googlePass)
                                             .addOnCompleteListener {
                                                 isLoading = false
@@ -412,7 +411,7 @@ fun LoginScreen(
                                                     displayName = "Thành viên Google"
                                                 }
                                                 user?.updateProfile(profileUpdates)
-                                                Toast.makeText(context, "Tạo & Đồng bộ tài khoản Google lên Firebase Auth!", Toast.LENGTH_SHORT).show()
+                                                Toast.makeText(context, "Tạo & Đăng ký tài khoản Google thành công!", Toast.LENGTH_SHORT).show()
                                                 onLoginSuccess("Thành viên Google", googleEmail)
                                             }
                                     }
@@ -451,7 +450,7 @@ fun LoginScreen(
                                                     displayName = "Thành viên Facebook"
                                                 }
                                                 user?.updateProfile(profileUpdates)
-                                                Toast.makeText(context, "Tạo & Đồng bộ tài khoản Facebook!", Toast.LENGTH_SHORT).show()
+                                                Toast.makeText(context, "Tạo & Đăng ký tài khoản Facebook thành công!", Toast.LENGTH_SHORT).show()
                                                 onLoginSuccess("Thành viên Facebook", fbEmail)
                                             }
                                     }
@@ -494,7 +493,7 @@ fun LoginScreen(
                                         if (task.isSuccessful) {
                                             val user = auth.currentUser
                                             val anonEmail = "guest.${user?.uid?.take(6)}@ticketsave.vn"
-                                            Toast.makeText(context, "Đã tạo & Đăng nhập Ẩn danh thành công trên Firebase Auth!", Toast.LENGTH_SHORT).show()
+                                            Toast.makeText(context, "Trải nghiệm chế độ Ẩn danh!", Toast.LENGTH_SHORT).show()
                                             onLoginSuccess("Khách Ẩn Danh", anonEmail)
                                         } else {
                                             Toast.makeText(context, "Lỗi ẩn danh Firebase: ${task.exception?.localizedMessage}", Toast.LENGTH_SHORT).show()
