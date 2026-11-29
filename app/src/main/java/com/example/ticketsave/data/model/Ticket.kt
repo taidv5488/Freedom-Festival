@@ -8,6 +8,15 @@ data class TicketPackage(
     val perks: List<String>
 )
 
+data class TicketReview(
+    val reviewId: String = "",
+    val userName: String = "Khán giả TicketSave",
+    val userAvatar: String = "👤",
+    val rating: Double = 5.0,
+    val date: String = "Hôm nay",
+    val comment: String = ""
+)
+
 data class Ticket(
     val id: String,
     val title: String,
@@ -34,7 +43,8 @@ data class Ticket(
     val ticketStatus: String = "available",
     val ticketUrl: String = "",
     val eventUrl: String = "",
-    val eventReminders: List<String> = emptyList()
+    val eventReminders: List<String> = emptyList(),
+    val userReviews: List<TicketReview> = emptyList()
 ) {
     val discountPercent: Int
         get() = if (originalPrice > price) {
@@ -48,6 +58,34 @@ data class Ticket(
             "📱 Tăng độ sáng màn hình điện thoại tối đa khi xuất trình mã QR tại cổng kiểm soát.",
             "🚫 Không mang chai thủy tinh, gậy chụp ảnh, vật sắc nhọn hay chất cấm vào khu vực sự kiện.",
             "🚗 Bãi gửi xe khán giả bố trí tại Cổng B & C của địa điểm tổ chức."
+        )
+
+    val defaultReviews: List<TicketReview>
+        get() = if (userReviews.isNotEmpty()) userReviews else listOf(
+            TicketReview(
+                reviewId = "rev_1",
+                userName = "Hoàng Nam",
+                userAvatar = "😎",
+                rating = 5.0,
+                date = "15/10/2025",
+                comment = "Sự kiện siêu hoành tráng! Hệ thống vé điện tử QR Code quét qua cổng chỉ mất 3 giây. Rất hài lòng!"
+            ),
+            TicketReview(
+                reviewId = "rev_2",
+                userName = "Thanh Trúc",
+                userAvatar = "🌟",
+                rating = 5.0,
+                date = "12/10/2025",
+                comment = "Âm thanh ánh sáng tuyệt vời, vị trí khán đài A góc nhìn cực đẹp. Sẽ ủng hộ TicketSave dài lâu!"
+            ),
+            TicketReview(
+                reviewId = "rev_3",
+                userName = "Trần Tuấn",
+                userAvatar = "🔥",
+                rating = 4.5,
+                date = "08/10/2025",
+                comment = "Tổ chức chuyên nghiệp, đội ngũ hỗ trợ tận tình. Rất đáng tiền!"
+            )
         )
 
     val availablePackages: List<TicketPackage>

@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.example.ticketsave.data.model.Artist
 import com.example.ticketsave.data.model.BookedTicket
 import com.example.ticketsave.data.model.Ticket
+import com.example.ticketsave.data.model.TicketReview
 import com.example.ticketsave.data.model.User
 import com.example.ticketsave.data.repository.TicketRepo
 import com.google.firebase.auth.FirebaseAuth
@@ -13,6 +14,9 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 class TicketViewModel(
     private val repository: TicketRepo = TicketRepo()
@@ -120,6 +124,24 @@ class TicketViewModel(
     fun toggleTrackArtist(artistId: String) {
         repository.toggleTrackArtist(artistId)
         _artists.value = repository.getArtists()
+    }
+
+    fun addReviewToTicket(ticketId: String, rating: Double, comment: String) {
+        val dateFormat = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault())
+        val todayStr = dateFormat.format(Date())
+        val review = TicketReview(
+            reviewId = "rev_" + System.currentTimeMillis(),
+            userName = _user.value.name.ifBlank { "Khán giả TicketSave" },
+            userAvatar = _user.value.avatarEmoji,
+            rating = rating,
+            date = todayStr,
+            comment = comment
+        )
+        repository.addReviewToTicket(ticketId, review)
+        filterTickets()
+        if (_selectedTicket.value?.id == ticketId) {
+            _selectedTicket.value = repository.getTicketById(ticketId)
+        }
     }
 
     fun isLocationMatch(ticketLocation: String, selectedLoc: String): Boolean {

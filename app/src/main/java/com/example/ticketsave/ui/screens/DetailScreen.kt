@@ -3,6 +3,7 @@ package com.example.ticketsave.ui.screens
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -37,10 +38,12 @@ import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Map
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.RateReview
 import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.StarBorder
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -52,6 +55,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.RadioButtonDefaults
 import androidx.compose.material3.Scaffold
@@ -172,10 +176,8 @@ fun DetailScreen(
                 onQuantityIncrease = { if (quantity < 10) quantity++ },
                 onBookClick = {
                     if (!isRealAuthenticatedUser) {
-                        // Nếu đang ở chế độ Ẩn Danh / Chưa có tài khoản chính chủ -> Yêu cầu Đăng nhập
                         showLoginRequiredDialog = true
                     } else {
-                        // Đã đăng nhập chính chủ -> Mở hộp thoại Xác nhận đơn vé & Thanh toán
                         showOrderConfirmationDialog = true
                     }
                 }
@@ -480,11 +482,19 @@ fun DetailScreen(
                 }
             }
 
+            // Đánh Giá & Nhận Xét Section
+            TicketReviewsSection(
+                ticket = ticket,
+                onSendReview = { rating, comment ->
+                    viewModel.addReviewToTicket(ticket.id, rating, comment)
+                }
+            )
+
             Spacer(modifier = Modifier.height(24.dp))
         }
     }
 
-    // Login Required Dialog (Dành cho Khách Ẩn Danh / Chưa Đăng Nhập)
+    // Login Required Dialog
     if (showLoginRequiredDialog) {
         AlertDialog(
             onDismissRequest = { showLoginRequiredDialog = false },
@@ -631,6 +641,172 @@ fun DetailScreen(
 }
 
 @Composable
+private fun TicketReviewsSection(
+    ticket: Ticket,
+    onSendReview: (Double, String) -> Unit
+) {
+    val context = LocalContext.current
+    var selectedStars by remember { mutableIntStateOf(5) }
+    var inputComment by remember { mutableStateOf("") }
+
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+    ) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            // Header Rating
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(
+                        imageVector = Icons.Default.RateReview,
+                        contentDescription = null,
+                        tint = PrimaryOrange,
+                        modifier = Modifier.size(22.dp)
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        text = "Đánh Giá Từ Khán Giả",
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        text = "${ticket.rating}",
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = PrimaryOrange
+                    )
+                    Icon(
+                        imageVector = Icons.Default.Star,
+                        contentDescription = null,
+                        tint = PrimaryOrange,
+                        modifier = Modifier.size(16.dp)
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.height(12.dp))
+            HorizontalDivider(color = Color.LightGray.copy(alpha = 0.3f))
+            Spacer(modifier = Modifier.height(12.dp))
+
+            // User Review Input Form
+            Text("Viết đánh giá của bạn:", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = SecondaryBlue)
+            Spacer(modifier = Modifier.height(6.dp))
+
+            // Interactive Star Rating Selector
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                (1..5).forEach { star ->
+                    Icon(
+                        imageVector = if (star <= selectedStars) Icons.Default.Star else Icons.Default.StarBorder,
+                        contentDescription = "Star $star",
+                        tint = PrimaryOrange,
+                        modifier = Modifier
+                            .size(26.dp)
+                            .clickable { selectedStars = star }
+                    )
+                }
+                Spacer(modifier = Modifier.width(6.dp))
+                Text("$selectedStars.0 / 5.0", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = TextSecondary)
+            }
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            OutlinedTextField(
+                value = inputComment,
+                onValueChange = { inputComment = it },
+                placeholder = { Text("Chia sẻ cảm nhận của bạn về sự kiện, vị trí ngồi, không khí...", fontSize = 12.sp, color = TextSecondary) },
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(12.dp)
+            )
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            Button(
+                onClick = {
+                    if (inputComment.isBlank()) {
+                        Toast.makeText(context, "Vui lòng nhập lời nhận xét!", Toast.LENGTH_SHORT).show()
+                        return@Button
+                    }
+                    onSendReview(selectedStars.toDouble(), inputComment)
+                    inputComment = ""
+                    Toast.makeText(context, "Đã gửi đánh giá thành công!", Toast.LENGTH_SHORT).show()
+                },
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(12.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = PrimaryOrange)
+            ) {
+                Text("GỬI ĐÁNH GIÁ ➔", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+            }
+
+            Spacer(modifier = Modifier.height(16.dp))
+            HorizontalDivider(color = Color.LightGray.copy(alpha = 0.3f))
+            Spacer(modifier = Modifier.height(12.dp))
+
+            // Reviews List
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                ticket.defaultReviews.forEach { review ->
+                    Card(
+                        shape = RoundedCornerShape(12.dp),
+                        colors = CardDefaults.cardColors(containerColor = Color(0xFFF8FAFC)),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Column(modifier = Modifier.padding(12.dp)) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(28.dp)
+                                            .clip(CircleShape)
+                                            .background(SecondaryBlue.copy(alpha = 0.15f)),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Text(text = review.userAvatar, fontSize = 14.sp)
+                                    }
+                                    Spacer(modifier = Modifier.width(8.dp))
+                                    Text(text = review.userName, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                                }
+
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Text(text = "${review.rating}", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = PrimaryOrange)
+                                    Icon(Icons.Default.Star, contentDescription = null, tint = PrimaryOrange, modifier = Modifier.size(12.dp))
+                                    Spacer(modifier = Modifier.width(6.dp))
+                                    Text(text = review.date, fontSize = 10.sp, color = TextSecondary)
+                                }
+                            }
+
+                            Spacer(modifier = Modifier.height(6.dp))
+
+                            Text(
+                                text = review.comment,
+                                fontSize = 12.sp,
+                                color = MaterialTheme.colorScheme.onSurface,
+                                lineHeight = 17.sp
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
 private fun OrderConfirmationDialog(
     ticket: Ticket,
     quantity: Int,
@@ -639,7 +815,7 @@ private fun OrderConfirmationDialog(
     onConfirmPayment: () -> Unit,
     onDismiss: () -> Unit
 ) {
-    var selectedPaymentMethod by remember { mutableIntStateOf(0) } // 0: MoMo, 1: Visa, 2: Cổng vé
+    var selectedPaymentMethod by remember { mutableIntStateOf(0) }
 
     AlertDialog(
         onDismissRequest = onDismiss,
