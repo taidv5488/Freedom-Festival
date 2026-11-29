@@ -10,18 +10,21 @@ import retrofit2.http.GET
 import java.util.Locale
 import java.util.concurrent.TimeUnit
 
+// Interface định nghĩa OpenFootball Public REST API (Miễn phí 100%, không cần API Key)
 interface PublicOpenApiService {
 
-    // Open Football Public API (Miễn phí 100%, không cần API Key)
+    // Lấy dữ liệu giải đấu bóng đá Open Football từ GitHub Raw Repository
     @GET("openfootball/football.json/master/2020-21/en.1.json")
     suspend fun getOpenFootballMatches(): OpenFootballResponseDto
 }
 
+// DTO chuyển đổi phản hồi JSON từ OpenFootball API
 data class OpenFootballResponseDto(
     @SerializedName("name") val name: String?,
     @SerializedName("matches") val matches: List<OpenFootballMatchDto>?
 )
 
+// DTO đại diện cho một trận đấu bóng đá OpenFootball
 data class OpenFootballMatchDto(
     @SerializedName("round") val round: String?,
     @SerializedName("date") val date: String?,
@@ -29,6 +32,7 @@ data class OpenFootballMatchDto(
     @SerializedName("team1") val team1: String?,
     @SerializedName("team2") val team2: String?
 ) {
+    // Chuyển đổi dữ liệu DTO từ OpenFootball sang Model Vé sự kiện Ticket
     fun toTicketModel(index: Int): Ticket {
         val t1 = team1 ?: "Manchester United"
         val t2 = team2 ?: "Chelsea"
@@ -68,6 +72,7 @@ data class OpenFootballMatchDto(
 
     private fun nameOrDefault(): String = "Ngoại Hạng Anh Premier League"
 
+    // Xác định tên sân vận động tương ứng với đội bóng
     private fun getVenueForTeam(team: String): String {
         return when {
             team.contains("United", ignoreCase = true) -> "SVĐ Old Trafford"
@@ -80,6 +85,7 @@ data class OpenFootballMatchDto(
         }
     }
 
+    // Xác định tên thành phố của đội bóng
     private fun getCityForTeam(team: String): String {
         return when {
             team.contains("United", ignoreCase = true) -> "Manchester, Anh (UK)"
@@ -93,7 +99,9 @@ data class OpenFootballMatchDto(
     }
 }
 
+// Dữ liệu mẫu các trận đấu giải La Liga Tây Ban Nha (Real Madrid, FC Barcelona...)
 object LaLigaMatchesData {
+    // Trả về danh sách các trận đấu La Liga
     fun getSpanishLaLigaMatches(): List<Ticket> {
         return listOf(
             Ticket(
@@ -186,6 +194,7 @@ object LaLigaMatchesData {
 
 private fun Double.formatOneDecimal(): String = String.format(Locale.US, "%.1f", this)
 
+// Client khởi tạo Retrofit cho Public OpenFootball API
 object PublicOpenApiClient {
     private const val BASE_URL = "https://raw.githubusercontent.com/"
 
@@ -199,6 +208,7 @@ object PublicOpenApiClient {
         .readTimeout(12, TimeUnit.SECONDS)
         .build()
 
+    // Service kết nối API công khai
     val api: PublicOpenApiService by lazy {
         Retrofit.Builder()
             .baseUrl(BASE_URL)

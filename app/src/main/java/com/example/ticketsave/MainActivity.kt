@@ -44,6 +44,7 @@ import com.example.ticketsave.ui.screens.HomeScreen
 import com.example.ticketsave.ui.screens.LoginScreen
 import com.example.ticketsave.ui.screens.MapScreen
 import com.example.ticketsave.ui.screens.MyTicketsScreen
+import com.example.ticketsave.ui.screens.SplashScreen
 import com.example.ticketsave.ui.theme.PrimaryOrange
 import com.example.ticketsave.ui.theme.SecondaryBlue
 import com.example.ticketsave.ui.theme.TicketSaveTheme
@@ -69,9 +70,14 @@ class MainActivity : ComponentActivity() {
         setContent {
             val ticketViewModel: TicketViewModel = viewModel()
             val isDarkMode by ticketViewModel.isDarkMode.collectAsState()
+            var showSplashScreen by remember { mutableStateOf(true) }
 
             TicketSaveTheme(darkTheme = isDarkMode) {
-                MainAppScreen(ticketViewModel = ticketViewModel)
+                if (showSplashScreen) {
+                    SplashScreen(onSplashFinished = { showSplashScreen = false })
+                } else {
+                    MainAppScreen(ticketViewModel = ticketViewModel)
+                }
             }
         }
     }

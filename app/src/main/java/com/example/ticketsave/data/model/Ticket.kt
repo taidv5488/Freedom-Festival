@@ -1,5 +1,6 @@
 package com.example.ticketsave.data.model
 
+// Model đại diện cho gói dịch vụ/hạng vé (Standard, VIP, SVIP)
 data class TicketPackage(
     val id: String,
     val name: String,
@@ -8,6 +9,7 @@ data class TicketPackage(
     val perks: List<String>
 )
 
+// Model lưu đánh giá và nhận xét từ khán giả
 data class TicketReview(
     val reviewId: String = "",
     val userName: String = "Khán giả TicketSave",
@@ -17,6 +19,7 @@ data class TicketReview(
     val comment: String = ""
 )
 
+// Model chính biểu diễn thông tin vé sự kiện/concert/thể thao
 data class Ticket(
     val id: String,
     val title: String,
@@ -46,11 +49,13 @@ data class Ticket(
     val eventReminders: List<String> = emptyList(),
     val userReviews: List<TicketReview> = emptyList()
 ) {
+    // Tính % giảm giá dựa trên giá gốc và giá niêm yết
     val discountPercent: Int
         get() = if (originalPrice > price) {
             (((originalPrice - price) / originalPrice) * 100).toInt()
         } else 0
 
+    // Cung cấp danh sách lời nhắc lưu ý mặc định cho sự kiện
     val defaultReminders: List<String>
         get() = if (eventReminders.isNotEmpty()) eventReminders else listOf(
             "⏰ Cổng kiểm soát vé mở cửa trước giờ diễn ra 60 phút. Vui lòng đến sớm để hoàn tất check-in.",
@@ -60,6 +65,7 @@ data class Ticket(
             "🚗 Bãi gửi xe khán giả bố trí tại Cổng B & C của địa điểm tổ chức."
         )
 
+    // Cung cấp danh sách nhận xét đánh giá mẫu từ khán giả
     val defaultReviews: List<TicketReview>
         get() = if (userReviews.isNotEmpty()) userReviews else listOf(
             TicketReview(
@@ -88,6 +94,7 @@ data class Ticket(
             )
         )
 
+    // Danh sách các gói dịch vụ hạng vé đi kèm đặc quyền
     val availablePackages: List<TicketPackage>
         get() = listOf(
             TicketPackage(
@@ -114,6 +121,7 @@ data class Ticket(
         )
 }
 
+// Model thông tin nghệ sĩ biểu diễn
 data class Artist(
     val id: String,
     val name: String,
@@ -125,6 +133,7 @@ data class Artist(
     val artistUrl: String = ""
 )
 
+// Model thông tin tài khoản người dùng
 data class User(
     val name: String = "Khách Ẩn Danh",
     val email: String = "guest@ticketsave.vn",
@@ -136,6 +145,7 @@ data class User(
     val isLoggedIn: Boolean = false
 )
 
+// Model đơn đặt vé đã mua thành công kèm mã QR Check-in
 data class BookedTicket(
     val bookingId: String,
     val ticket: Ticket,
