@@ -2,6 +2,7 @@ package com.example.ticketsave.ui.screens
 
 import android.content.Context
 import android.content.Intent
+import android.graphics.Bitmap
 import android.net.Uri
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -31,6 +32,7 @@ import androidx.compose.material.icons.automirrored.filled.Login
 import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.filled.AccountBalanceWallet
 import androidx.compose.material.icons.filled.AddPhotoAlternate
+import androidx.compose.material.icons.filled.CameraAlt
 import androidx.compose.material.icons.filled.CreditCard
 import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.Edit
@@ -83,6 +85,8 @@ import com.example.ticketsave.ui.theme.SecondaryBlue
 import com.example.ticketsave.ui.theme.SuccessGreen
 import com.example.ticketsave.ui.theme.TextSecondary
 import com.example.ticketsave.viewmodel.TicketViewModel
+import java.io.File
+import java.io.FileOutputStream
 
 @Composable
 fun AccountScreen(
@@ -720,20 +724,41 @@ private fun EditProfileDialog(
     onDismiss: () -> Unit,
     onSave: (String, String, String, String) -> Unit
 ) {
+    val context = LocalContext.current
     var name by remember { mutableStateOf(currentName) }
     var phone by remember { mutableStateOf(currentPhone) }
     var selectedEmoji by remember { mutableStateOf(currentAvatar) }
     var selectedAvatarUrl by remember { mutableStateOf(currentAvatarUrl) }
     val emojiOptions = listOf("👤", "🎤", "😎", "🌟", "🔥", "🚀")
 
+    // Launcher chọn ảnh từ Thư viện (Photo Picker)
     val photoPickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickVisualMedia(),
         onResult = { uri ->
             if (uri != null) {
                 selectedAvatarUrl = uri.toString()
+                Toast.makeText(context, "Đã chọn ảnh từ thư viện!", Toast.LENGTH_SHORT).show()
             }
         }
     )
+
+    // Launcher chụp ảnh trực tiếp bằng Camera
+    val cameraLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.TakePicturePreview()
+    ) { bitmap: Bitmap? ->
+        if (bitmap != null) {
+            try {
+                val file = File(context.cacheDir, "avatar_camera_${System.currentTimeMillis()}.jpg")
+                FileOutputStream(file).use { out ->
+                    bitmap.compress(Bitmap.CompressFormat.JPEG, 90, out)
+                }
+                selectedAvatarUrl = file.toURI().toString()
+                Toast.makeText(context, "Đã chụp ảnh avatar mới thành công!", Toast.LENGTH_SHORT).show()
+            } catch (e: Exception) {
+                Toast.makeText(context, "Lỗi lưu ảnh chụp camera: ${e.localizedMessage}", Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -746,13 +771,11 @@ private fun EditProfileDialog(
                 // Avatar Preview
                 Box(
                     modifier = Modifier
-                        .size(72.dp)
+                        .size(76.dp)
                         .clip(CircleShape)
                         .background(Color.LightGray.copy(alpha = 0.3f))
                         .clickable {
-                            photoPickerLauncher.launch(
-                                PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
-                            )
+                            cameraLauncher.launch(null)
                         },
                     contentAlignment = Alignment.Center
                 ) {
@@ -764,27 +787,50 @@ private fun EditProfileDialog(
                             modifier = Modifier.fillMaxSize().clip(CircleShape)
                         )
                     } else {
-                        Text(text = selectedEmoji, fontSize = 36.sp)
+                        Text(text = selectedEmoji, fontSize = 38.sp)
                     }
                 }
 
-                Spacer(modifier = Modifier.height(10.dp))
+                Spacer(modifier = Modifier.height(12.dp))
 
-                OutlinedButton(
-                    onClick = {
-                        photoPickerLauncher.launch(
-                            PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
-                        )
-                    },
-                    shape = RoundedCornerShape(12.dp)
+                // Action Buttons: Chụp Camera vs Chọn Thư Viện
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Icon(
-                        imageVector = Icons.Default.AddPhotoAlternate,
-                        contentDescription = null,
-                        modifier = Modifier.size(18.dp)
-                    )
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text("Tải Ảnh Từ Thư Viện Máy", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    OutlinedButton(
+                        onClick = { cameraLauncher.launch(null) },
+                        modifier = Modifier.weight(1f),
+                        shape = RoundedCornerShape(12.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.CameraAlt,
+                            contentDescription = null,
+                            tint = PrimaryOrange,
+                            modifier = Modifier.size(16.dp)
+                        )
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text("Chụp Camera", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = PrimaryOrange)
+                    }
+
+                    OutlinedButton(
+                        onClick = {
+                            photoPickerLauncher.launch(
+                                PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                            )
+                        },
+                        modifier = Modifier.weight(1f),
+                        shape = RoundedCornerShape(12.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.AddPhotoAlternate,
+                            contentDescription = null,
+                            tint = SecondaryBlue,
+                            modifier = Modifier.size(16.dp)
+                        )
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text("Thư Viện Ảnh", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = SecondaryBlue)
+                    }
                 }
 
                 Spacer(modifier = Modifier.height(16.dp))
