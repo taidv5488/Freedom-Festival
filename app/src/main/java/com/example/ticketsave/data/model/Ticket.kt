@@ -91,6 +91,7 @@ data class User(
     val name: String = "Du Khách",
     val email: String = "",
     val phone: String = "",
+    val address: String = "123 Đường Nguyễn Huệ, Quận 1, TP. Hồ Chí Minh",
     val avatarEmoji: String = "👤",
     val avatarUrl: String = "",
     val memberTier: String = "Thành viên Mới",

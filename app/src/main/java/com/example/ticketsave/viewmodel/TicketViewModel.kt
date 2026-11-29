@@ -220,6 +220,12 @@ class TicketViewModel(
         repository.syncUserToFirestore(updatedUser)
     }
 
+    fun updateUserAddress(address: String) {
+        val updatedUser = _user.value.copy(address = address)
+        _user.value = updatedUser
+        repository.syncUserToFirestore(updatedUser)
+    }
+
     fun setLanguage(lang: String) {
         _language.value = lang
     }

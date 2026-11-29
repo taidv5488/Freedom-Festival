@@ -1,5 +1,9 @@
 package com.example.ticketsave.ui.screens
 
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -33,6 +37,7 @@ import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.LightMode
 import androidx.compose.material.icons.filled.LocationOn
+import androidx.compose.material.icons.filled.Map
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Phone
@@ -85,12 +90,12 @@ fun AccountScreen(
     onNavigateToLogin: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val context = LocalContext.current
     val user by viewModel.user.collectAsState()
     val currentLanguage by viewModel.language.collectAsState()
     val isDarkMode by viewModel.isDarkMode.collectAsState()
 
     var showEditProfileDialog by remember { mutableStateOf(false) }
+    var showAddressDialog by remember { mutableStateOf(false) }
     var showLanguageDialog by remember { mutableStateOf(false) }
     var showPaymentDialog by remember { mutableStateOf(false) }
     var showLogoutConfirmDialog by remember { mutableStateOf(false) }
@@ -139,9 +144,9 @@ fun AccountScreen(
                 SettingsItem(
                     icon = Icons.Default.LocationOn,
                     title = "Địa chỉ nhận vé/Quà",
-                    subtitle = "Hà Nội, TPHCM",
+                    subtitle = user.address,
                     iconTint = SecondaryBlue,
-                    onClick = { /* Address dialog */ }
+                    onClick = { showAddressDialog = true }
                 )
             }
 
@@ -333,6 +338,18 @@ fun AccountScreen(
         Spacer(modifier = Modifier.height(32.dp))
     }
 
+    // Address Dialog
+    if (showAddressDialog) {
+        AddressDialog(
+            currentAddress = user.address,
+            onDismiss = { showAddressDialog = false },
+            onSaveAddress = { newAddress ->
+                viewModel.updateUserAddress(newAddress)
+                showAddressDialog = false
+            }
+        )
+    }
+
     // Edit Profile Dialog
     if (showEditProfileDialog) {
         EditProfileDialog(
@@ -394,6 +411,79 @@ fun AccountScreen(
             }
         )
     }
+}
+
+@Composable
+private fun AddressDialog(
+    currentAddress: String,
+    onDismiss: () -> Unit,
+    onSaveAddress: (String) -> Unit
+) {
+    val context = LocalContext.current
+    var address by remember { mutableStateOf(currentAddress) }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Địa Chỉ Nhận Vé & Quà Tặng", fontWeight = FontWeight.Bold) },
+        text = {
+            Column {
+                Text(
+                    text = "Nhập địa chỉ nhà / văn phòng của bạn để nhận vé cứng hoặc quà tặng sự kiện:",
+                    fontSize = 12.sp,
+                    color = TextSecondary
+                )
+                Spacer(modifier = Modifier.height(10.dp))
+
+                OutlinedTextField(
+                    value = address,
+                    onValueChange = { address = it },
+                    label = { Text("Địa chỉ chi tiết") },
+                    placeholder = { Text("Số nhà, Tên đường, Quận/Huyện, Thành phố...") },
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(12.dp)
+                )
+
+                Spacer(modifier = Modifier.height(12.dp))
+
+                OutlinedButton(
+                    onClick = {
+                        val queryAddr = address.ifBlank { "TP. Hồ Chí Minh" }
+                        val mapUri = Uri.parse("https://www.google.com/maps/search/?api=1&query=${Uri.encode(queryAddr)}")
+                        val mapIntent = Intent(Intent.ACTION_VIEW, mapUri)
+                        context.startActivity(mapIntent)
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(12.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Map,
+                        contentDescription = null,
+                        tint = PrimaryOrange,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text("🗺️ Xem Vị Trí Trên Google Maps ➔", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = PrimaryOrange)
+                }
+            }
+        },
+        confirmButton = {
+            Button(
+                onClick = {
+                    onSaveAddress(address)
+                    Toast.makeText(context, "Đã cập nhật địa chỉ thành công!", Toast.LENGTH_SHORT).show()
+                },
+                colors = ButtonDefaults.buttonColors(containerColor = PrimaryOrange),
+                shape = RoundedCornerShape(12.dp)
+            ) {
+                Text("Lưu Thay Đổi", color = Color.White, fontWeight = FontWeight.Bold)
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text("Hủy", color = TextSecondary)
+            }
+        }
+    )
 }
 
 @Composable
