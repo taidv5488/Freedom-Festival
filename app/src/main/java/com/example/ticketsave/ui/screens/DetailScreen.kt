@@ -34,6 +34,7 @@ import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.LocationOn
+import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Map
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Remove
@@ -59,6 +60,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -89,15 +91,24 @@ fun DetailScreen(
     viewModel: TicketViewModel,
     onBackClick: () -> Unit,
     onGoToMyTickets: () -> Unit,
+    onNavigateToLogin: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
+    val user by viewModel.user.collectAsState()
+
     var quantity by remember { mutableIntStateOf(1) }
     var selectedPackage by remember { mutableStateOf(ticket.availablePackages.first()) }
     var showOrderConfirmationDialog by remember { mutableStateOf(false) }
+    var showLoginRequiredDialog by remember { mutableStateOf(false) }
     var showSuccessDialog by remember { mutableStateOf(false) }
 
     val effectiveUnitPrice = ticket.price * selectedPackage.priceMultiplier
+
+    val isRealAuthenticatedUser = user.isLoggedIn &&
+            !user.email.contains("guest", ignoreCase = true) &&
+            !user.name.contains("Ẩn Danh", ignoreCase = true) &&
+            !user.name.contains("Du khách", ignoreCase = true)
 
     Scaffold(
         topBar = {
@@ -160,8 +171,13 @@ fun DetailScreen(
                 onQuantityDecrease = { if (quantity > 1) quantity-- },
                 onQuantityIncrease = { if (quantity < 10) quantity++ },
                 onBookClick = {
-                    // Mở hộp thoại Xác nhận đơn vé trước khi thanh toán
-                    showOrderConfirmationDialog = true
+                    if (!isRealAuthenticatedUser) {
+                        // Nếu đang ở chế độ Ẩn Danh / Chưa có tài khoản chính chủ -> Yêu cầu Đăng nhập
+                        showLoginRequiredDialog = true
+                    } else {
+                        // Đã đăng nhập chính chủ -> Mở hộp thoại Xác nhận đơn vé & Thanh toán
+                        showOrderConfirmationDialog = true
+                    }
                 }
             )
         },
@@ -466,6 +482,55 @@ fun DetailScreen(
 
             Spacer(modifier = Modifier.height(24.dp))
         }
+    }
+
+    // Login Required Dialog (Dành cho Khách Ẩn Danh / Chưa Đăng Nhập)
+    if (showLoginRequiredDialog) {
+        AlertDialog(
+            onDismissRequest = { showLoginRequiredDialog = false },
+            icon = {
+                Icon(
+                    imageVector = Icons.Default.Lock,
+                    contentDescription = null,
+                    tint = PrimaryOrange,
+                    modifier = Modifier.size(44.dp)
+                )
+            },
+            title = {
+                Text(
+                    text = "Yêu Cầu Đăng Nhập Tài Khoản",
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 18.sp
+                )
+            },
+            text = {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(
+                        text = "Bạn đang ở chế độ Khách Ẩn Danh. Để lưu vé điện tử, bảo mật mã QR check-in và tích điểm thành viên, vui lòng đăng nhập bằng Google, Facebook hoặc Email chính chủ.",
+                        fontSize = 13.sp,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        lineHeight = 18.sp
+                    )
+                }
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        showLoginRequiredDialog = false
+                        onNavigateToLogin()
+                    },
+                    colors = ButtonDefaults.buttonColors(containerColor = PrimaryOrange),
+                    shape = RoundedCornerShape(12.dp)
+                ) {
+                    Text("ĐĂNG NHẬP NGAY ➔", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showLoginRequiredDialog = false }) {
+                    Text("Để sau", color = TextSecondary)
+                }
+            }
+        )
     }
 
     // Order Confirmation Dialog
