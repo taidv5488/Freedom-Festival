@@ -1,10 +1,13 @@
 package com.example.ticketsave.data.db
 
 import android.util.Log
+import com.example.ticketsave.data.model.Artist
 import com.example.ticketsave.data.model.BookedTicket
 import com.example.ticketsave.data.model.Ticket
+import com.example.ticketsave.data.model.User
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.Query
+import com.google.firebase.firestore.SetOptions
 
 class FirebaseFirestoreManager {
 
@@ -12,11 +15,12 @@ class FirebaseFirestoreManager {
 
     companion object {
         private const val COLLECTION_TICKETS = "tickets"
+        private const val COLLECTION_ARTISTS = "artists"
         private const val COLLECTION_BOOKINGS = "booked_tickets"
         private const val COLLECTION_USERS = "users"
     }
 
-    // Ghi vé sự kiện lên Firebase Cloud Firestore
+    // 1. Cấu trúc CSDL Firestore: Lưu Vé Sự Kiện (tickets)
     fun saveTicketToFirestore(ticket: Ticket) {
         try {
             val ticketData = mapOf(
@@ -31,23 +35,86 @@ class FirebaseFirestoreManager {
                 "rating" to ticket.rating,
                 "soldCount" to ticket.soldCount,
                 "description" to ticket.description,
-                "organizer" to ticket.organizer
+                "organizer" to ticket.organizer,
+                "artistName" to ticket.artistName,
+                "venueName" to ticket.venueName,
+                "venueCity" to ticket.venueCity,
+                "ticketStatus" to ticket.ticketStatus,
+                "ticketUrl" to ticket.ticketUrl,
+                "updatedAt" to System.currentTimeMillis()
             )
             firestore.collection(COLLECTION_TICKETS)
                 .document(ticket.id)
-                .set(ticketData)
+                .set(ticketData, SetOptions.merge())
                 .addOnSuccessListener {
-                    Log.d("Firestore", "Đã lưu vé '${ticket.title}' lên CSDL Firebase Firestore Cloud!")
+                    Log.d("Firestore", "Đã đồng bộ vé '${ticket.title}' lên Firestore Cloud!")
                 }
                 .addOnFailureListener { e ->
-                    Log.e("Firestore", "Lỗi ghi Firestore: ${e.localizedMessage}", e)
+                    Log.e("Firestore", "Lỗi ghi vé Firestore: ${e.localizedMessage}", e)
                 }
         } catch (e: Exception) {
             Log.e("Firestore", "Lỗi Firestore Exception: ${e.localizedMessage}", e)
         }
     }
 
-    // Ghi đơn vé đã đặt lên Firebase Cloud Firestore
+    // 2. Cấu trúc CSDL Firestore: Lưu Nghệ Sĩ (artists)
+    fun saveArtistToFirestore(artist: Artist) {
+        try {
+            val artistData = mapOf(
+                "id" to artist.id,
+                "name" to artist.name,
+                "avatarEmoji" to artist.avatarEmoji,
+                "genre" to artist.genre,
+                "trackerCount" to artist.trackerCount,
+                "upcomingEventsCount" to artist.upcomingEventsCount,
+                "isTracking" to artist.isTracking,
+                "artistUrl" to artist.artistUrl,
+                "updatedAt" to System.currentTimeMillis()
+            )
+            firestore.collection(COLLECTION_ARTISTS)
+                .document(artist.id)
+                .set(artistData, SetOptions.merge())
+                .addOnSuccessListener {
+                    Log.d("Firestore", "Đã đồng bộ nghệ sĩ '${artist.name}' lên Firestore Cloud!")
+                }
+                .addOnFailureListener { e ->
+                    Log.e("Firestore", "Lỗi ghi nghệ sĩ Firestore: ${e.localizedMessage}", e)
+                }
+        } catch (e: Exception) {
+            Log.e("Firestore", "Lỗi Firestore Exception: ${e.localizedMessage}", e)
+        }
+    }
+
+    // 3. Cấu trúc CSDL Firestore: Lưu Hồ Sơ Người Dùng (users)
+    fun saveUserProfileToFirestore(user: User) {
+        if (!user.isLoggedIn || user.email.isBlank()) return
+        try {
+            val docId = user.email.replace(".", "_")
+            val userData = mapOf(
+                "name" to user.name,
+                "email" to user.email,
+                "phone" to user.phone,
+                "avatarEmoji" to user.avatarEmoji,
+                "avatarUrl" to user.avatarUrl,
+                "memberTier" to user.memberTier,
+                "isLoggedIn" to user.isLoggedIn,
+                "updatedAt" to System.currentTimeMillis()
+            )
+            firestore.collection(COLLECTION_USERS)
+                .document(docId)
+                .set(userData, SetOptions.merge())
+                .addOnSuccessListener {
+                    Log.d("Firestore", "Đã đồng bộ hồ sơ người dùng '${user.name}' lên Firestore Cloud!")
+                }
+                .addOnFailureListener { e ->
+                    Log.e("Firestore", "Lỗi ghi hồ sơ Firestore: ${e.localizedMessage}", e)
+                }
+        } catch (e: Exception) {
+            Log.e("Firestore", "Lỗi Firestore Exception: ${e.localizedMessage}", e)
+        }
+    }
+
+    // 4. Cấu trúc CSDL Firestore: Lưu Đơn Đặt Vé (booked_tickets)
     fun saveBookingToFirestore(bookedTicket: BookedTicket) {
         try {
             val bookingData = mapOf(
@@ -59,11 +126,12 @@ class FirebaseFirestoreManager {
                 "totalPrice" to bookedTicket.totalPrice,
                 "bookingTime" to bookedTicket.bookingTime,
                 "status" to bookedTicket.status,
-                "qrCodeData" to bookedTicket.qrCodeData
+                "qrCodeData" to bookedTicket.qrCodeData,
+                "createdAt" to System.currentTimeMillis()
             )
             firestore.collection(COLLECTION_BOOKINGS)
                 .document(bookedTicket.bookingId)
-                .set(bookingData)
+                .set(bookingData, SetOptions.merge())
                 .addOnSuccessListener {
                     Log.d("Firestore", "Đã lưu đơn vé '${bookedTicket.bookingId}' lên CSDL Firebase Firestore Cloud!")
                 }
@@ -75,10 +143,17 @@ class FirebaseFirestoreManager {
         }
     }
 
+    // 5. Đẩy toàn bộ cấu trúc CSDL khởi tạo lên Firebase Firestore
+    fun seedDatasetToFirestore(tickets: List<Ticket>, artists: List<Artist>, user: User) {
+        tickets.forEach { saveTicketToFirestore(it) }
+        artists.forEach { saveArtistToFirestore(it) }
+        saveUserProfileToFirestore(user)
+    }
+
     // Lắng nghe dữ liệu đơn vé cập nhật thời gian thực từ Firebase Cloud Firestore
     fun listenRealtimeBookingsFromFirestore(onBookingsUpdated: (List<Map<String, Any>>) -> Unit) {
         firestore.collection(COLLECTION_BOOKINGS)
-            .orderBy("bookingTime", Query.Direction.DESCENDING)
+            .orderBy("createdAt", Query.Direction.DESCENDING)
             .addSnapshotListener { snapshot, error ->
                 if (error != null) {
                     Log.e("Firestore", "Lỗi lắng nghe Firestore Realtime: ${error.localizedMessage}", error)

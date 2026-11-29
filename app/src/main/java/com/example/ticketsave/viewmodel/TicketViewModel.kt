@@ -193,12 +193,16 @@ class TicketViewModel(
         if (currentUser != null) {
             val name = currentUser.displayName ?: currentUser.email?.substringBefore("@") ?: "Người dùng TicketSave"
             val email = currentUser.email ?: ""
-            _user.value = User(name = name, email = email, isLoggedIn = true)
+            val newUser = User(name = name, email = email, isLoggedIn = true)
+            _user.value = newUser
+            repository.syncUserToFirestore(newUser)
         }
     }
 
     fun loginUser(name: String, email: String) {
-        _user.value = User(name = name, email = email, isLoggedIn = true)
+        val newUser = User(name = name, email = email, isLoggedIn = true)
+        _user.value = newUser
+        repository.syncUserToFirestore(newUser)
     }
 
     fun logoutUser() {
@@ -211,7 +215,9 @@ class TicketViewModel(
     }
 
     fun updateUserProfile(name: String, phone: String, avatarEmoji: String, avatarUrl: String = "") {
-        _user.value = _user.value.copy(name = name, phone = phone, avatarEmoji = avatarEmoji, avatarUrl = avatarUrl)
+        val updatedUser = _user.value.copy(name = name, phone = phone, avatarEmoji = avatarEmoji, avatarUrl = avatarUrl)
+        _user.value = updatedUser
+        repository.syncUserToFirestore(updatedUser)
     }
 
     fun setLanguage(lang: String) {

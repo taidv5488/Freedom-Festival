@@ -8,6 +8,7 @@ import com.example.ticketsave.data.db.FirebaseFirestoreManager
 import com.example.ticketsave.data.model.Artist
 import com.example.ticketsave.data.model.BookedTicket
 import com.example.ticketsave.data.model.Ticket
+import com.example.ticketsave.data.model.User
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.text.SimpleDateFormat
@@ -88,12 +89,17 @@ class TicketRepo {
                 if (!remoteArtists.any { it.id == artist.id }) {
                     remoteArtists.add(artist)
                 }
+                firestoreManager.saveArtistToFirestore(artist)
             }
         } catch (e: Exception) {
             Log.e("TicketRepo", "Lỗi mạng / HTTP khi gọi Artist REST API", e)
         }
 
         return@withContext getArtists()
+    }
+
+    fun syncUserToFirestore(user: User) {
+        firestoreManager.saveUserProfileToFirestore(user)
     }
 
     fun getCategories(): List<String> = categories
@@ -104,7 +110,9 @@ class TicketRepo {
         val index = remoteArtists.indexOfFirst { it.id == artistId }
         if (index != -1) {
             val artist = remoteArtists[index]
-            remoteArtists[index] = artist.copy(isTracking = !artist.isTracking)
+            val updated = artist.copy(isTracking = !artist.isTracking)
+            remoteArtists[index] = updated
+            firestoreManager.saveArtistToFirestore(updated)
         }
     }
 
