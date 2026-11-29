@@ -9,10 +9,6 @@ object SessionManager {
 
     const val INACTIVITY_LIMIT_MS = 7L * 24 * 60 * 60 * 1000L // 7 Ngày tính theo millisecond
 
-    /**
-     * Kiểm tra quá hạn 7 ngày không hoạt động.
-     * @return true nếu phiên đã quá hạn 7 ngày và hệ thống đã tự động đăng xuất.
-     */
     fun checkAndHandleSessionTimeout(context: Context, nowMs: Long = System.currentTimeMillis()): Boolean {
         val auth = FirebaseAuth.getInstance()
         val currentUser = auth.currentUser ?: return false // Chưa đăng nhập
@@ -31,9 +27,6 @@ object SessionManager {
         return false // Phiên còn hiệu lực
     }
 
-    /**
-     * Cập nhật thời điểm hoạt động gần nhất vào CSDL SQLite nội địa.
-     */
     fun updateLastActiveAt(context: Context, nowMs: Long = System.currentTimeMillis()) {
         try {
             val localDb = LocalDatabaseManager(context)

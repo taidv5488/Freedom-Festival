@@ -95,7 +95,6 @@ class LocalDatabaseManager(context: Context) : SQLiteOpenHelper(context, DATABAS
         }
     }
 
-    // Save & Read Last Active Timestamp
     fun updateLastActiveAt(timestamp: Long = System.currentTimeMillis()) {
         try {
             val db = writableDatabase
@@ -135,7 +134,6 @@ class LocalDatabaseManager(context: Context) : SQLiteOpenHelper(context, DATABAS
         }
     }
 
-    // Save ticket to local SQLite DB
     fun insertOrUpdateTicket(ticket: Ticket) {
         try {
             val db = writableDatabase
@@ -158,7 +156,6 @@ class LocalDatabaseManager(context: Context) : SQLiteOpenHelper(context, DATABAS
         }
     }
 
-    // Save booking to local SQLite DB
     fun insertBooking(bookedTicket: BookedTicket) {
         try {
             val db = writableDatabase
@@ -181,7 +178,6 @@ class LocalDatabaseManager(context: Context) : SQLiteOpenHelper(context, DATABAS
         }
     }
 
-    // Save review to local SQLite DB
     fun insertReview(ticketId: String, review: TicketReview) {
         try {
             val db = writableDatabase
@@ -202,7 +198,6 @@ class LocalDatabaseManager(context: Context) : SQLiteOpenHelper(context, DATABAS
         }
     }
 
-    // Get all booked tickets from local SQLite DB
     fun getAllLocalBookings(): List<BookedTicket> {
         val bookings = mutableListOf<BookedTicket>()
         try {
@@ -223,7 +218,6 @@ class LocalDatabaseManager(context: Context) : SQLiteOpenHelper(context, DATABAS
         return bookings
     }
 
-    // Get all reviews for a ticket from local SQLite DB
     fun getLocalReviewsForTicket(ticketId: String): List<TicketReview> {
         val reviews = mutableListOf<TicketReview>()
         try {

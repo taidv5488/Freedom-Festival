@@ -22,7 +22,6 @@ class FirebaseFirestoreManager {
         private const val COLLECTION_REVIEWS = "reviews"
     }
 
-    // 1. Cấu trúc CSDL Firestore: Lưu Vé Sự Kiện (tickets)
     fun saveTicketToFirestore(ticket: Ticket) {
         try {
             val ticketData = mapOf(
@@ -59,7 +58,6 @@ class FirebaseFirestoreManager {
         }
     }
 
-    // 2. Cấu trúc CSDL Firestore: Lưu Nghệ Sĩ (artists)
     fun saveArtistToFirestore(artist: Artist) {
         try {
             val artistData = mapOf(
@@ -87,7 +85,6 @@ class FirebaseFirestoreManager {
         }
     }
 
-    // 3. Cấu trúc CSDL Firestore: Lưu Hồ Sơ Người Dùng (users)
     fun saveUserProfileToFirestore(user: User) {
         if (!user.isLoggedIn || user.email.isBlank()) return
         try {
@@ -116,7 +113,6 @@ class FirebaseFirestoreManager {
         }
     }
 
-    // 4. Cấu trúc CSDL Firestore: Lưu Đơn Đặt Vé (booked_tickets)
     fun saveBookingToFirestore(bookedTicket: BookedTicket) {
         try {
             val bookingData = mapOf(
@@ -145,7 +141,6 @@ class FirebaseFirestoreManager {
         }
     }
 
-    // 5. Cấu trúc CSDL Firestore: Lưu Đánh Giá Dịch Vụ (reviews)
     fun saveReviewToFirestore(ticketId: String, review: TicketReview) {
         try {
             val reviewData = mapOf(
@@ -172,14 +167,12 @@ class FirebaseFirestoreManager {
         }
     }
 
-    // 6. Đẩy toàn bộ cấu trúc CSDL khởi tạo lên Firebase Firestore
     fun seedDatasetToFirestore(tickets: List<Ticket>, artists: List<Artist>, user: User) {
         tickets.forEach { saveTicketToFirestore(it) }
         artists.forEach { saveArtistToFirestore(it) }
         saveUserProfileToFirestore(user)
     }
 
-    // Lắng nghe dữ liệu đơn vé cập nhật thời gian thực từ Firebase Cloud Firestore
     fun listenRealtimeBookingsFromFirestore(onBookingsUpdated: (List<Map<String, Any>>) -> Unit) {
         firestore.collection(COLLECTION_BOOKINGS)
             .orderBy("createdAt", Query.Direction.DESCENDING)
