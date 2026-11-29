@@ -69,14 +69,7 @@ class TicketRepo {
 
         // 4. Kết nối Local Mock API (EventApi - btT4)
         try {
-            val localCat = when (category.trim().lowercase(Locale.ROOT)) {
-                "tất cả", "bóng đá", "lễ hội", "hài kịch", "triển lãm" -> null
-                "ca sĩ", "concert" -> "Âm nhạc"
-                "du lịch" -> "Du lịch"
-                "rạp phim" -> "Rạp phim"
-                "thể thao" -> "Thể thao"
-                else -> category
-            }
+            val localCat = category.takeUnless { it.equals("Tất cả", ignoreCase = true) }
             val demoEvents = com.example.ticketsave.data.api.EventApi.getEvents(localCat)
             val demoTickets = demoEvents.map { demo ->
                 Ticket(
@@ -87,11 +80,27 @@ class TicketRepo {
                     date = demo.date,
                     time = demo.time,
                     price = demo.price.toDouble(),
-                    originalPrice = demo.price * 1.2,
+                    originalPrice = demo.originalPrice,
                     imageUrl = demo.imageUrl,
+                    rating = demo.rating,
+                    soldCount = demo.soldCount,
                     description = demo.description,
+                    highlights = demo.highlights,
+                    organizer = demo.organizer,
+                    artistName = demo.artistName,
+                    lineup = demo.lineup,
                     venueName = demo.venueName,
-                    venueCity = demo.city
+                    venueCity = demo.city,
+                    ticketStatus = demo.ticketStatus,
+                    ticketPackages = demo.ticketTypes.map { ticketType ->
+                        com.example.ticketsave.data.model.TicketPackage(
+                            id = ticketType.id,
+                            name = ticketType.name,
+                            badgeText = ticketType.name,
+                            priceMultiplier = if (demo.price > 0) ticketType.price / demo.price else 1.0,
+                            perks = ticketType.perks
+                        )
+                    }
                 )
             }
             if (demoTickets.isNotEmpty()) {
@@ -158,9 +167,8 @@ class TicketRepo {
 
         val ticketCategoryLower = ticketCategory.lowercase(Locale.ROOT)
         return when (selectedCategory.trim().lowercase(Locale.ROOT)) {
-            "ca sĩ", "concert" -> ticketCategoryLower.contains("ca sĩ") ||
-                    ticketCategoryLower.contains("âm nhạc") ||
-                    ticketCategoryLower.contains("concert")
+            "ca sĩ" -> ticketCategoryLower.contains("ca sĩ") || ticketCategoryLower.contains("âm nhạc")
+            "concert", "âm nhạc" -> ticketCategoryLower.contains("concert") || ticketCategoryLower.contains("âm nhạc")
             "du lịch" -> ticketCategoryLower.contains("du lịch")
             "rạp phim" -> ticketCategoryLower.contains("rạp phim")
             "thể thao" -> ticketCategoryLower.contains("thể thao")

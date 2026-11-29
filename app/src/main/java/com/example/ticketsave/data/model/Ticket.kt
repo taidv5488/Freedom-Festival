@@ -33,7 +33,8 @@ data class Ticket(
     val venueCity: String = "Hà Nội",
     val ticketStatus: String = "available",
     val ticketUrl: String = "",
-    val eventUrl: String = ""
+    val eventUrl: String = "",
+    val ticketPackages: List<TicketPackage> = emptyList()
 ) {
     val discountPercent: Int
         get() = if (originalPrice > price) {
@@ -41,7 +42,8 @@ data class Ticket(
         } else 0
 
     val availablePackages: List<TicketPackage>
-        get() = listOf(
+        get() = ticketPackages.ifEmpty {
+            listOf(
             TicketPackage(
                 id = "PKG_STD",
                 name = "Gói Standard (Phổ Thông)",
@@ -63,7 +65,8 @@ data class Ticket(
                 priceMultiplier = 2.2,
                 perks = listOf("Góc nhìn VVIP sát sân khấu/sân đấu", "Tặng Áo thun bản giới hạn & Đồ uống", "Khu vực VVIP Lounge sang trọng")
             )
-        )
+            )
+        }
 }
 
 data class Artist(

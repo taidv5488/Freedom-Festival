@@ -1,11 +1,1957 @@
 [
-  {"id":"nba-001","title":"Los Angeles Lakers vs Golden State Warriors","category":"🏀 Thể thao (Bóng rổ NBA)","date":"2026-12-10","time":"19:30","location":"Crypto.com Arena, Los Angeles, Mỹ","venueName":"Crypto.com Arena","city":"Los Angeles","imageUrl":"https://images.unsplash.com/photo-1519861531473-9200262188bf?w=1200&auto=format&fit=crop&q=85","price":1250000,"description":"Sự kiện bóng rổ mẫu cho demo API. Vé điện tử, cửa mở trước giờ thi đấu 60 phút.","organizer":"Demo Sports","ticketStatus":"available"},
-  {"id":"nba-002","title":"NBA Fan Experience: ngày hội bóng rổ","category":"🏀 Thể thao (Bóng rổ NBA)","date":"2026-12-20","time":"09:00","location":"Nhà thi đấu Phú Thọ, Quận 11, TP. Hồ Chí Minh","venueName":"Nhà thi đấu Phú Thọ","city":"TP. Hồ Chí Minh","imageUrl":"https://images.unsplash.com/photo-1546519638-68e109498ffc?w=1200&auto=format&fit=crop&q=85","price":180000,"description":"Ngày hội trải nghiệm bóng rổ với khu ném rổ, trò chơi và hoạt động dành cho người hâm mộ.","organizer":"Demo Sports","ticketStatus":"available"},
-  {"id":"f1-001","title":"F1 Night Race Watch Party","category":"🏎️ Thể thao (Đua xe F1)","date":"2026-12-12","time":"18:00","location":"Sala Convention Center, TP. Thủ Đức, TP. Hồ Chí Minh","venueName":"Sala Convention Center","city":"TP. Hồ Chí Minh","imageUrl":"https://images.unsplash.com/photo-1503736334956-4c8f8e92946d?w=1200&auto=format&fit=crop&q=85","price":320000,"description":"Sự kiện xem đua xe F1 trên màn hình lớn, có khu trưng bày mô hình xe và hoạt động giao lưu.","organizer":"Demo Motorsport","ticketStatus":"available"},
-  {"id":"f1-002","title":"F1 Simulator Challenge","category":"🏎️ Thể thao (Đua xe F1)","date":"2026-12-26","time":"10:00","location":"Thiso Mall Sala, TP. Thủ Đức, TP. Hồ Chí Minh","venueName":"Thiso Mall Sala","city":"TP. Hồ Chí Minh","imageUrl":"https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=1200&auto=format&fit=crop&q=85","price":150000,"description":"Thử sức với đường đua mô phỏng và ghi lại thành tích vòng chạy của bạn.","organizer":"Demo Motorsport","ticketStatus":"available"},
-  {"id":"movie-001","title":"Đêm chiếu phim ngoài trời","category":"🎬 Rạp phim","date":"2026-12-05","time":"19:00","location":"Công viên bờ sông Sài Gòn, TP. Thủ Đức","venueName":"Công viên bờ sông Sài Gòn","city":"TP. Hồ Chí Minh","imageUrl":"https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=1200&auto=format&fit=crop&q=85","price":90000,"description":"Buổi chiếu phim ngoài trời với khu đồ ăn nhẹ và chỗ ngồi giới hạn.","organizer":"Open Air Cinema Demo","ticketStatus":"available"},
-  {"id":"music-001","title":"Saigon Live: Đêm nhạc cuối năm","category":"🎤 Ca sĩ & Âm nhạc","date":"2026-12-18","time":"20:00","location":"Nhà hát Hòa Bình, Quận 10, TP. Hồ Chí Minh","venueName":"Nhà hát Hòa Bình","city":"TP. Hồ Chí Minh","imageUrl":"https://images.unsplash.com/photo-1459749411175-04bf5292ceea?w=1200&auto=format&fit=crop&q=85","price":450000,"description":"Đêm nhạc live với ban nhạc và khách mời. Vé điện tử dùng mã QR.","organizer":"Saigon Live Demo","ticketStatus":"available"},
-  {"id":"music-002","title":"Acoustic Weekend","category":"🎤 Ca sĩ & Âm nhạc","date":"2027-01-09","time":"19:30","location":"Phố đi bộ Trịnh Công Sơn, Tây Hồ, Hà Nội","venueName":"Phố đi bộ Trịnh Công Sơn","city":"Hà Nội","imageUrl":"https://images.unsplash.com/photo-1516280440614-37939bbacd81?w=1200&auto=format&fit=crop&q=85","price":220000,"description":"Đêm nhạc acoustic ngoài trời với các nghệ sĩ trẻ.","organizer":"Acoustic Weekend Demo","ticketStatus":"available"},
-  {"id":"travel-001","title":"Một ngày khám phá phố cổ Hội An","category":"🧭 Du lịch (Tham quan)","date":"2026-12-22","time":"08:00","location":"Phố cổ Hội An, Quảng Nam","venueName":"Phố cổ Hội An","city":"Hội An","imageUrl":"https://images.unsplash.com/photo-1528127269322-539801943592?w=1200&auto=format&fit=crop&q=85","price":550000,"description":"Lịch tham quan mẫu gồm phố cổ, Chùa Cầu và thời gian tự do bên sông Hoài.","organizer":"Weekend Trips Demo","ticketStatus":"available"},
-  {"id":"travel-002","title":"City tour Hà Nội: hồ Gươm và phố cổ","category":"🧭 Du lịch (Tham quan)","date":"2027-01-16","time":"08:30","location":"Quảng trường Đông Kinh Nghĩa Thục, Hoàn Kiếm, Hà Nội","venueName":"Hồ Gươm","city":"Hà Nội","imageUrl":"https://images.unsplash.com/photo-1509030450996-dd1a26dda07a?w=1200&auto=format&fit=crop&q=85","price":300000,"description":"Tour đi bộ nửa ngày qua hồ Gươm, phố cổ và các điểm kiến trúc lân cận.","organizer":"Weekend Trips Demo","ticketStatus":"available"}
+  {
+    "id": "music-003",
+    "title": "Đêm nhạc bên sông: Giai điệu Sài Gòn",
+    "categoryId": "singer",
+    "category": "Ca sĩ",
+    "date": "2026-12-19",
+    "time": "19:30",
+    "startsAt": "2026-12-19T19:30:00+07:00",
+    "endAt": null,
+    "timezone": "Asia/Ho_Chi_Minh",
+    "city": "TP. Hồ Chí Minh",
+    "location": "Bến Bạch Đằng, TP. Hồ Chí Minh",
+    "venueName": "Bến Bạch Đằng",
+    "address": "Bến Bạch Đằng, TP. Hồ Chí Minh, Việt Nam",
+    "coordinates": {
+      "lat": 10.8231,
+      "lng": 106.6297
+    },
+    "imageUrl": "https://images.unsplash.com/photo-1459749411175-04bf5292ceea?w=1200&auto=format&fit=crop&q=85",
+    "gallery": [
+      "https://images.unsplash.com/photo-1459749411175-04bf5292ceea?w=1200&auto=format&fit=crop&q=85",
+      "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=1200&auto=format&fit=crop&q=85"
+    ],
+    "price": 390000,
+    "originalPrice": 448000,
+    "currency": "VND",
+    "description": "Đêm nhạc ngoài trời với các bản tình ca Việt Nam, sân khấu nhìn ra sông Sài Gòn.",
+    "highlights": [
+      "Sân khấu ngoài trời",
+      "Khu ẩm thực",
+      "Gặp gỡ nghệ sĩ"
+    ],
+    "organizer": "Saigon Live",
+    "lineup": [
+      "Hà Anh Tuấn",
+      "Vũ.",
+      "Lê Cát Trọng Lý"
+    ],
+    "artistName": "Hà Anh Tuấn",
+    "ageLimit": "Mọi lứa tuổi",
+    "languages": [
+      "Tiếng Việt"
+    ],
+    "rating": 4.2,
+    "soldCount": 85,
+    "capacity": 600,
+    "remainingTickets": 515,
+    "ticketStatus": "available",
+    "ticketTypes": [
+      {
+        "id": "standard",
+        "name": "Phổ thông",
+        "price": 390000,
+        "perks": [
+          "Vé điện tử QR",
+          "Vào cổng tiêu chuẩn"
+        ]
+      },
+      {
+        "id": "vip",
+        "name": "VIP",
+        "price": 663000,
+        "perks": [
+          "Lối vào ưu tiên",
+          "Khu vực VIP",
+          "Quà lưu niệm"
+        ]
+      },
+      {
+        "id": "premium",
+        "name": "Premium",
+        "price": 936000,
+        "perks": [
+          "Vị trí đẹp nhất",
+          "Lounge riêng",
+          "Quà tặng độc quyền"
+        ]
+      }
+    ],
+    "tags": [
+      "Ca sĩ",
+      "TP. Hồ Chí Minh",
+      "Sự kiện"
+    ],
+    "isFeatured": true
+  },
+  {
+    "id": "music-004",
+    "title": "Acoustic Rooftop: Chuyện của mùa đông",
+    "categoryId": "singer",
+    "category": "Ca sĩ",
+    "date": "2027-01-08",
+    "time": "20:00",
+    "startsAt": "2027-01-08T20:00:00+07:00",
+    "endAt": null,
+    "timezone": "Asia/Ho_Chi_Minh",
+    "city": "Hà Nội",
+    "location": "Trill Rooftop Cafe, Hà Nội",
+    "venueName": "Trill Rooftop Cafe",
+    "address": "Trill Rooftop Cafe, Hà Nội, Việt Nam",
+    "coordinates": {
+      "lat": 21.0278,
+      "lng": 105.8342
+    },
+    "imageUrl": "https://images.unsplash.com/photo-1516280440614-37939bbacd81?w=1200&auto=format&fit=crop&q=85",
+    "gallery": [
+      "https://images.unsplash.com/photo-1516280440614-37939bbacd81?w=1200&auto=format&fit=crop&q=85",
+      "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=1200&auto=format&fit=crop&q=85"
+    ],
+    "price": 250000,
+    "originalPrice": 288000,
+    "currency": "VND",
+    "description": "Đêm nhạc acoustic thân mật giữa trung tâm Hà Nội, giới hạn chỗ ngồi để giữ không gian gần gũi.",
+    "highlights": [
+      "Ghế ngồi giới hạn",
+      "Đồ uống chào mừng",
+      "Mở cửa lúc 18:30"
+    ],
+    "organizer": "Rooftop Sessions",
+    "lineup": [
+      "Minh Tốc & Lam",
+      "Cá Hồi Hoang"
+    ],
+    "artistName": "Minh Tốc & Lam",
+    "ageLimit": "Mọi lứa tuổi",
+    "languages": [
+      "Tiếng Việt"
+    ],
+    "rating": 4.3,
+    "soldCount": 158,
+    "capacity": 917,
+    "remainingTickets": 759,
+    "ticketStatus": "available",
+    "ticketTypes": [
+      {
+        "id": "standard",
+        "name": "Phổ thông",
+        "price": 250000,
+        "perks": [
+          "Vé điện tử QR",
+          "Vào cổng tiêu chuẩn"
+        ]
+      },
+      {
+        "id": "vip",
+        "name": "VIP",
+        "price": 425000,
+        "perks": [
+          "Lối vào ưu tiên",
+          "Khu vực VIP",
+          "Quà lưu niệm"
+        ]
+      },
+      {
+        "id": "premium",
+        "name": "Premium",
+        "price": 600000,
+        "perks": [
+          "Vị trí đẹp nhất",
+          "Lounge riêng",
+          "Quà tặng độc quyền"
+        ]
+      }
+    ],
+    "tags": [
+      "Ca sĩ",
+      "Hà Nội",
+      "Sự kiện"
+    ],
+    "isFeatured": false
+  },
+  {
+    "id": "football-001",
+    "title": "Hà Nội FC vs Thép Xanh Nam Định",
+    "categoryId": "football",
+    "category": "Bóng đá",
+    "date": "2026-12-06",
+    "time": "19:15",
+    "startsAt": "2026-12-06T19:15:00+07:00",
+    "endAt": null,
+    "timezone": "Asia/Ho_Chi_Minh",
+    "city": "Hà Nội",
+    "location": "Sân vận động Hàng Đẫy, Hà Nội",
+    "venueName": "Sân vận động Hàng Đẫy",
+    "address": "Sân vận động Hàng Đẫy, Hà Nội, Việt Nam",
+    "coordinates": {
+      "lat": 21.0278,
+      "lng": 105.8342
+    },
+    "imageUrl": "https://images.unsplash.com/photo-1522778119026-d647f0596c20?w=1200&auto=format&fit=crop&q=85",
+    "gallery": [
+      "https://images.unsplash.com/photo-1522778119026-d647f0596c20?w=1200&auto=format&fit=crop&q=85",
+      "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=1200&auto=format&fit=crop&q=85"
+    ],
+    "price": 180000,
+    "originalPrice": 207000,
+    "currency": "VND",
+    "description": "Trận cầu tâm điểm vòng đấu với khu cổ động viên riêng và cổng check-in QR.",
+    "highlights": [
+      "Vé điện tử QR",
+      "Cổng mở trước 90 phút",
+      "Trẻ em dưới 6 tuổi miễn phí"
+    ],
+    "organizer": "V.League Events",
+    "lineup": [
+      "Hà Nội FC",
+      "Thép Xanh Nam Định"
+    ],
+    "artistName": "Hà Nội FC",
+    "ageLimit": "Mọi lứa tuổi",
+    "languages": [
+      "Tiếng Việt"
+    ],
+    "rating": 4.4,
+    "soldCount": 231,
+    "capacity": 1234,
+    "remainingTickets": 1003,
+    "ticketStatus": "available",
+    "ticketTypes": [
+      {
+        "id": "standard",
+        "name": "Phổ thông",
+        "price": 180000,
+        "perks": [
+          "Vé điện tử QR",
+          "Vào cổng tiêu chuẩn"
+        ]
+      },
+      {
+        "id": "vip",
+        "name": "VIP",
+        "price": 306000,
+        "perks": [
+          "Lối vào ưu tiên",
+          "Khu vực VIP",
+          "Quà lưu niệm"
+        ]
+      },
+      {
+        "id": "premium",
+        "name": "Premium",
+        "price": 432000,
+        "perks": [
+          "Vị trí đẹp nhất",
+          "Lounge riêng",
+          "Quà tặng độc quyền"
+        ]
+      }
+    ],
+    "tags": [
+      "Bóng đá",
+      "Hà Nội",
+      "Sự kiện"
+    ],
+    "isFeatured": false
+  },
+  {
+    "id": "football-002",
+    "title": "Đại chiến sân Thống Nhất: TP.HCM vs Hà Nội",
+    "categoryId": "football",
+    "category": "Bóng đá",
+    "date": "2026-12-13",
+    "time": "18:00",
+    "startsAt": "2026-12-13T18:00:00+07:00",
+    "endAt": null,
+    "timezone": "Asia/Ho_Chi_Minh",
+    "city": "TP. Hồ Chí Minh",
+    "location": "Sân vận động Thống Nhất, TP. Hồ Chí Minh",
+    "venueName": "Sân vận động Thống Nhất",
+    "address": "Sân vận động Thống Nhất, TP. Hồ Chí Minh, Việt Nam",
+    "coordinates": {
+      "lat": 10.8231,
+      "lng": 106.6297
+    },
+    "imageUrl": "https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=1200&auto=format&fit=crop&q=85",
+    "gallery": [
+      "https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=1200&auto=format&fit=crop&q=85",
+      "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=1200&auto=format&fit=crop&q=85"
+    ],
+    "price": 150000,
+    "originalPrice": 173000,
+    "currency": "VND",
+    "description": "Một buổi tối bóng đá sôi động tại sân Thống Nhất với khu khán đài gia đình và quầy đồ ăn.",
+    "highlights": [
+      "Khán đài A có mái che",
+      "Quầy đồ ăn mở từ 16:00",
+      "Check-in QR"
+    ],
+    "organizer": "V.League Events",
+    "lineup": [
+      "CLB TP. Hồ Chí Minh",
+      "Hà Nội FC"
+    ],
+    "artistName": "CLB TP. Hồ Chí Minh",
+    "ageLimit": "Mọi lứa tuổi",
+    "languages": [
+      "Tiếng Việt"
+    ],
+    "rating": 4.5,
+    "soldCount": 304,
+    "capacity": 1551,
+    "remainingTickets": 1247,
+    "ticketStatus": "available",
+    "ticketTypes": [
+      {
+        "id": "standard",
+        "name": "Phổ thông",
+        "price": 150000,
+        "perks": [
+          "Vé điện tử QR",
+          "Vào cổng tiêu chuẩn"
+        ]
+      },
+      {
+        "id": "vip",
+        "name": "VIP",
+        "price": 255000,
+        "perks": [
+          "Lối vào ưu tiên",
+          "Khu vực VIP",
+          "Quà lưu niệm"
+        ]
+      },
+      {
+        "id": "premium",
+        "name": "Premium",
+        "price": 360000,
+        "perks": [
+          "Vị trí đẹp nhất",
+          "Lounge riêng",
+          "Quà tặng độc quyền"
+        ]
+      }
+    ],
+    "tags": [
+      "Bóng đá",
+      "TP. Hồ Chí Minh",
+      "Sự kiện"
+    ],
+    "isFeatured": false
+  },
+  {
+    "id": "football-003",
+    "title": "Vietnam Legends: Trận giao hữu gây quỹ",
+    "categoryId": "football",
+    "category": "Bóng đá",
+    "date": "2027-01-17",
+    "time": "17:00",
+    "startsAt": "2027-01-17T17:00:00+07:00",
+    "endAt": null,
+    "timezone": "Asia/Ho_Chi_Minh",
+    "city": "Đà Nẵng",
+    "location": "Sân vận động Hòa Xuân, Đà Nẵng",
+    "venueName": "Sân vận động Hòa Xuân",
+    "address": "Sân vận động Hòa Xuân, Đà Nẵng, Việt Nam",
+    "coordinates": {
+      "lat": 16.0544,
+      "lng": 108.2022
+    },
+    "imageUrl": "https://images.unsplash.com/photo-1508098682722-e99c43a406b2?w=1200&auto=format&fit=crop&q=85",
+    "gallery": [
+      "https://images.unsplash.com/photo-1508098682722-e99c43a406b2?w=1200&auto=format&fit=crop&q=85",
+      "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=1200&auto=format&fit=crop&q=85"
+    ],
+    "price": 120000,
+    "originalPrice": 138000,
+    "currency": "VND",
+    "description": "Trận giao hữu thiện nguyện quy tụ các cầu thủ được yêu thích, toàn bộ lợi nhuận vé dành cho quỹ bóng đá trẻ.",
+    "highlights": [
+      "Giao lưu sau trận",
+      "Vé gây quỹ",
+      "Khu vực gia đình"
+    ],
+    "organizer": "Vietnam Football Community",
+    "lineup": [
+      "Vietnam Legends",
+      "Đội tuyển miền Trung"
+    ],
+    "artistName": "Vietnam Legends",
+    "ageLimit": "Mọi lứa tuổi",
+    "languages": [
+      "Tiếng Việt"
+    ],
+    "rating": 4.6,
+    "soldCount": 377,
+    "capacity": 1868,
+    "remainingTickets": 1491,
+    "ticketStatus": "available",
+    "ticketTypes": [
+      {
+        "id": "standard",
+        "name": "Phổ thông",
+        "price": 120000,
+        "perks": [
+          "Vé điện tử QR",
+          "Vào cổng tiêu chuẩn"
+        ]
+      },
+      {
+        "id": "vip",
+        "name": "VIP",
+        "price": 204000,
+        "perks": [
+          "Lối vào ưu tiên",
+          "Khu vực VIP",
+          "Quà lưu niệm"
+        ]
+      },
+      {
+        "id": "premium",
+        "name": "Premium",
+        "price": 288000,
+        "perks": [
+          "Vị trí đẹp nhất",
+          "Lounge riêng",
+          "Quà tặng độc quyền"
+        ]
+      }
+    ],
+    "tags": [
+      "Bóng đá",
+      "Đà Nẵng",
+      "Sự kiện"
+    ],
+    "isFeatured": true
+  },
+  {
+    "id": "concert-001",
+    "title": "HOZO City Tết Fest",
+    "categoryId": "concert",
+    "category": "Concert",
+    "date": "2026-12-27",
+    "time": "18:00",
+    "startsAt": "2026-12-27T18:00:00+07:00",
+    "endAt": null,
+    "timezone": "Asia/Ho_Chi_Minh",
+    "city": "TP. Hồ Chí Minh",
+    "location": "Công viên bờ sông Thủ Thiêm, TP. Hồ Chí Minh",
+    "venueName": "Công viên bờ sông Thủ Thiêm",
+    "address": "Công viên bờ sông Thủ Thiêm, TP. Hồ Chí Minh, Việt Nam",
+    "coordinates": {
+      "lat": 10.8231,
+      "lng": 106.6297
+    },
+    "imageUrl": "https://images.unsplash.com/photo-1501386761578-eac5c94b800a?w=1200&auto=format&fit=crop&q=85",
+    "gallery": [
+      "https://images.unsplash.com/photo-1501386761578-eac5c94b800a?w=1200&auto=format&fit=crop&q=85",
+      "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=1200&auto=format&fit=crop&q=85"
+    ],
+    "price": 650000,
+    "originalPrice": 748000,
+    "currency": "VND",
+    "description": "Đại nhạc hội cuối năm kết hợp âm nhạc, ánh sáng và khu trải nghiệm văn hóa thành phố.",
+    "highlights": [
+      "Hai sân khấu",
+      "Khu ẩm thực",
+      "Vòng tay vào cổng",
+      "Khu gửi đồ"
+    ],
+    "organizer": "HOZO Festival",
+    "lineup": [
+      "Đen",
+      "tlinh",
+      "MONO",
+      "Suboi"
+    ],
+    "artistName": "Đen",
+    "ageLimit": "Mọi lứa tuổi",
+    "languages": [
+      "Tiếng Việt"
+    ],
+    "rating": 4.7,
+    "soldCount": 450,
+    "capacity": 2185,
+    "remainingTickets": 1735,
+    "ticketStatus": "available",
+    "ticketTypes": [
+      {
+        "id": "standard",
+        "name": "Phổ thông",
+        "price": 650000,
+        "perks": [
+          "Vé điện tử QR",
+          "Vào cổng tiêu chuẩn"
+        ]
+      },
+      {
+        "id": "vip",
+        "name": "VIP",
+        "price": 1105000,
+        "perks": [
+          "Lối vào ưu tiên",
+          "Khu vực VIP",
+          "Quà lưu niệm"
+        ]
+      },
+      {
+        "id": "premium",
+        "name": "Premium",
+        "price": 1560000,
+        "perks": [
+          "Vị trí đẹp nhất",
+          "Lounge riêng",
+          "Quà tặng độc quyền"
+        ]
+      }
+    ],
+    "tags": [
+      "Concert",
+      "TP. Hồ Chí Minh",
+      "Sự kiện"
+    ],
+    "isFeatured": false
+  },
+  {
+    "id": "concert-002",
+    "title": "Chạm: Live in Hà Nội",
+    "categoryId": "concert",
+    "category": "Concert",
+    "date": "2027-01-23",
+    "time": "19:30",
+    "startsAt": "2027-01-23T19:30:00+07:00",
+    "endAt": null,
+    "timezone": "Asia/Ho_Chi_Minh",
+    "city": "Hà Nội",
+    "location": "Trung tâm Hội nghị Quốc gia, Hà Nội",
+    "venueName": "Trung tâm Hội nghị Quốc gia",
+    "address": "Trung tâm Hội nghị Quốc gia, Hà Nội, Việt Nam",
+    "coordinates": {
+      "lat": 21.0278,
+      "lng": 105.8342
+    },
+    "imageUrl": "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=1200&auto=format&fit=crop&q=85",
+    "gallery": [
+      "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=1200&auto=format&fit=crop&q=85",
+      "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=1200&auto=format&fit=crop&q=85"
+    ],
+    "price": 520000,
+    "originalPrice": 598000,
+    "currency": "VND",
+    "description": "Đêm diễn live với dàn dựng âm thanh vòm và khu vực khán giả đứng gần sân khấu.",
+    "highlights": [
+      "Âm thanh vòm",
+      "Cửa mở lúc 17:30",
+      "Quầy merchandise"
+    ],
+    "organizer": "Live Nation Vietnam",
+    "lineup": [
+      "Mỹ Tâm",
+      "Hồ Ngọc Hà",
+      "Bùi Công Nam"
+    ],
+    "artistName": "Mỹ Tâm",
+    "ageLimit": "Mọi lứa tuổi",
+    "languages": [
+      "Tiếng Việt"
+    ],
+    "rating": 4.8,
+    "soldCount": 523,
+    "capacity": 2502,
+    "remainingTickets": 1979,
+    "ticketStatus": "available",
+    "ticketTypes": [
+      {
+        "id": "standard",
+        "name": "Phổ thông",
+        "price": 520000,
+        "perks": [
+          "Vé điện tử QR",
+          "Vào cổng tiêu chuẩn"
+        ]
+      },
+      {
+        "id": "vip",
+        "name": "VIP",
+        "price": 884000,
+        "perks": [
+          "Lối vào ưu tiên",
+          "Khu vực VIP",
+          "Quà lưu niệm"
+        ]
+      },
+      {
+        "id": "premium",
+        "name": "Premium",
+        "price": 1248000,
+        "perks": [
+          "Vị trí đẹp nhất",
+          "Lounge riêng",
+          "Quà tặng độc quyền"
+        ]
+      }
+    ],
+    "tags": [
+      "Concert",
+      "Hà Nội",
+      "Sự kiện"
+    ],
+    "isFeatured": false
+  },
+  {
+    "id": "concert-003",
+    "title": "Indie Việt: Những ngày rất trẻ",
+    "categoryId": "concert",
+    "category": "Concert",
+    "date": "2027-02-06",
+    "time": "19:00",
+    "startsAt": "2027-02-06T19:00:00+07:00",
+    "endAt": null,
+    "timezone": "Asia/Ho_Chi_Minh",
+    "city": "Đà Lạt",
+    "location": "Quảng trường Lâm Viên, Đà Lạt",
+    "venueName": "Quảng trường Lâm Viên",
+    "address": "Quảng trường Lâm Viên, Đà Lạt, Việt Nam",
+    "coordinates": {
+      "lat": 11.9404,
+      "lng": 108.4583
+    },
+    "imageUrl": "https://images.unsplash.com/photo-1470229722913-7c0e2dbbafd3?w=1200&auto=format&fit=crop&q=85",
+    "gallery": [
+      "https://images.unsplash.com/photo-1470229722913-7c0e2dbbafd3?w=1200&auto=format&fit=crop&q=85",
+      "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=1200&auto=format&fit=crop&q=85"
+    ],
+    "price": 350000,
+    "originalPrice": 402000,
+    "currency": "VND",
+    "description": "Đêm nhạc indie ngoài trời giữa không khí Đà Lạt, có khu cắm trại trong ngày và gian hàng local brand.",
+    "highlights": [
+      "Khu ngồi cỏ",
+      "Chợ phiên local",
+      "Áo mưa dùng một lần"
+    ],
+    "organizer": "Indie Station",
+    "lineup": [
+      "Ngọt",
+      "Cá Hồi Hoang",
+      "Chillies"
+    ],
+    "artistName": "Ngọt",
+    "ageLimit": "Mọi lứa tuổi",
+    "languages": [
+      "Tiếng Việt"
+    ],
+    "rating": 4.9,
+    "soldCount": 596,
+    "capacity": 2819,
+    "remainingTickets": 2223,
+    "ticketStatus": "available",
+    "ticketTypes": [
+      {
+        "id": "standard",
+        "name": "Phổ thông",
+        "price": 350000,
+        "perks": [
+          "Vé điện tử QR",
+          "Vào cổng tiêu chuẩn"
+        ]
+      },
+      {
+        "id": "vip",
+        "name": "VIP",
+        "price": 595000,
+        "perks": [
+          "Lối vào ưu tiên",
+          "Khu vực VIP",
+          "Quà lưu niệm"
+        ]
+      },
+      {
+        "id": "premium",
+        "name": "Premium",
+        "price": 840000,
+        "perks": [
+          "Vị trí đẹp nhất",
+          "Lounge riêng",
+          "Quà tặng độc quyền"
+        ]
+      }
+    ],
+    "tags": [
+      "Concert",
+      "Đà Lạt",
+      "Sự kiện"
+    ],
+    "isFeatured": false
+  },
+  {
+    "id": "festival-001",
+    "title": "Lễ hội Ánh sáng Hồ Tây",
+    "categoryId": "festival",
+    "category": "Lễ hội",
+    "date": "2026-12-31",
+    "time": "19:00",
+    "startsAt": "2026-12-31T19:00:00+07:00",
+    "endAt": null,
+    "timezone": "Asia/Ho_Chi_Minh",
+    "city": "Hà Nội",
+    "location": "Công viên nước Hồ Tây, Hà Nội",
+    "venueName": "Công viên nước Hồ Tây",
+    "address": "Công viên nước Hồ Tây, Hà Nội, Việt Nam",
+    "coordinates": {
+      "lat": 21.0278,
+      "lng": 105.8342
+    },
+    "imageUrl": "https://images.unsplash.com/photo-1470229722913-7c0e2dbbafd3?w=1200&auto=format&fit=crop&q=85",
+    "gallery": [
+      "https://images.unsplash.com/photo-1470229722913-7c0e2dbbafd3?w=1200&auto=format&fit=crop&q=85",
+      "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=1200&auto=format&fit=crop&q=85"
+    ],
+    "price": 280000,
+    "originalPrice": 322000,
+    "currency": "VND",
+    "description": "Lễ hội đếm ngược năm mới với trình diễn ánh sáng, nhạc điện tử và khu vực gia đình.",
+    "highlights": [
+      "Trình diễn ánh sáng",
+      "Khu trẻ em",
+      "Food court",
+      "Đón năm mới"
+    ],
+    "organizer": "West Lake Events",
+    "lineup": [
+      "DJ Mie",
+      "Huyền Tâm Môn"
+    ],
+    "artistName": "DJ Mie",
+    "ageLimit": "Mọi lứa tuổi",
+    "languages": [
+      "Tiếng Việt"
+    ],
+    "rating": 4.2,
+    "soldCount": 669,
+    "capacity": 3136,
+    "remainingTickets": 2467,
+    "ticketStatus": "available",
+    "ticketTypes": [
+      {
+        "id": "standard",
+        "name": "Phổ thông",
+        "price": 280000,
+        "perks": [
+          "Vé điện tử QR",
+          "Vào cổng tiêu chuẩn"
+        ]
+      },
+      {
+        "id": "vip",
+        "name": "VIP",
+        "price": 476000,
+        "perks": [
+          "Lối vào ưu tiên",
+          "Khu vực VIP",
+          "Quà lưu niệm"
+        ]
+      },
+      {
+        "id": "premium",
+        "name": "Premium",
+        "price": 672000,
+        "perks": [
+          "Vị trí đẹp nhất",
+          "Lounge riêng",
+          "Quà tặng độc quyền"
+        ]
+      }
+    ],
+    "tags": [
+      "Lễ hội",
+      "Hà Nội",
+      "Sự kiện"
+    ],
+    "isFeatured": true
+  },
+  {
+    "id": "festival-002",
+    "title": "Lễ hội Ẩm thực đường phố Sài Gòn",
+    "categoryId": "festival",
+    "category": "Lễ hội",
+    "date": "2027-01-10",
+    "time": "10:00",
+    "startsAt": "2027-01-10T10:00:00+07:00",
+    "endAt": null,
+    "timezone": "Asia/Ho_Chi_Minh",
+    "city": "TP. Hồ Chí Minh",
+    "location": "Công viên Lê Văn Tám, TP. Hồ Chí Minh",
+    "venueName": "Công viên Lê Văn Tám",
+    "address": "Công viên Lê Văn Tám, TP. Hồ Chí Minh, Việt Nam",
+    "coordinates": {
+      "lat": 10.8231,
+      "lng": 106.6297
+    },
+    "imageUrl": "https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=1200&auto=format&fit=crop&q=85",
+    "gallery": [
+      "https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=1200&auto=format&fit=crop&q=85",
+      "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=1200&auto=format&fit=crop&q=85"
+    ],
+    "price": 90000,
+    "originalPrice": 103000,
+    "currency": "VND",
+    "description": "Hơn 40 gian hàng món ăn đường phố, workshop nấu ăn và sân khấu biểu diễn xuyên suốt cuối tuần.",
+    "highlights": [
+      "40+ gian hàng",
+      "Workshop nấu ăn",
+      "Vé vào cổng dùng cả ngày"
+    ],
+    "organizer": "Saigon Food Week",
+    "lineup": [
+      "Đầu bếp khách mời",
+      "Ban nhạc acoustic"
+    ],
+    "artistName": "Đầu bếp khách mời",
+    "ageLimit": "Mọi lứa tuổi",
+    "languages": [
+      "Tiếng Việt"
+    ],
+    "rating": 4.3,
+    "soldCount": 742,
+    "capacity": 3453,
+    "remainingTickets": 2711,
+    "ticketStatus": "available",
+    "ticketTypes": [
+      {
+        "id": "standard",
+        "name": "Phổ thông",
+        "price": 90000,
+        "perks": [
+          "Vé điện tử QR",
+          "Vào cổng tiêu chuẩn"
+        ]
+      },
+      {
+        "id": "vip",
+        "name": "VIP",
+        "price": 153000,
+        "perks": [
+          "Lối vào ưu tiên",
+          "Khu vực VIP",
+          "Quà lưu niệm"
+        ]
+      },
+      {
+        "id": "premium",
+        "name": "Premium",
+        "price": 216000,
+        "perks": [
+          "Vị trí đẹp nhất",
+          "Lounge riêng",
+          "Quà tặng độc quyền"
+        ]
+      }
+    ],
+    "tags": [
+      "Lễ hội",
+      "TP. Hồ Chí Minh",
+      "Sự kiện"
+    ],
+    "isFeatured": false
+  },
+  {
+    "id": "festival-003",
+    "title": "Hội Xuân Văn hóa Việt",
+    "categoryId": "festival",
+    "category": "Lễ hội",
+    "date": "2027-02-14",
+    "time": "09:00",
+    "startsAt": "2027-02-14T09:00:00+07:00",
+    "endAt": null,
+    "timezone": "Asia/Ho_Chi_Minh",
+    "city": "Huế",
+    "location": "Đại Nội Huế, Huế",
+    "venueName": "Đại Nội Huế",
+    "address": "Đại Nội Huế, Huế, Việt Nam",
+    "coordinates": {
+      "lat": 16.4637,
+      "lng": 107.5909
+    },
+    "imageUrl": "https://images.unsplash.com/photo-1519671482749-fd09be7ccebf?w=1200&auto=format&fit=crop&q=85",
+    "gallery": [
+      "https://images.unsplash.com/photo-1519671482749-fd09be7ccebf?w=1200&auto=format&fit=crop&q=85",
+      "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=1200&auto=format&fit=crop&q=85"
+    ],
+    "price": 120000,
+    "originalPrice": 138000,
+    "currency": "VND",
+    "description": "Không gian Tết truyền thống với trò chơi dân gian, trình diễn áo dài và khu trải nghiệm thủ công.",
+    "highlights": [
+      "Trình diễn áo dài",
+      "Trò chơi dân gian",
+      "Không gian chụp ảnh"
+    ],
+    "organizer": "Cố đô Festival",
+    "lineup": [
+      "Nhóm múa cung đình",
+      "Nghệ nhân Huế"
+    ],
+    "artistName": "Nhóm múa cung đình",
+    "ageLimit": "Mọi lứa tuổi",
+    "languages": [
+      "Tiếng Việt"
+    ],
+    "rating": 4.4,
+    "soldCount": 815,
+    "capacity": 3770,
+    "remainingTickets": 2955,
+    "ticketStatus": "available",
+    "ticketTypes": [
+      {
+        "id": "standard",
+        "name": "Phổ thông",
+        "price": 120000,
+        "perks": [
+          "Vé điện tử QR",
+          "Vào cổng tiêu chuẩn"
+        ]
+      },
+      {
+        "id": "vip",
+        "name": "VIP",
+        "price": 204000,
+        "perks": [
+          "Lối vào ưu tiên",
+          "Khu vực VIP",
+          "Quà lưu niệm"
+        ]
+      },
+      {
+        "id": "premium",
+        "name": "Premium",
+        "price": 288000,
+        "perks": [
+          "Vị trí đẹp nhất",
+          "Lounge riêng",
+          "Quà tặng độc quyền"
+        ]
+      }
+    ],
+    "tags": [
+      "Lễ hội",
+      "Huế",
+      "Sự kiện"
+    ],
+    "isFeatured": false
+  },
+  {
+    "id": "comedy-001",
+    "title": "Đêm hài độc thoại: Chuyện người lớn",
+    "categoryId": "comedy",
+    "category": "Hài kịch",
+    "date": "2026-12-12",
+    "time": "20:00",
+    "startsAt": "2026-12-12T20:00:00+07:00",
+    "endAt": null,
+    "timezone": "Asia/Ho_Chi_Minh",
+    "city": "TP. Hồ Chí Minh",
+    "location": "Theater 5B, TP. Hồ Chí Minh",
+    "venueName": "Theater 5B",
+    "address": "Theater 5B, TP. Hồ Chí Minh, Việt Nam",
+    "coordinates": {
+      "lat": 10.8231,
+      "lng": 106.6297
+    },
+    "imageUrl": "https://images.unsplash.com/photo-1503095396549-807759245b35?w=1200&auto=format&fit=crop&q=85",
+    "gallery": [
+      "https://images.unsplash.com/photo-1503095396549-807759245b35?w=1200&auto=format&fit=crop&q=85",
+      "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=1200&auto=format&fit=crop&q=85"
+    ],
+    "price": 220000,
+    "originalPrice": 253000,
+    "currency": "VND",
+    "description": "Show hài độc thoại bằng tiếng Việt về công việc, gia đình và những chuyện rất đời thường.",
+    "highlights": [
+      "Không quay phim",
+      "Đồ uống tùy chọn",
+      "Giới hạn khán giả 16+"
+    ],
+    "organizer": "Laugh Lab Vietnam",
+    "lineup": [
+      "Uy Lê",
+      "Dưa Leo",
+      "Khánh Như"
+    ],
+    "artistName": "Uy Lê",
+    "ageLimit": "16+",
+    "languages": [
+      "Tiếng Việt"
+    ],
+    "rating": 4.5,
+    "soldCount": 888,
+    "capacity": 4087,
+    "remainingTickets": 3199,
+    "ticketStatus": "available",
+    "ticketTypes": [
+      {
+        "id": "standard",
+        "name": "Phổ thông",
+        "price": 220000,
+        "perks": [
+          "Vé điện tử QR",
+          "Vào cổng tiêu chuẩn"
+        ]
+      },
+      {
+        "id": "vip",
+        "name": "VIP",
+        "price": 374000,
+        "perks": [
+          "Lối vào ưu tiên",
+          "Khu vực VIP",
+          "Quà lưu niệm"
+        ]
+      },
+      {
+        "id": "premium",
+        "name": "Premium",
+        "price": 528000,
+        "perks": [
+          "Vị trí đẹp nhất",
+          "Lounge riêng",
+          "Quà tặng độc quyền"
+        ]
+      }
+    ],
+    "tags": [
+      "Hài kịch",
+      "TP. Hồ Chí Minh",
+      "Sự kiện"
+    ],
+    "isFeatured": false
+  },
+  {
+    "id": "comedy-002",
+    "title": "Impro Night: Cười không kịch bản",
+    "categoryId": "comedy",
+    "category": "Hài kịch",
+    "date": "2027-01-15",
+    "time": "19:30",
+    "startsAt": "2027-01-15T19:30:00+07:00",
+    "endAt": null,
+    "timezone": "Asia/Ho_Chi_Minh",
+    "city": "Hà Nội",
+    "location": "Nhà hát Tuổi Trẻ, Hà Nội",
+    "venueName": "Nhà hát Tuổi Trẻ",
+    "address": "Nhà hát Tuổi Trẻ, Hà Nội, Việt Nam",
+    "coordinates": {
+      "lat": 21.0278,
+      "lng": 105.8342
+    },
+    "imageUrl": "https://images.unsplash.com/photo-1487958449943-2429e8be8625?w=1200&auto=format&fit=crop&q=85",
+    "gallery": [
+      "https://images.unsplash.com/photo-1487958449943-2429e8be8625?w=1200&auto=format&fit=crop&q=85",
+      "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=1200&auto=format&fit=crop&q=85"
+    ],
+    "price": 180000,
+    "originalPrice": 207000,
+    "currency": "VND",
+    "description": "Các diễn viên ứng tác trực tiếp từ gợi ý của khán giả; mỗi suất diễn là một câu chuyện khác nhau.",
+    "highlights": [
+      "Khán giả tham gia gợi ý",
+      "Thời lượng 100 phút",
+      "Phụ đề tiếng Anh"
+    ],
+    "organizer": "Ứng Tác Hà Nội",
+    "lineup": [
+      "Long Chun",
+      "Kiều Minh Tuấn"
+    ],
+    "artistName": "Long Chun",
+    "ageLimit": "16+",
+    "languages": [
+      "Tiếng Việt"
+    ],
+    "rating": 4.6,
+    "soldCount": 961,
+    "capacity": 4404,
+    "remainingTickets": 3443,
+    "ticketStatus": "available",
+    "ticketTypes": [
+      {
+        "id": "standard",
+        "name": "Phổ thông",
+        "price": 180000,
+        "perks": [
+          "Vé điện tử QR",
+          "Vào cổng tiêu chuẩn"
+        ]
+      },
+      {
+        "id": "vip",
+        "name": "VIP",
+        "price": 306000,
+        "perks": [
+          "Lối vào ưu tiên",
+          "Khu vực VIP",
+          "Quà lưu niệm"
+        ]
+      },
+      {
+        "id": "premium",
+        "name": "Premium",
+        "price": 432000,
+        "perks": [
+          "Vị trí đẹp nhất",
+          "Lounge riêng",
+          "Quà tặng độc quyền"
+        ]
+      }
+    ],
+    "tags": [
+      "Hài kịch",
+      "Hà Nội",
+      "Sự kiện"
+    ],
+    "isFeatured": true
+  },
+  {
+    "id": "exhibition-001",
+    "title": "Van Gogh: Immersive Experience",
+    "categoryId": "exhibition",
+    "category": "Triển lãm",
+    "date": "2026-12-01",
+    "time": "09:00",
+    "startsAt": "2026-12-01T09:00:00+07:00",
+    "endAt": null,
+    "timezone": "Asia/Ho_Chi_Minh",
+    "city": "TP. Hồ Chí Minh",
+    "location": "Trung tâm triển lãm SECC, TP. Hồ Chí Minh",
+    "venueName": "Trung tâm triển lãm SECC",
+    "address": "Trung tâm triển lãm SECC, TP. Hồ Chí Minh, Việt Nam",
+    "coordinates": {
+      "lat": 10.8231,
+      "lng": 106.6297
+    },
+    "imageUrl": "https://images.unsplash.com/photo-1579783902614-a3fb3927b6a5?w=1200&auto=format&fit=crop&q=85",
+    "gallery": [
+      "https://images.unsplash.com/photo-1579783902614-a3fb3927b6a5?w=1200&auto=format&fit=crop&q=85",
+      "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=1200&auto=format&fit=crop&q=85"
+    ],
+    "price": 250000,
+    "originalPrice": 288000,
+    "currency": "VND",
+    "description": "Triển lãm đa giác quan sử dụng trình chiếu 360 độ, khu tương tác và audio guide song ngữ.",
+    "highlights": [
+      "Vé theo khung giờ",
+      "Audio guide",
+      "Khu trải nghiệm tương tác"
+    ],
+    "organizer": "Art Space Vietnam",
+    "lineup": [
+      "Vincent van Gogh"
+    ],
+    "artistName": "Vincent van Gogh",
+    "ageLimit": "Mọi lứa tuổi",
+    "languages": [
+      "Tiếng Việt"
+    ],
+    "rating": 4.7,
+    "soldCount": 1034,
+    "capacity": 4721,
+    "remainingTickets": 3687,
+    "ticketStatus": "available",
+    "ticketTypes": [
+      {
+        "id": "standard",
+        "name": "Phổ thông",
+        "price": 250000,
+        "perks": [
+          "Vé điện tử QR",
+          "Vào cổng tiêu chuẩn"
+        ]
+      },
+      {
+        "id": "vip",
+        "name": "VIP",
+        "price": 425000,
+        "perks": [
+          "Lối vào ưu tiên",
+          "Khu vực VIP",
+          "Quà lưu niệm"
+        ]
+      },
+      {
+        "id": "premium",
+        "name": "Premium",
+        "price": 600000,
+        "perks": [
+          "Vị trí đẹp nhất",
+          "Lounge riêng",
+          "Quà tặng độc quyền"
+        ]
+      }
+    ],
+    "tags": [
+      "Triển lãm",
+      "TP. Hồ Chí Minh",
+      "Sự kiện"
+    ],
+    "isFeatured": false
+  },
+  {
+    "id": "exhibition-002",
+    "title": "Sắc màu di sản: Nghệ thuật sơn mài Việt",
+    "categoryId": "exhibition",
+    "category": "Triển lãm",
+    "date": "2027-01-05",
+    "time": "09:30",
+    "startsAt": "2027-01-05T09:30:00+07:00",
+    "endAt": null,
+    "timezone": "Asia/Ho_Chi_Minh",
+    "city": "Hà Nội",
+    "location": "Bảo tàng Mỹ thuật Việt Nam, Hà Nội",
+    "venueName": "Bảo tàng Mỹ thuật Việt Nam",
+    "address": "Bảo tàng Mỹ thuật Việt Nam, Hà Nội, Việt Nam",
+    "coordinates": {
+      "lat": 21.0278,
+      "lng": 105.8342
+    },
+    "imageUrl": "https://images.unsplash.com/photo-1577083552431-6e5fd01aa342?w=1200&auto=format&fit=crop&q=85",
+    "gallery": [
+      "https://images.unsplash.com/photo-1577083552431-6e5fd01aa342?w=1200&auto=format&fit=crop&q=85",
+      "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=1200&auto=format&fit=crop&q=85"
+    ],
+    "price": 80000,
+    "originalPrice": 92000,
+    "currency": "VND",
+    "description": "Trưng bày tranh sơn mài qua nhiều thế hệ nghệ sĩ, kèm tour giới thiệu tác phẩm vào cuối tuần.",
+    "highlights": [
+      "Thuyết minh cuối tuần",
+      "Vé học sinh ưu đãi",
+      "Không dùng flash"
+    ],
+    "organizer": "Vietnam Fine Arts Museum",
+    "lineup": [
+      "Nguyễn Gia Trí",
+      "Phạm Hậu",
+      "Nguyễn Sáng"
+    ],
+    "artistName": "Nguyễn Gia Trí",
+    "ageLimit": "Mọi lứa tuổi",
+    "languages": [
+      "Tiếng Việt"
+    ],
+    "rating": 4.8,
+    "soldCount": 1107,
+    "capacity": 5038,
+    "remainingTickets": 3931,
+    "ticketStatus": "available",
+    "ticketTypes": [
+      {
+        "id": "standard",
+        "name": "Phổ thông",
+        "price": 80000,
+        "perks": [
+          "Vé điện tử QR",
+          "Vào cổng tiêu chuẩn"
+        ]
+      },
+      {
+        "id": "vip",
+        "name": "VIP",
+        "price": 136000,
+        "perks": [
+          "Lối vào ưu tiên",
+          "Khu vực VIP",
+          "Quà lưu niệm"
+        ]
+      },
+      {
+        "id": "premium",
+        "name": "Premium",
+        "price": 192000,
+        "perks": [
+          "Vị trí đẹp nhất",
+          "Lounge riêng",
+          "Quà tặng độc quyền"
+        ]
+      }
+    ],
+    "tags": [
+      "Triển lãm",
+      "Hà Nội",
+      "Sự kiện"
+    ],
+    "isFeatured": false
+  },
+  {
+    "id": "travel-003",
+    "title": "Sunset cruise trên sông Sài Gòn",
+    "categoryId": "travel",
+    "category": "Du lịch",
+    "date": "2026-12-09",
+    "time": "16:30",
+    "startsAt": "2026-12-09T16:30:00+07:00",
+    "endAt": null,
+    "timezone": "Asia/Ho_Chi_Minh",
+    "city": "TP. Hồ Chí Minh",
+    "location": "Bến Bạch Đằng, TP. Hồ Chí Minh",
+    "venueName": "Bến Bạch Đằng",
+    "address": "Bến Bạch Đằng, TP. Hồ Chí Minh, Việt Nam",
+    "coordinates": {
+      "lat": 10.8231,
+      "lng": 106.6297
+    },
+    "imageUrl": "https://images.unsplash.com/photo-1500375592092-40eb2168fd21?w=1200&auto=format&fit=crop&q=85",
+    "gallery": [
+      "https://images.unsplash.com/photo-1500375592092-40eb2168fd21?w=1200&auto=format&fit=crop&q=85",
+      "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=1200&auto=format&fit=crop&q=85"
+    ],
+    "price": 420000,
+    "originalPrice": 483000,
+    "currency": "VND",
+    "description": "Du thuyền ngắm hoàng hôn kéo dài 90 phút, có đồ uống nhẹ và hướng dẫn viên giới thiệu các địa danh ven sông.",
+    "highlights": [
+      "Đồ uống nhẹ",
+      "Tầng ngắm cảnh ngoài trời",
+      "Có mặt trước 20 phút"
+    ],
+    "organizer": "Saigon Waterbus Tours",
+    "lineup": [
+      "Hướng dẫn viên Việt/Anh"
+    ],
+    "artistName": "Hướng dẫn viên Việt/Anh",
+    "ageLimit": "Mọi lứa tuổi",
+    "languages": [
+      "Tiếng Việt"
+    ],
+    "rating": 4.9,
+    "soldCount": 1180,
+    "capacity": 5355,
+    "remainingTickets": 4175,
+    "ticketStatus": "available",
+    "ticketTypes": [
+      {
+        "id": "standard",
+        "name": "Phổ thông",
+        "price": 420000,
+        "perks": [
+          "Vé điện tử QR",
+          "Vào cổng tiêu chuẩn"
+        ]
+      },
+      {
+        "id": "vip",
+        "name": "VIP",
+        "price": 714000,
+        "perks": [
+          "Lối vào ưu tiên",
+          "Khu vực VIP",
+          "Quà lưu niệm"
+        ]
+      },
+      {
+        "id": "premium",
+        "name": "Premium",
+        "price": 1008000,
+        "perks": [
+          "Vị trí đẹp nhất",
+          "Lounge riêng",
+          "Quà tặng độc quyền"
+        ]
+      }
+    ],
+    "tags": [
+      "Du lịch",
+      "TP. Hồ Chí Minh",
+      "Tour"
+    ],
+    "isFeatured": false
+  },
+  {
+    "id": "travel-004",
+    "title": "Trekking Tà Năng: Săn mây hai ngày",
+    "categoryId": "travel",
+    "category": "Du lịch",
+    "date": "2027-01-20",
+    "time": "05:00",
+    "startsAt": "2027-01-20T05:00:00+07:00",
+    "endAt": null,
+    "timezone": "Asia/Ho_Chi_Minh",
+    "city": "Đà Lạt",
+    "location": "Điểm tập trung chợ Đà Lạt, Đà Lạt",
+    "venueName": "Điểm tập trung chợ Đà Lạt",
+    "address": "Điểm tập trung chợ Đà Lạt, Đà Lạt, Việt Nam",
+    "coordinates": {
+      "lat": 11.9404,
+      "lng": 108.4583
+    },
+    "imageUrl": "https://images.unsplash.com/photo-1551632811-561732d1e306?w=1200&auto=format&fit=crop&q=85",
+    "gallery": [
+      "https://images.unsplash.com/photo-1551632811-561732d1e306?w=1200&auto=format&fit=crop&q=85",
+      "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=1200&auto=format&fit=crop&q=85"
+    ],
+    "price": 1890000,
+    "originalPrice": 2174000,
+    "currency": "VND",
+    "description": "Tour trekking hai ngày một đêm có hướng dẫn viên, lều trại, bữa ăn và xe đưa đón từ Đà Lạt.",
+    "highlights": [
+      "Bao gồm lều và bữa ăn",
+      "Nhóm tối đa 18 người",
+      "Yêu cầu sức khỏe tốt"
+    ],
+    "organizer": "Highland Trekking",
+    "lineup": [
+      "Hướng dẫn viên địa phương"
+    ],
+    "artistName": "Hướng dẫn viên địa phương",
+    "ageLimit": "Mọi lứa tuổi",
+    "languages": [
+      "Tiếng Việt"
+    ],
+    "rating": 4.2,
+    "soldCount": 1253,
+    "capacity": 5672,
+    "remainingTickets": 4419,
+    "ticketStatus": "available",
+    "ticketTypes": [
+      {
+        "id": "standard",
+        "name": "Phổ thông",
+        "price": 1890000,
+        "perks": [
+          "Vé điện tử QR",
+          "Vào cổng tiêu chuẩn"
+        ]
+      },
+      {
+        "id": "vip",
+        "name": "VIP",
+        "price": 3213000,
+        "perks": [
+          "Lối vào ưu tiên",
+          "Khu vực VIP",
+          "Quà lưu niệm"
+        ]
+      },
+      {
+        "id": "premium",
+        "name": "Premium",
+        "price": 4536000,
+        "perks": [
+          "Vị trí đẹp nhất",
+          "Lounge riêng",
+          "Quà tặng độc quyền"
+        ]
+      }
+    ],
+    "tags": [
+      "Du lịch",
+      "Đà Lạt",
+      "Tour"
+    ],
+    "isFeatured": true
+  },
+  {
+    "id": "travel-005",
+    "title": "City tour Hà Nội: phố cổ và hồ Gươm",
+    "categoryId": "travel",
+    "category": "Du lịch",
+    "date": "2027-01-18",
+    "time": "08:00",
+    "startsAt": "2027-01-18T08:00:00+07:00",
+    "endAt": null,
+    "timezone": "Asia/Ho_Chi_Minh",
+    "city": "Hà Nội",
+    "location": "Quảng trường Đông Kinh Nghĩa Thục, Hà Nội",
+    "venueName": "Quảng trường Đông Kinh Nghĩa Thục",
+    "address": "Quảng trường Đông Kinh Nghĩa Thục, Hà Nội, Việt Nam",
+    "coordinates": {
+      "lat": 21.0278,
+      "lng": 105.8342
+    },
+    "imageUrl": "https://images.unsplash.com/photo-1509030450996-dd1a26dda07a?w=1200&auto=format&fit=crop&q=85",
+    "gallery": [
+      "https://images.unsplash.com/photo-1509030450996-dd1a26dda07a?w=1200&auto=format&fit=crop&q=85",
+      "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=1200&auto=format&fit=crop&q=85"
+    ],
+    "price": 320000,
+    "originalPrice": 368000,
+    "currency": "VND",
+    "description": "Tour đi bộ nửa ngày qua hồ Gươm, phố cổ và các điểm kiến trúc; có lựa chọn hướng dẫn song ngữ.",
+    "highlights": [
+      "Tour 3 giờ",
+      "Nước uống miễn phí",
+      "Khởi hành nhóm nhỏ"
+    ],
+    "organizer": "Hanoi Local Walks",
+    "lineup": [
+      "Hướng dẫn viên bản địa"
+    ],
+    "artistName": "Hướng dẫn viên bản địa",
+    "ageLimit": "Mọi lứa tuổi",
+    "languages": [
+      "Tiếng Việt"
+    ],
+    "rating": 4.3,
+    "soldCount": 1326,
+    "capacity": 5989,
+    "remainingTickets": 4663,
+    "ticketStatus": "available",
+    "ticketTypes": [
+      {
+        "id": "standard",
+        "name": "Phổ thông",
+        "price": 320000,
+        "perks": [
+          "Vé điện tử QR",
+          "Vào cổng tiêu chuẩn"
+        ]
+      },
+      {
+        "id": "vip",
+        "name": "VIP",
+        "price": 544000,
+        "perks": [
+          "Lối vào ưu tiên",
+          "Khu vực VIP",
+          "Quà lưu niệm"
+        ]
+      },
+      {
+        "id": "premium",
+        "name": "Premium",
+        "price": 768000,
+        "perks": [
+          "Vị trí đẹp nhất",
+          "Lounge riêng",
+          "Quà tặng độc quyền"
+        ]
+      }
+    ],
+    "tags": [
+      "Du lịch",
+      "Hà Nội",
+      "Tour"
+    ],
+    "isFeatured": false
+  },
+  {
+    "id": "cinema-002",
+    "title": "Phim ngoài trời: Đêm ở rạp cũ",
+    "categoryId": "cinema",
+    "category": "Rạp phim",
+    "date": "2026-12-20",
+    "time": "19:00",
+    "startsAt": "2026-12-20T19:00:00+07:00",
+    "endAt": null,
+    "timezone": "Asia/Ho_Chi_Minh",
+    "city": "TP. Hồ Chí Minh",
+    "location": "Rạp chiếu ngoài trời Thảo Điền, TP. Hồ Chí Minh",
+    "venueName": "Rạp chiếu ngoài trời Thảo Điền",
+    "address": "Rạp chiếu ngoài trời Thảo Điền, TP. Hồ Chí Minh, Việt Nam",
+    "coordinates": {
+      "lat": 10.8231,
+      "lng": 106.6297
+    },
+    "imageUrl": "https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=1200&auto=format&fit=crop&q=85",
+    "gallery": [
+      "https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=1200&auto=format&fit=crop&q=85",
+      "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=1200&auto=format&fit=crop&q=85"
+    ],
+    "price": 110000,
+    "originalPrice": 126000,
+    "currency": "VND",
+    "description": "Suất chiếu phim độc lập ngoài trời, có ghế lười, bắp rang và khu trò chuyện với đạo diễn sau phim.",
+    "highlights": [
+      "Phụ đề tiếng Việt",
+      "Bắp rang nhỏ",
+      "Giao lưu sau suất chiếu"
+    ],
+    "organizer": "Indie Cinema Club",
+    "lineup": [
+      "Đạo diễn khách mời"
+    ],
+    "artistName": "Đạo diễn khách mời",
+    "ageLimit": "Mọi lứa tuổi",
+    "languages": [
+      "Tiếng Việt"
+    ],
+    "rating": 4.4,
+    "soldCount": 1399,
+    "capacity": 6306,
+    "remainingTickets": 4907,
+    "ticketStatus": "available",
+    "ticketTypes": [
+      {
+        "id": "standard",
+        "name": "Phổ thông",
+        "price": 110000,
+        "perks": [
+          "Vé điện tử QR",
+          "Vào cổng tiêu chuẩn"
+        ]
+      },
+      {
+        "id": "vip",
+        "name": "VIP",
+        "price": 187000,
+        "perks": [
+          "Lối vào ưu tiên",
+          "Khu vực VIP",
+          "Quà lưu niệm"
+        ]
+      },
+      {
+        "id": "premium",
+        "name": "Premium",
+        "price": 264000,
+        "perks": [
+          "Vị trí đẹp nhất",
+          "Lounge riêng",
+          "Quà tặng độc quyền"
+        ]
+      }
+    ],
+    "tags": [
+      "Rạp phim",
+      "TP. Hồ Chí Minh",
+      "Sự kiện"
+    ],
+    "isFeatured": false
+  },
+  {
+    "id": "cinema-003",
+    "title": "Tuần phim Việt Nam: Chuyện thành phố",
+    "categoryId": "cinema",
+    "category": "Rạp phim",
+    "date": "2027-01-12",
+    "time": "18:30",
+    "startsAt": "2027-01-12T18:30:00+07:00",
+    "endAt": null,
+    "timezone": "Asia/Ho_Chi_Minh",
+    "city": "Đà Nẵng",
+    "location": "Rạp Lê Độ, Đà Nẵng",
+    "venueName": "Rạp Lê Độ",
+    "address": "Rạp Lê Độ, Đà Nẵng, Việt Nam",
+    "coordinates": {
+      "lat": 16.0544,
+      "lng": 108.2022
+    },
+    "imageUrl": "https://images.unsplash.com/photo-1478720568477-152d9b164e26?w=1200&auto=format&fit=crop&q=85",
+    "gallery": [
+      "https://images.unsplash.com/photo-1478720568477-152d9b164e26?w=1200&auto=format&fit=crop&q=85",
+      "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=1200&auto=format&fit=crop&q=85"
+    ],
+    "price": 75000,
+    "originalPrice": 86000,
+    "currency": "VND",
+    "description": "Chương trình tuyển chọn phim Việt về đời sống đô thị, mỗi vé áp dụng cho một suất chiếu trong ngày.",
+    "highlights": [
+      "Phim tuyển chọn",
+      "Phụ đề tiếng Anh",
+      "Vé theo suất"
+    ],
+    "organizer": "Da Nang Film Week",
+    "lineup": [
+      "Đạo diễn trẻ Việt Nam"
+    ],
+    "artistName": "Đạo diễn trẻ Việt Nam",
+    "ageLimit": "Mọi lứa tuổi",
+    "languages": [
+      "Tiếng Việt"
+    ],
+    "rating": 4.5,
+    "soldCount": 1472,
+    "capacity": 6623,
+    "remainingTickets": 5151,
+    "ticketStatus": "available",
+    "ticketTypes": [
+      {
+        "id": "standard",
+        "name": "Phổ thông",
+        "price": 75000,
+        "perks": [
+          "Vé điện tử QR",
+          "Vào cổng tiêu chuẩn"
+        ]
+      },
+      {
+        "id": "vip",
+        "name": "VIP",
+        "price": 128000,
+        "perks": [
+          "Lối vào ưu tiên",
+          "Khu vực VIP",
+          "Quà lưu niệm"
+        ]
+      },
+      {
+        "id": "premium",
+        "name": "Premium",
+        "price": 180000,
+        "perks": [
+          "Vị trí đẹp nhất",
+          "Lounge riêng",
+          "Quà tặng độc quyền"
+        ]
+      }
+    ],
+    "tags": [
+      "Rạp phim",
+      "Đà Nẵng",
+      "Sự kiện"
+    ],
+    "isFeatured": false
+  },
+  {
+    "id": "sports-001",
+    "title": "NBA Fan Experience: Ngày hội bóng rổ",
+    "categoryId": "sports",
+    "category": "Thể thao",
+    "date": "2026-12-20",
+    "time": "09:00",
+    "startsAt": "2026-12-20T09:00:00+07:00",
+    "endAt": null,
+    "timezone": "Asia/Ho_Chi_Minh",
+    "city": "TP. Hồ Chí Minh",
+    "location": "Nhà thi đấu Phú Thọ, TP. Hồ Chí Minh",
+    "venueName": "Nhà thi đấu Phú Thọ",
+    "address": "Nhà thi đấu Phú Thọ, TP. Hồ Chí Minh, Việt Nam",
+    "coordinates": {
+      "lat": 10.8231,
+      "lng": 106.6297
+    },
+    "imageUrl": "https://images.unsplash.com/photo-1546519638-68e109498ffc?w=1200&auto=format&fit=crop&q=85",
+    "gallery": [
+      "https://images.unsplash.com/photo-1546519638-68e109498ffc?w=1200&auto=format&fit=crop&q=85",
+      "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=1200&auto=format&fit=crop&q=85"
+    ],
+    "price": 180000,
+    "originalPrice": 207000,
+    "currency": "VND",
+    "description": "Ngày hội trải nghiệm bóng rổ với khu ném rổ, trò chơi kỹ năng và hoạt động dành cho người hâm mộ.",
+    "highlights": [
+      "Khu ném rổ",
+      "Minigame",
+      "Khu trải nghiệm trẻ em"
+    ],
+    "organizer": "Demo Sports",
+    "lineup": [
+      "Khách mời bóng rổ Việt Nam"
+    ],
+    "artistName": "Khách mời bóng rổ Việt Nam",
+    "ageLimit": "Mọi lứa tuổi",
+    "languages": [
+      "Tiếng Việt"
+    ],
+    "rating": 4.6,
+    "soldCount": 1545,
+    "capacity": 6940,
+    "remainingTickets": 5395,
+    "ticketStatus": "available",
+    "ticketTypes": [
+      {
+        "id": "standard",
+        "name": "Phổ thông",
+        "price": 180000,
+        "perks": [
+          "Vé điện tử QR",
+          "Vào cổng tiêu chuẩn"
+        ]
+      },
+      {
+        "id": "vip",
+        "name": "VIP",
+        "price": 306000,
+        "perks": [
+          "Lối vào ưu tiên",
+          "Khu vực VIP",
+          "Quà lưu niệm"
+        ]
+      },
+      {
+        "id": "premium",
+        "name": "Premium",
+        "price": 432000,
+        "perks": [
+          "Vị trí đẹp nhất",
+          "Lounge riêng",
+          "Quà tặng độc quyền"
+        ]
+      }
+    ],
+    "tags": [
+      "Thể thao",
+      "TP. Hồ Chí Minh",
+      "Sự kiện"
+    ],
+    "isFeatured": true
+  },
+  {
+    "id": "sports-002",
+    "title": "F1 Night Race Watch Party",
+    "categoryId": "sports",
+    "category": "Thể thao",
+    "date": "2026-12-12",
+    "time": "18:00",
+    "startsAt": "2026-12-12T18:00:00+07:00",
+    "endAt": null,
+    "timezone": "Asia/Ho_Chi_Minh",
+    "city": "TP. Hồ Chí Minh",
+    "location": "Sala Convention Center, TP. Hồ Chí Minh",
+    "venueName": "Sala Convention Center",
+    "address": "Sala Convention Center, TP. Hồ Chí Minh, Việt Nam",
+    "coordinates": {
+      "lat": 10.8231,
+      "lng": 106.6297
+    },
+    "imageUrl": "https://images.unsplash.com/photo-1503736334956-4c8f8e92946d?w=1200&auto=format&fit=crop&q=85",
+    "gallery": [
+      "https://images.unsplash.com/photo-1503736334956-4c8f8e92946d?w=1200&auto=format&fit=crop&q=85",
+      "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=1200&auto=format&fit=crop&q=85"
+    ],
+    "price": 320000,
+    "originalPrice": 368000,
+    "currency": "VND",
+    "description": "Xem chặng đua F1 trên màn hình lớn, trưng bày mô hình xe và thử thách giả lập đường đua.",
+    "highlights": [
+      "Màn hình lớn",
+      "F1 simulator",
+      "Khu trưng bày mô hình"
+    ],
+    "organizer": "Demo Motorsport",
+    "lineup": [
+      "Bình luận viên khách mời"
+    ],
+    "artistName": "Bình luận viên khách mời",
+    "ageLimit": "Mọi lứa tuổi",
+    "languages": [
+      "Tiếng Việt"
+    ],
+    "rating": 4.7,
+    "soldCount": 1618,
+    "capacity": 757,
+    "remainingTickets": 0,
+    "ticketStatus": "limited",
+    "ticketTypes": [
+      {
+        "id": "standard",
+        "name": "Phổ thông",
+        "price": 320000,
+        "perks": [
+          "Vé điện tử QR",
+          "Vào cổng tiêu chuẩn"
+        ]
+      },
+      {
+        "id": "vip",
+        "name": "VIP",
+        "price": 544000,
+        "perks": [
+          "Lối vào ưu tiên",
+          "Khu vực VIP",
+          "Quà lưu niệm"
+        ]
+      },
+      {
+        "id": "premium",
+        "name": "Premium",
+        "price": 768000,
+        "perks": [
+          "Vị trí đẹp nhất",
+          "Lounge riêng",
+          "Quà tặng độc quyền"
+        ]
+      }
+    ],
+    "tags": [
+      "Thể thao",
+      "TP. Hồ Chí Minh",
+      "Sự kiện"
+    ],
+    "isFeatured": false
+  },
+  {
+    "id": "sports-003",
+    "title": "Giải chạy đêm Thành phố Hồ Chí Minh 10K",
+    "categoryId": "sports",
+    "category": "Thể thao",
+    "date": "2027-02-21",
+    "time": "20:00",
+    "startsAt": "2027-02-21T20:00:00+07:00",
+    "endAt": null,
+    "timezone": "Asia/Ho_Chi_Minh",
+    "city": "TP. Hồ Chí Minh",
+    "location": "Phố đi bộ Nguyễn Huệ, TP. Hồ Chí Minh",
+    "venueName": "Phố đi bộ Nguyễn Huệ",
+    "address": "Phố đi bộ Nguyễn Huệ, TP. Hồ Chí Minh, Việt Nam",
+    "coordinates": {
+      "lat": 10.8231,
+      "lng": 106.6297
+    },
+    "imageUrl": "https://images.unsplash.com/photo-1552674605-db6ffd4facb5?w=1200&auto=format&fit=crop&q=85",
+    "gallery": [
+      "https://images.unsplash.com/photo-1552674605-db6ffd4facb5?w=1200&auto=format&fit=crop&q=85",
+      "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=1200&auto=format&fit=crop&q=85"
+    ],
+    "price": 390000,
+    "originalPrice": 448000,
+    "currency": "VND",
+    "description": "Đường chạy 10 km qua trung tâm thành phố với trạm tiếp nước, chụp ảnh tại vạch đích và huy chương hoàn thành.",
+    "highlights": [
+      "Áo chạy sự kiện",
+      "Chip tính giờ",
+      "Huy chương finisher"
+    ],
+    "organizer": "Run Together Vietnam",
+    "lineup": [
+      "Cộng đồng chạy bộ Sài Gòn"
+    ],
+    "artistName": "Cộng đồng chạy bộ Sài Gòn",
+    "ageLimit": "Mọi lứa tuổi",
+    "languages": [
+      "Tiếng Việt"
+    ],
+    "rating": 4.8,
+    "soldCount": 1691,
+    "capacity": 1074,
+    "remainingTickets": 0,
+    "ticketStatus": "limited",
+    "ticketTypes": [
+      {
+        "id": "standard",
+        "name": "Phổ thông",
+        "price": 390000,
+        "perks": [
+          "Vé điện tử QR",
+          "Vào cổng tiêu chuẩn"
+        ]
+      },
+      {
+        "id": "vip",
+        "name": "VIP",
+        "price": 663000,
+        "perks": [
+          "Lối vào ưu tiên",
+          "Khu vực VIP",
+          "Quà lưu niệm"
+        ]
+      },
+      {
+        "id": "premium",
+        "name": "Premium",
+        "price": 936000,
+        "perks": [
+          "Vị trí đẹp nhất",
+          "Lounge riêng",
+          "Quà tặng độc quyền"
+        ]
+      }
+    ],
+    "tags": [
+      "Thể thao",
+      "TP. Hồ Chí Minh",
+      "Sự kiện"
+    ],
+    "isFeatured": false
+  }
 ]
