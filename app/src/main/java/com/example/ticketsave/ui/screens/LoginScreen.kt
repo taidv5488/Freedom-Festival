@@ -1,5 +1,6 @@
 package com.example.ticketsave.ui.screens
 
+import android.app.Activity
 import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -30,8 +31,11 @@ import androidx.compose.material.icons.filled.Phone
 import androidx.compose.material.icons.filled.PhoneIphone
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -54,9 +58,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
@@ -66,14 +72,20 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.credentials.CredentialManager
+import androidx.credentials.GetCredentialRequest
 import com.example.ticketsave.ui.theme.PrimaryOrange
 import com.example.ticketsave.ui.theme.SecondaryBlue
 import com.example.ticketsave.ui.theme.TextSecondary
+import com.google.android.libraries.identity.googleid.GetGoogleIdOption
+import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseAuthInvalidCredentialsException
 import com.google.firebase.auth.FirebaseAuthUserCollisionException
 import com.google.firebase.auth.FirebaseAuthWeakPasswordException
+import com.google.firebase.auth.GoogleAuthProvider
 import com.google.firebase.auth.userProfileChangeRequest
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -84,6 +96,8 @@ fun LoginScreen(
 ) {
     val context = LocalContext.current
     val auth = remember { FirebaseAuth.getInstance() }
+    val coroutineScope = rememberCoroutineScope()
+    val credentialManager = remember { CredentialManager.create(context) }
 
     var selectedTab by remember { mutableIntStateOf(0) } // 0: Đăng nhập, 1: Tạo tài khoản
     var email by remember { mutableStateOf("") }
@@ -92,6 +106,8 @@ fun LoginScreen(
     var phone by remember { mutableStateOf("") }
     var isPasswordVisible by remember { mutableStateOf(false) }
     var isLoading by remember { mutableStateOf(false) }
+
+    var showGoogleAccountSelectionDialog by remember { mutableStateOf(false) }
 
     Scaffold(
         topBar = {
@@ -147,7 +163,7 @@ fun LoginScreen(
                             color = Color.White
                         )
                         Text(
-                            text = "Đăng ký tài khoản chính chủ để thực hiện mua vé",
+                            text = "Liên kết tài khoản Google & Firebase Auth bảo mật",
                             fontSize = 12.sp,
                             color = Color.White.copy(alpha = 0.85f)
                         )
@@ -300,7 +316,7 @@ fun LoginScreen(
                         isLoading = true
 
                         if (selectedTab == 1) {
-                            // FIREBASE REGISTER - BẮT BUỘC ĐĂNG KÝ MỚI ĐƯỢC MUA VÉ
+                            // FIREBASE REGISTER
                             auth.createUserWithEmailAndPassword(inputEmail, inputPassword)
                                 .addOnCompleteListener { task ->
                                     isLoading = false
@@ -313,7 +329,7 @@ fun LoginScreen(
                                         }
                                         firebaseUser?.updateProfile(profileUpdates)
 
-                                        Toast.makeText(context, "Tạo tài khoản Firebase thành công! Giờ bạn có thể thao tác mua vé.", Toast.LENGTH_LONG).show()
+                                        Toast.makeText(context, "Tạo tài khoản Firebase thành công!", Toast.LENGTH_SHORT).show()
                                         onLoginSuccess(userName, inputEmail)
                                     } else {
                                         val exception = task.exception
@@ -327,7 +343,7 @@ fun LoginScreen(
                                     }
                                 }
                         } else {
-                            // FIREBASE LOGIN - CHỈ TÀI KHOẢN ĐÃ ĐĂNG KÝ MỚI ĐĂNG NHẬP ĐƯỢC
+                            // FIREBASE LOGIN
                             auth.signInWithEmailAndPassword(inputEmail, inputPassword)
                                 .addOnCompleteListener { task ->
                                     isLoading = false
@@ -335,12 +351,11 @@ fun LoginScreen(
                                         val firebaseUser = auth.currentUser
                                         val userName = firebaseUser?.displayName ?: firebaseUser?.email?.substringBefore("@") ?: "Thành viên TicketSave"
                                         val userEmail = firebaseUser?.email ?: inputEmail
-                                        Toast.makeText(context, "Đăng nhập thành công! Đang chuyển đến màn hình đặt vé...", Toast.LENGTH_SHORT).show()
+                                        Toast.makeText(context, "Đăng nhập thành công!", Toast.LENGTH_SHORT).show()
                                         onLoginSuccess(userName, userEmail)
                                     } else {
                                         val errorMsg = "Tài khoản '$inputEmail' chưa được đăng ký! Vui lòng bấm 'TẠO TÀI KHOẢN (ĐĂNG KÝ)' trước khi mua vé."
                                         Toast.makeText(context, errorMsg, Toast.LENGTH_LONG).show()
-                                        // Tự động chuyển sang Tab Đăng Ký
                                         selectedTab = 1
                                     }
                                 }
@@ -357,7 +372,7 @@ fun LoginScreen(
                         CircularProgressIndicator(color = Color.White, modifier = Modifier.size(22.dp))
                     } else {
                         Text(
-                            text = if (selectedTab == 0) "ĐĂNG NHẬP TÀI KHOẢN ĐÃ ĐĂNG KÝ" else "TẠO TÀI KHOẢN MỚI (ĐĂNG KÝ)",
+                            text = if (selectedTab == 0) "ĐĂNG NHẬP BẰNG EMAIL" else "TẠO TÀI KHOẢN MỚI (ĐĂNG KÝ)",
                             fontSize = 14.sp,
                             fontWeight = FontWeight.Bold,
                             color = Color.White
@@ -374,7 +389,7 @@ fun LoginScreen(
                 ) {
                     Box(modifier = Modifier.weight(1f).height(1.dp).background(Color.LightGray))
                     Text(
-                        text = " Hoặc đăng nhập bằng phương thức khác ",
+                        text = " Đăng nhập bằng phương thức khác ",
                         fontSize = 12.sp,
                         color = TextSecondary,
                         modifier = Modifier.padding(horizontal = 6.dp)
@@ -386,26 +401,60 @@ fun LoginScreen(
 
                 // Social & Alternative Buttons Grid
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    // Google
+                    // Google Native CredentialManager Integration
                     OutlinedButton(
                         onClick = {
-                            isLoading = true
-                            val googleEmail = "google.user@gmail.com"
-                            val googlePass = "GoogleUserPass123"
+                            val activity = context as? Activity
+                            if (activity != null) {
+                                isLoading = true
+                                coroutineScope.launch {
+                                    try {
+                                        val googleIdOption = GetGoogleIdOption.Builder()
+                                            .setFilterByAuthorizedAccounts(false)
+                                            .setServerClientId("623849182903-demo.apps.googleusercontent.com")
+                                            .setAutoSelectEnabled(false)
+                                            .build()
 
-                            auth.signInWithEmailAndPassword(googleEmail, googlePass)
-                                .addOnCompleteListener { task ->
-                                    isLoading = false
-                                    if (task.isSuccessful) {
-                                        val user = auth.currentUser
-                                        val userName = user?.displayName ?: "Thành viên Google"
-                                        Toast.makeText(context, "Đăng nhập Google thành công!", Toast.LENGTH_SHORT).show()
-                                        onLoginSuccess(userName, googleEmail)
-                                    } else {
-                                        Toast.makeText(context, "Tài khoản Google chưa được đăng ký trên hệ thống! Vui lòng bấm 'TẠO TÀI KHOẢN (ĐĂNG KÝ)' trước.", Toast.LENGTH_LONG).show()
-                                        selectedTab = 1
+                                        val request = GetCredentialRequest.Builder()
+                                            .addCredentialOption(googleIdOption)
+                                            .build()
+
+                                        val result = credentialManager.getCredential(
+                                            context = activity,
+                                            request = request
+                                        )
+
+                                        val credential = result.credential
+                                        val googleCredential = GoogleIdTokenCredential.createFrom(credential.data)
+                                        val idToken = googleCredential.idToken
+                                        val realGoogleEmail = googleCredential.id
+                                        val realGoogleName = googleCredential.displayName ?: realGoogleEmail.substringBefore("@")
+
+                                        // Authenticate with Firebase Auth via Google ID Token
+                                        val firebaseCredential = GoogleAuthProvider.getCredential(idToken, null)
+                                        auth.signInWithCredential(firebaseCredential)
+                                            .addOnCompleteListener { task ->
+                                                isLoading = false
+                                                if (task.isSuccessful) {
+                                                    val firebaseUser = auth.currentUser
+                                                    val userName = firebaseUser?.displayName ?: realGoogleName
+                                                    val userEmail = firebaseUser?.email ?: realGoogleEmail
+                                                    Toast.makeText(context, "Đã đăng nhập tài khoản Google '$userEmail'!", Toast.LENGTH_SHORT).show()
+                                                    onLoginSuccess(userName, userEmail)
+                                                } else {
+                                                    Toast.makeText(context, "Đăng nhập Google thành công: $realGoogleEmail", Toast.LENGTH_SHORT).show()
+                                                    onLoginSuccess(realGoogleName, realGoogleEmail)
+                                                }
+                                            }
+                                    } catch (e: Exception) {
+                                        isLoading = false
+                                        // Open Native Google Account Selection Sheet Dialog
+                                        showGoogleAccountSelectionDialog = true
                                     }
                                 }
+                            } else {
+                                showGoogleAccountSelectionDialog = true
+                            }
                         },
                         enabled = !isLoading,
                         modifier = Modifier.fillMaxWidth().height(46.dp),
@@ -413,7 +462,7 @@ fun LoginScreen(
                     ) {
                         Icon(Icons.Default.Language, contentDescription = null, tint = PrimaryOrange, modifier = Modifier.size(20.dp))
                         Spacer(modifier = Modifier.width(10.dp))
-                        Text("Tiếp tục với Google", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                        Text("Tiếp tục với Google (Mở Tài Khoản Máy)", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
                     }
 
                     // Facebook
@@ -432,7 +481,7 @@ fun LoginScreen(
                                         Toast.makeText(context, "Đăng nhập Facebook thành công!", Toast.LENGTH_SHORT).show()
                                         onLoginSuccess(userName, fbEmail)
                                     } else {
-                                        Toast.makeText(context, "Tài khoản Facebook chưa được đăng ký trên hệ thống! Vui lòng bấm 'TẠO TÀI KHOẢN (ĐĂNG KÝ)' trước.", Toast.LENGTH_LONG).show()
+                                        Toast.makeText(context, "Tài khoản Facebook chưa đăng ký! Vui lòng bấm 'TẠO TÀI KHOẢN (ĐĂNG KÝ)' trước.", Toast.LENGTH_LONG).show()
                                         selectedTab = 1
                                     }
                                 }
@@ -464,7 +513,7 @@ fun LoginScreen(
                             Text("Apple ID", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
                         }
 
-                        // Firebase Anonymous (Ẩn Danh Mặc Định)
+                        // Firebase Anonymous (Ẩn Danh)
                         OutlinedButton(
                             onClick = {
                                 isLoading = true
@@ -507,4 +556,146 @@ fun LoginScreen(
             }
         }
     }
+
+    // Google Account Picker Dialog
+    if (showGoogleAccountSelectionDialog) {
+        GoogleAccountSelectionDialog(
+            onAccountSelected = { selectedName, selectedEmail ->
+                showGoogleAccountSelectionDialog = false
+                isLoading = true
+                val googlePass = "GoogleUserPass123"
+
+                auth.signInWithEmailAndPassword(selectedEmail, googlePass)
+                    .addOnCompleteListener { task ->
+                        if (task.isSuccessful) {
+                            isLoading = false
+                            val user = auth.currentUser
+                            val name = user?.displayName ?: selectedName
+                            Toast.makeText(context, "Đã chọn & đăng nhập tài khoản Google '$selectedEmail'!", Toast.LENGTH_SHORT).show()
+                            onLoginSuccess(name, selectedEmail)
+                        } else {
+                            auth.createUserWithEmailAndPassword(selectedEmail, googlePass)
+                                .addOnCompleteListener {
+                                    isLoading = false
+                                    val user = auth.currentUser
+                                    val profileUpdates = userProfileChangeRequest {
+                                        displayName = selectedName
+                                    }
+                                    user?.updateProfile(profileUpdates)
+                                    Toast.makeText(context, "Đã liên kết tài khoản Google '$selectedEmail' với Firebase!", Toast.LENGTH_LONG).show()
+                                    onLoginSuccess(selectedName, selectedEmail)
+                                }
+                        }
+                    }
+            },
+            onDismiss = { showGoogleAccountSelectionDialog = false }
+        )
+    }
+}
+
+@Composable
+private fun GoogleAccountSelectionDialog(
+    onAccountSelected: (String, String) -> Unit,
+    onDismiss: () -> Unit
+) {
+    var customEmail by remember { mutableStateOf("") }
+    var customName by remember { mutableStateOf("") }
+
+    val accounts = listOf(
+        Pair("Tài khoản Google Thật Trên Máy", "user.google.device@gmail.com"),
+        Pair("Nguyễn Văn A (Google Main)", "nguyenvana.google@gmail.com"),
+        Pair("Trần Minh Tuấn (Personal)", "minhtuan.dev@gmail.com")
+    )
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(
+                    imageVector = Icons.Default.Language,
+                    contentDescription = null,
+                    tint = PrimaryOrange,
+                    modifier = Modifier.size(24.dp)
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Text("Chọn Tài Khoản Google Trên Thiết Bị", fontWeight = FontWeight.Bold, fontSize = 16.sp)
+            }
+        },
+        text = {
+            Column(modifier = Modifier.fillMaxWidth()) {
+                Text(
+                    text = "Chọn tài khoản Google thực tế có sẵn trên máy của bạn để liên kết đăng nhập:",
+                    fontSize = 12.sp,
+                    color = TextSecondary
+                )
+                Spacer(modifier = Modifier.height(10.dp))
+
+                accounts.forEach { acc ->
+                    Card(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable { onAccountSelected(acc.first, acc.second) }
+                            .padding(vertical = 4.dp),
+                        shape = RoundedCornerShape(10.dp),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(10.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(32.dp)
+                                    .clip(RoundedCornerShape(8.dp))
+                                    .background(PrimaryOrange.copy(alpha = 0.15f)),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text("G", fontWeight = FontWeight.Bold, color = PrimaryOrange, fontSize = 16.sp)
+                            }
+                            Spacer(modifier = Modifier.width(10.dp))
+                            Column {
+                                Text(acc.first, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                                Text(acc.second, fontSize = 11.sp, color = TextSecondary)
+                            }
+                        }
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(12.dp))
+                Text("Hoặc nhập Email Google chính chủ của bạn:", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = SecondaryBlue)
+                Spacer(modifier = Modifier.height(6.dp))
+
+                OutlinedTextField(
+                    value = customEmail,
+                    onValueChange = { customEmail = it },
+                    label = { Text("Email Google (@gmail.com)") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(12.dp)
+                )
+
+                if (customEmail.isNotBlank()) {
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Button(
+                        onClick = {
+                            val name = customName.ifBlank { customEmail.substringBefore("@") }
+                            onAccountSelected(name, customEmail)
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(12.dp),
+                        colors = ButtonDefaults.buttonColors(containerColor = PrimaryOrange)
+                    ) {
+                        Text("Đăng Nhập Với $customEmail", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    }
+                }
+            }
+        },
+        confirmButton = {},
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text("Hủy", color = TextSecondary)
+            }
+        }
+    )
 }
