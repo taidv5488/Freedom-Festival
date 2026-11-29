@@ -1,5 +1,6 @@
 package com.example.ticketsave.data.api
 
+import com.example.ticketsave.BuildConfig
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
@@ -10,7 +11,10 @@ import java.net.URL
 
 object TaskApi {
     private val BASE_URL: String
-        get() = BuildConfig.MOCK_API_URL.ifBlank { "http://127.0.0.1:3001" }
+        get() {
+            val url = BuildConfig.MOCK_API_URL.ifBlank { "http://10.0.2.2:3001" }
+            return if (url.contains("127.0.0.1")) url.replace("127.0.0.1", "10.0.2.2") else url
+        }
 
     suspend fun getTasks(token: String): List<ApiTask> = withContext(Dispatchers.IO) {
         val response = request("GET", "/tasks", token)

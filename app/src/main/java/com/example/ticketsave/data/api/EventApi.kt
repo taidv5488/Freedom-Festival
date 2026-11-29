@@ -1,5 +1,6 @@
 package com.example.ticketsave.data.api
 
+import com.example.ticketsave.BuildConfig
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
@@ -26,7 +27,9 @@ data class DemoEvent(
 
 object EventApi {
     private val baseUrl: String
-        get() = BuildConfig.MOCK_API_URL.trimEnd('/').ifBlank { "http://10.0.2.2:3001" }
+        get() {
+            return BuildConfig.MOCK_API_URL.trimEnd('/').ifBlank { "http://127.0.0.1:3001" }
+        }
 
     suspend fun getCategories(): List<DemoEventCategory> = withContext(Dispatchers.IO) {
         val json = JSONArray(get("/categories"))
