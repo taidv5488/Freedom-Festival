@@ -373,8 +373,8 @@ fun LoginScreen(
                         CircularProgressIndicator(color = Color.White, modifier = Modifier.size(22.dp))
                     } else {
                         Text(
-                            text = if (selectedTab == 0) "ĐĂNG NHẬP TÀI KHOẢN ĐÃ ĐĂNG KÝ" else "TẠO TÀI KHOẢN MỚI (ĐĂNG KÝ)",
-                            fontSize = 14.sp,
+                            text = if (selectedTab == 0) "ĐĂNG NHẬP" else "TẠO TÀI KHOẢN MỚI (ĐĂNG KÝ)",
+                            fontSize = 15.sp,
                             fontWeight = FontWeight.Bold,
                             color = Color.White
                         )
@@ -463,7 +463,7 @@ fun LoginScreen(
                     ) {
                         Icon(Icons.Default.Language, contentDescription = null, tint = PrimaryOrange, modifier = Modifier.size(20.dp))
                         Spacer(modifier = Modifier.width(10.dp))
-                        Text("Tiếp tục với Google (Mở Tài Khoản Máy)", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                        Text("Tiếp tục với Google", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
                     }
 
                     // Facebook
