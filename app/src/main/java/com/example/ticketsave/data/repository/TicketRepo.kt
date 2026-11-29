@@ -4,6 +4,7 @@ import android.util.Log
 import com.example.ticketsave.data.api.ApiFootballClient
 import com.example.ticketsave.data.api.PublicOpenApiClient
 import com.example.ticketsave.data.api.TicketApiClient
+import com.example.ticketsave.data.db.FirebaseFirestoreManager
 import com.example.ticketsave.data.model.Artist
 import com.example.ticketsave.data.model.BookedTicket
 import com.example.ticketsave.data.model.Ticket
@@ -24,6 +25,7 @@ class TicketRepo {
     private var remoteArtists = mutableListOf<Artist>()
     private val bookedTicketsList = mutableListOf<BookedTicket>()
     private val realtimeDbManager = RealtimeDatabaseManager()
+    private val firestoreManager = FirebaseFirestoreManager()
 
     suspend fun fetchTicketsFromApi(query: String = "", category: String = "Tất cả"): List<Ticket> = withContext(Dispatchers.IO) {
         val fetchedList = mutableListOf<Ticket>()
@@ -70,6 +72,11 @@ class TicketRepo {
         // Chỉ lưu và hiển thị những gì mạng API trả về
         remoteTickets.clear()
         remoteTickets.addAll(fetchedList)
+
+        // Lưu từng vé vào Firebase Firestore Cloud
+        fetchedList.forEach { ticket ->
+            firestoreManager.saveTicketToFirestore(ticket)
+        }
 
         return@withContext getTickets(query, category)
     }
@@ -162,8 +169,11 @@ class TicketRepo {
         )
         bookedTicketsList.add(0, bookedTicket)
 
-        // Đồng bộ dữ liệu đơn vé đặt trực tiếp lên Firebase Realtime Database
+        // 1. Đồng bộ dữ liệu đơn vé đặt trực tiếp lên CSDL Firebase Realtime Database
         realtimeDbManager.saveBookingToRealtimeDb(bookedTicket)
+
+        // 2. Đồng bộ dữ liệu đơn vé đặt trực tiếp lên CSDL Firebase Cloud Firestore
+        firestoreManager.saveBookingToFirestore(bookedTicket)
 
         return bookedTicket
     }
