@@ -124,6 +124,10 @@ class TicketRepo {
             val updatedReviews = listOf(review) + ticket.userReviews
             val updatedTicket = ticket.copy(userReviews = updatedReviews)
             remoteTickets[index] = updatedTicket
+
+            // Đồng bộ đánh giá lên CSDL Firestore Cloud & Realtime DB
+            firestoreManager.saveReviewToFirestore(ticketId, review)
+            realtimeDbManager.saveReviewToRealtimeDb(ticketId, review)
             firestoreManager.saveTicketToFirestore(updatedTicket)
         }
     }

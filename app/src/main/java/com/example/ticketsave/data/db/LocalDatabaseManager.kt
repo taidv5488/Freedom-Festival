@@ -7,18 +7,18 @@ import android.database.sqlite.SQLiteOpenHelper
 import android.util.Log
 import com.example.ticketsave.data.model.BookedTicket
 import com.example.ticketsave.data.model.Ticket
+import com.example.ticketsave.data.model.TicketReview
 import com.google.gson.Gson
 
 class LocalDatabaseManager(context: Context) : SQLiteOpenHelper(context, DATABASE_NAME, null, DATABASE_VERSION) {
 
     companion object {
         private const val DATABASE_NAME = "ticketsave_local.db"
-        private const val DATABASE_VERSION = 1
+        private const val DATABASE_VERSION = 2
 
         private const val TABLE_TICKETS = "local_tickets"
         private const val TABLE_BOOKINGS = "local_bookings"
-
-        private const val gson = "gson"
+        private const val TABLE_REVIEWS = "local_reviews"
     }
 
     private val gsonObj = Gson()
@@ -54,14 +54,29 @@ class LocalDatabaseManager(context: Context) : SQLiteOpenHelper(context, DATABAS
             )
         """.trimIndent()
 
+        val createReviewsTable = """
+            CREATE TABLE $TABLE_REVIEWS (
+                reviewId TEXT PRIMARY KEY,
+                ticketId TEXT,
+                userName TEXT,
+                userAvatar TEXT,
+                rating REAL,
+                date TEXT,
+                comment TEXT,
+                json_data TEXT
+            )
+        """.trimIndent()
+
         db.execSQL(createTicketsTable)
         db.execSQL(createBookingsTable)
-        Log.d("LocalDB", "Đã khởi tạo CSDL SQLite nội địa thành công!")
+        db.execSQL(createReviewsTable)
+        Log.d("LocalDB", "Đã khởi tạo CSDL SQLite nội địa (Tickets, Bookings & Reviews) thành công!")
     }
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
         db.execSQL("DROP TABLE IF EXISTS $TABLE_TICKETS")
         db.execSQL("DROP TABLE IF EXISTS $TABLE_BOOKINGS")
+        db.execSQL("DROP TABLE IF EXISTS $TABLE_REVIEWS")
         onCreate(db)
     }
 
@@ -111,6 +126,27 @@ class LocalDatabaseManager(context: Context) : SQLiteOpenHelper(context, DATABAS
         }
     }
 
+    // Save review to local SQLite DB
+    fun insertReview(ticketId: String, review: TicketReview) {
+        try {
+            val db = writableDatabase
+            val values = ContentValues().apply {
+                put("reviewId", review.reviewId)
+                put("ticketId", ticketId)
+                put("userName", review.userName)
+                put("userAvatar", review.userAvatar)
+                put("rating", review.rating)
+                put("date", review.date)
+                put("comment", review.comment)
+                put("json_data", gsonObj.toJson(review))
+            }
+            db.insertWithOnConflict(TABLE_REVIEWS, null, values, SQLiteDatabase.CONFLICT_REPLACE)
+            Log.d("LocalDB", "Đã lưu đánh giá '${review.reviewId}' vào CSDL SQLite local!")
+        } catch (e: Exception) {
+            Log.e("LocalDB", "Lỗi lưu đánh giá SQLite local: ${e.localizedMessage}", e)
+        }
+    }
+
     // Get all booked tickets from local SQLite DB
     fun getAllLocalBookings(): List<BookedTicket> {
         val bookings = mutableListOf<BookedTicket>()
@@ -130,5 +166,25 @@ class LocalDatabaseManager(context: Context) : SQLiteOpenHelper(context, DATABAS
             Log.e("LocalDB", "Lỗi đọc danh sách đơn vé SQLite local: ${e.localizedMessage}", e)
         }
         return bookings
+    }
+
+    // Get all reviews for a ticket from local SQLite DB
+    fun getLocalReviewsForTicket(ticketId: String): List<TicketReview> {
+        val reviews = mutableListOf<TicketReview>()
+        try {
+            val db = readableDatabase
+            val cursor = db.rawQuery("SELECT json_data FROM $TABLE_REVIEWS WHERE ticketId = ?", arrayOf(ticketId))
+            cursor.use { c ->
+                while (c.moveToNext()) {
+                    val json = c.getString(0)
+                    if (!json.isNullOrBlank()) {
+                        reviews.add(gsonObj.fromJson(json, TicketReview::class.java))
+                    }
+                }
+            }
+        } catch (e: Exception) {
+            Log.e("LocalDB", "Lỗi đọc đánh giá SQLite local: ${e.localizedMessage}", e)
+        }
+        return reviews
     }
 }

@@ -4,6 +4,7 @@ import android.util.Log
 import com.example.ticketsave.data.model.Artist
 import com.example.ticketsave.data.model.BookedTicket
 import com.example.ticketsave.data.model.Ticket
+import com.example.ticketsave.data.model.TicketReview
 import com.example.ticketsave.data.model.User
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.Query
@@ -18,6 +19,7 @@ class FirebaseFirestoreManager {
         private const val COLLECTION_ARTISTS = "artists"
         private const val COLLECTION_BOOKINGS = "booked_tickets"
         private const val COLLECTION_USERS = "users"
+        private const val COLLECTION_REVIEWS = "reviews"
     }
 
     // 1. Cấu trúc CSDL Firestore: Lưu Vé Sự Kiện (tickets)
@@ -143,7 +145,34 @@ class FirebaseFirestoreManager {
         }
     }
 
-    // 5. Đẩy toàn bộ cấu trúc CSDL khởi tạo lên Firebase Firestore
+    // 5. Cấu trúc CSDL Firestore: Lưu Đánh Giá Dịch Vụ (reviews)
+    fun saveReviewToFirestore(ticketId: String, review: TicketReview) {
+        try {
+            val reviewData = mapOf(
+                "reviewId" to review.reviewId,
+                "ticketId" to ticketId,
+                "userName" to review.userName,
+                "userAvatar" to review.userAvatar,
+                "rating" to review.rating,
+                "date" to review.date,
+                "comment" to review.comment,
+                "createdAt" to System.currentTimeMillis()
+            )
+            firestore.collection(COLLECTION_REVIEWS)
+                .document(review.reviewId)
+                .set(reviewData, SetOptions.merge())
+                .addOnSuccessListener {
+                    Log.d("Firestore", "Đã lưu đánh giá '${review.reviewId}' lên CSDL Firebase Firestore Cloud!")
+                }
+                .addOnFailureListener { e ->
+                    Log.e("Firestore", "Lỗi lưu đánh giá Firestore: ${e.localizedMessage}", e)
+                }
+        } catch (e: Exception) {
+            Log.e("Firestore", "Lỗi Firestore Exception: ${e.localizedMessage}", e)
+        }
+    }
+
+    // 6. Đẩy toàn bộ cấu trúc CSDL khởi tạo lên Firebase Firestore
     fun seedDatasetToFirestore(tickets: List<Ticket>, artists: List<Artist>, user: User) {
         tickets.forEach { saveTicketToFirestore(it) }
         artists.forEach { saveArtistToFirestore(it) }

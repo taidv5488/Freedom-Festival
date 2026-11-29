@@ -2,6 +2,7 @@ package com.example.ticketsave.data.repository
 
 import android.util.Log
 import com.example.ticketsave.data.model.BookedTicket
+import com.example.ticketsave.data.model.TicketReview
 import com.google.firebase.database.DataSnapshot
 import com.google.firebase.database.DatabaseError
 import com.google.firebase.database.DatabaseReference
@@ -12,6 +13,7 @@ class RealtimeDatabaseManager {
 
     private val database: FirebaseDatabase by lazy { FirebaseDatabase.getInstance() }
     private val bookingsRef: DatabaseReference by lazy { database.getReference("bookings") }
+    private val reviewsRef: DatabaseReference by lazy { database.getReference("reviews") }
     private val announcementsRef: DatabaseReference by lazy { database.getReference("announcements") }
 
     init {
@@ -39,6 +41,29 @@ class RealtimeDatabaseManager {
                 }
                 .addOnFailureListener { e ->
                     Log.e("RealtimeDB", "Lỗi ghi đơn vé lên Realtime DB: ${e.localizedMessage}", e)
+                }
+        } catch (e: Exception) {
+            Log.e("RealtimeDB", "Lỗi Realtime DB Exception: ${e.localizedMessage}", e)
+        }
+    }
+
+    fun saveReviewToRealtimeDb(ticketId: String, review: TicketReview) {
+        try {
+            val reviewMap = mapOf(
+                "reviewId" to review.reviewId,
+                "ticketId" to ticketId,
+                "userName" to review.userName,
+                "userAvatar" to review.userAvatar,
+                "rating" to review.rating,
+                "date" to review.date,
+                "comment" to review.comment
+            )
+            reviewsRef.child(ticketId).child(review.reviewId).setValue(reviewMap)
+                .addOnSuccessListener {
+                    Log.d("RealtimeDB", "Đã lưu đánh giá ${review.reviewId} lên Realtime DB!")
+                }
+                .addOnFailureListener { e ->
+                    Log.e("RealtimeDB", "Lỗi lưu đánh giá Realtime DB: ${e.localizedMessage}", e)
                 }
         } catch (e: Exception) {
             Log.e("RealtimeDB", "Lỗi Realtime DB Exception: ${e.localizedMessage}", e)
