@@ -176,10 +176,15 @@ class TicketViewModel(
         _selectedTicket.value = ticket
     }
 
-    fun bookTicket(ticket: Ticket, quantity: Int): BookedTicket {
-        val newBooking = repository.bookTicket(ticket, quantity)
+    fun bookTicket(
+        ticket: Ticket,
+        quantity: Int,
+        packageName: String = "Gói Standard (Phổ Thông)",
+        totalPrice: Double = ticket.price * quantity
+    ): BookedTicket {
+        val newBooking = repository.bookTicket(ticket, quantity, packageName, totalPrice)
         _bookedTickets.value = repository.getBookedTickets()
-        _bookingMessage.value = "Đặt vé '${ticket.title}' thành công!"
+        _bookingMessage.value = "Đặt vé '${ticket.title}' ($packageName) thành công!"
         return newBooking
     }
 

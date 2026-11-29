@@ -27,6 +27,7 @@ class RealtimeDatabaseManager {
                 "ticketId" to bookedTicket.ticket.id,
                 "ticketTitle" to bookedTicket.ticket.title,
                 "quantity" to bookedTicket.quantity,
+                "packageName" to bookedTicket.packageName,
                 "totalPrice" to bookedTicket.totalPrice,
                 "bookingTime" to bookedTicket.bookingTime,
                 "status" to bookedTicket.status,

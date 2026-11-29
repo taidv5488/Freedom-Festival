@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -24,6 +25,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.CardMembership
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.ConfirmationNumber
 import androidx.compose.material.icons.filled.Event
@@ -47,6 +49,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.RadioButtonDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -68,6 +72,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.ticketsave.data.model.Ticket
+import com.example.ticketsave.data.model.TicketPackage
 import com.example.ticketsave.ui.theme.DiscountBadgeRed
 import com.example.ticketsave.ui.theme.PrimaryOrange
 import com.example.ticketsave.ui.theme.SecondaryBlue
@@ -86,7 +91,10 @@ fun DetailScreen(
 ) {
     val context = LocalContext.current
     var quantity by remember { mutableIntStateOf(1) }
+    var selectedPackage by remember { mutableStateOf(ticket.availablePackages.first()) }
     var showSuccessDialog by remember { mutableStateOf(false) }
+
+    val effectiveUnitPrice = ticket.price * selectedPackage.priceMultiplier
 
     Scaffold(
         topBar = {
@@ -100,9 +108,7 @@ fun DetailScreen(
                     )
                 },
                 navigationIcon = {
-                    IconButton(
-                        onClick = onBackClick
-                    ) {
+                    IconButton(onClick = onBackClick) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = "Back",
@@ -143,12 +149,18 @@ fun DetailScreen(
         },
         bottomBar = {
             BookingBottomBar(
-                price = ticket.price,
+                unitPrice = effectiveUnitPrice,
                 quantity = quantity,
+                packageName = selectedPackage.name,
                 onQuantityDecrease = { if (quantity > 1) quantity-- },
                 onQuantityIncrease = { if (quantity < 10) quantity++ },
                 onBookClick = {
-                    viewModel.bookTicket(ticket, quantity)
+                    viewModel.bookTicket(
+                        ticket = ticket,
+                        quantity = quantity,
+                        packageName = selectedPackage.name,
+                        totalPrice = effectiveUnitPrice * quantity
+                    )
                     showSuccessDialog = true
                 }
             )
@@ -174,7 +186,6 @@ fun DetailScreen(
                     )
                     .padding(horizontal = 16.dp, vertical = 8.dp)
             ) {
-                // Thẻ Tiết Kiệm % Nằm Nhô Cao Sát Góc Trên Bên Phải
                 if (ticket.discountPercent > 0) {
                     Box(
                         modifier = Modifier
@@ -294,7 +305,7 @@ fun DetailScreen(
 
                     Spacer(modifier = Modifier.height(10.dp))
 
-                    // Clickable Address Row -> Opens Google Maps
+                    // Clickable Address Row
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         modifier = Modifier
@@ -337,7 +348,6 @@ fun DetailScreen(
                         )
                     }
 
-                    // Official Bandsintown Ticket URL Button
                     if (ticket.ticketUrl.isNotBlank()) {
                         Spacer(modifier = Modifier.height(10.dp))
                         OutlinedButton(
@@ -366,12 +376,20 @@ fun DetailScreen(
                 }
             }
 
+            // Gói Dịch Vụ / Hạng Vé Selection Section
+            TicketPackageSelectionSection(
+                packages = ticket.availablePackages,
+                basePrice = ticket.price,
+                selectedPackage = selectedPackage,
+                onPackageSelected = { selectedPackage = it }
+            )
+
             // Highlights Section
             if (ticket.highlights.isNotEmpty()) {
                 Card(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 4.dp),
+                        .padding(horizontal = 16.dp, vertical = 6.dp),
                     shape = RoundedCornerShape(16.dp),
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
                 ) {
@@ -385,15 +403,15 @@ fun DetailScreen(
                             )
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(
-                                text = "Điểm nổi bật",
-                                fontSize = 16.sp,
+                                text = "Điểm nổi bật sự kiện",
+                                fontSize = 15.sp,
                                 fontWeight = FontWeight.Bold
                             )
                         }
                         Spacer(modifier = Modifier.height(8.dp))
                         ticket.highlights.forEach { highlight ->
                             Row(
-                                modifier = Modifier.padding(vertical = 4.dp),
+                                modifier = Modifier.padding(vertical = 3.dp),
                                 verticalAlignment = Alignment.Top
                             ) {
                                 Text(
@@ -417,7 +435,7 @@ fun DetailScreen(
             Card(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                    .padding(horizontal = 16.dp, vertical = 10.dp),
                 shape = RoundedCornerShape(16.dp),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
             ) {
@@ -432,7 +450,7 @@ fun DetailScreen(
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
                             text = "Mô tả sự kiện / vé",
-                            fontSize = 16.sp,
+                            fontSize = 15.sp,
                             fontWeight = FontWeight.Bold
                         )
                     }
@@ -472,20 +490,35 @@ fun DetailScreen(
             text = {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(
-                        text = "Bạn đã đặt thành công $quantity vé '${ticket.title}'.",
+                        text = "Bạn đã đặt $quantity vé '${ticket.title}'",
                         fontSize = 14.sp,
+                        fontWeight = FontWeight.Medium,
                         color = MaterialTheme.colorScheme.onSurface
                     )
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Box(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(8.dp))
+                            .background(PrimaryOrange.copy(alpha = 0.15f))
+                            .padding(horizontal = 10.dp, vertical = 4.dp)
+                    ) {
+                        Text(
+                            text = selectedPackage.name,
+                            color = PrimaryOrange,
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
-                        text = "Tổng tiền: ${formatVnd(ticket.price * quantity)}",
+                        text = "Tổng tiền: ${formatVnd(effectiveUnitPrice * quantity)}",
                         fontSize = 16.sp,
                         fontWeight = FontWeight.Bold,
                         color = PrimaryOrange
                     )
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
-                        text = "Vé của bạn đã được lưu vào ví. Vui lòng xuất trình mã QR tại cổng vào.",
+                        text = "Vé của bạn đã lưu vào Ví Vé và đồng bộ thời gian thực lên Firebase!",
                         fontSize = 12.sp,
                         color = TextSecondary
                     )
@@ -511,6 +544,124 @@ fun DetailScreen(
     }
 }
 
+@Composable
+private fun TicketPackageSelectionSection(
+    packages: List<TicketPackage>,
+    basePrice: Double,
+    selectedPackage: TicketPackage,
+    onPackageSelected: (TicketPackage) -> Unit
+) {
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 6.dp),
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+    ) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(
+                    imageVector = Icons.Default.CardMembership,
+                    contentDescription = null,
+                    tint = PrimaryOrange,
+                    modifier = Modifier.size(22.dp)
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Column {
+                    Text(
+                        text = "Chọn Gói Dịch Vụ / Hạng Vé",
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Text(
+                        text = "Mỗi hạng vé đi kèm đặc quyền dịch vụ khác nhau",
+                        fontSize = 11.sp,
+                        color = TextSecondary
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                packages.forEach { pkg ->
+                    val isSelected = pkg.id == selectedPackage.id
+                    val pkgPrice = basePrice * pkg.priceMultiplier
+
+                    Card(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(12.dp))
+                            .border(
+                                width = if (isSelected) 2.dp else 1.dp,
+                                color = if (isSelected) PrimaryOrange else Color.LightGray.copy(alpha = 0.5f),
+                                shape = RoundedCornerShape(12.dp)
+                            )
+                            .clickable { onPackageSelected(pkg) },
+                        shape = RoundedCornerShape(12.dp),
+                        colors = CardDefaults.cardColors(
+                            containerColor = if (isSelected) PrimaryOrange.copy(alpha = 0.06f) else MaterialTheme.colorScheme.surface
+                        )
+                    ) {
+                        Column(modifier = Modifier.padding(12.dp)) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    RadioButton(
+                                        selected = isSelected,
+                                        onClick = { onPackageSelected(pkg) },
+                                        colors = RadioButtonDefaults.colors(selectedColor = PrimaryOrange)
+                                    )
+                                    Spacer(modifier = Modifier.width(6.dp))
+                                    Text(
+                                        text = pkg.name,
+                                        fontSize = 14.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        color = if (isSelected) PrimaryOrange else MaterialTheme.colorScheme.onSurface
+                                    )
+                                }
+
+                                Text(
+                                    text = formatVnd(pkgPrice),
+                                    fontSize = 14.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = PrimaryOrange
+                                )
+                            }
+
+                            Spacer(modifier = Modifier.height(6.dp))
+
+                            // Perks List
+                            pkg.perks.forEach { perk ->
+                                Row(
+                                    modifier = Modifier.padding(start = 32.dp, top = 2.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.CheckCircle,
+                                        contentDescription = null,
+                                        tint = if (isSelected) SuccessGreen else Color.Gray,
+                                        modifier = Modifier.size(13.dp)
+                                    )
+                                    Spacer(modifier = Modifier.width(6.dp))
+                                    Text(
+                                        text = perk,
+                                        fontSize = 11.sp,
+                                        color = if (isSelected) MaterialTheme.colorScheme.onSurface else TextSecondary
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
 private fun shareTicketInfo(context: Context, ticket: Ticket) {
     val shareText = """
         🎫 Săn vé '${ticket.title}' trên ứng dụng TicketSave!
@@ -531,8 +682,9 @@ private fun shareTicketInfo(context: Context, ticket: Ticket) {
 
 @Composable
 private fun BookingBottomBar(
-    price: Double,
+    unitPrice: Double,
     quantity: Int,
+    packageName: String,
     onQuantityDecrease: () -> Unit,
     onQuantityIncrease: () -> Unit,
     onBookClick: () -> Unit
@@ -581,9 +733,9 @@ private fun BookingBottomBar(
 
                 // Total Price Display
                 Column(horizontalAlignment = Alignment.End) {
-                    Text(text = "Tổng thanh toán", fontSize = 11.sp, color = TextSecondary)
+                    Text(text = packageName, fontSize = 11.sp, color = SecondaryBlue, fontWeight = FontWeight.Bold)
                     Text(
-                        text = formatVnd(price * quantity),
+                        text = formatVnd(unitPrice * quantity),
                         fontSize = 18.sp,
                         fontWeight = FontWeight.Bold,
                         color = PrimaryOrange

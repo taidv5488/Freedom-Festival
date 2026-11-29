@@ -1,5 +1,13 @@
 package com.example.ticketsave.data.model
 
+data class TicketPackage(
+    val id: String,
+    val name: String,
+    val badgeText: String,
+    val priceMultiplier: Double,
+    val perks: List<String>
+)
+
 data class Ticket(
     val id: String,
     val title: String,
@@ -31,6 +39,31 @@ data class Ticket(
         get() = if (originalPrice > price) {
             (((originalPrice - price) / originalPrice) * 100).toInt()
         } else 0
+
+    val availablePackages: List<TicketPackage>
+        get() = listOf(
+            TicketPackage(
+                id = "PKG_STD",
+                name = "Gói Standard (Phổ Thông)",
+                badgeText = "Phổ Thông",
+                priceMultiplier = 1.0,
+                perks = listOf("Vé vào cổng tiêu chuẩn", "Check-in QR nhanh tại cổng", "Khán đài tiêu chuẩn")
+            ),
+            TicketPackage(
+                id = "PKG_VIP",
+                name = "Gói VIP Silver (Đặc Biệt)",
+                badgeText = "VIP Silver",
+                priceMultiplier = 1.5,
+                perks = listOf("Khán đài A góc nhìn đẹp", "Lối đi ưu tiên VIP không chờ đợi", "Tặng 01 Đồ uống miễn phí")
+            ),
+            TicketPackage(
+                id = "PKG_SVIP",
+                name = "Gói SVIP Gold (Thượng Hạng)",
+                badgeText = "SVIP Gold",
+                priceMultiplier = 2.2,
+                perks = listOf("Góc nhìn VVIP sát sân khấu/sân đấu", "Tặng Áo thun bản giới hạn & Đồ uống", "Khu vực VVIP Lounge sang trọng")
+            )
+        )
 }
 
 data class Artist(
@@ -58,6 +91,7 @@ data class BookedTicket(
     val bookingId: String,
     val ticket: Ticket,
     val quantity: Int,
+    val packageName: String = "Gói Standard (Phổ Thông)",
     val totalPrice: Double,
     val bookingTime: String,
     val status: String = "Đã thanh toán",

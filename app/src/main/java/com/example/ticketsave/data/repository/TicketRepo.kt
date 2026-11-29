@@ -139,17 +139,23 @@ class TicketRepo {
         return ticket.copy(isFavorite = favoriteIds.contains(ticket.id))
     }
 
-    fun bookTicket(ticket: Ticket, quantity: Int): BookedTicket {
+    fun bookTicket(
+        ticket: Ticket,
+        quantity: Int,
+        packageName: String = "Gói Standard (Phổ Thông)",
+        totalPrice: Double = ticket.price * quantity
+    ): BookedTicket {
         val bookingId = "TS-" + UUID.randomUUID().toString().take(8).uppercase()
         val dateFormat = SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.getDefault())
         val currentTime = dateFormat.format(Date())
-        val qrData = "TICKETSAVE_VALIDATED:$bookingId:${ticket.id}:$quantity"
+        val qrData = "TICKETSAVE_VALIDATED:$bookingId:${ticket.id}:$quantity:$packageName"
 
         val bookedTicket = BookedTicket(
             bookingId = bookingId,
             ticket = ticket,
             quantity = quantity,
-            totalPrice = ticket.price * quantity,
+            packageName = packageName,
+            totalPrice = totalPrice,
             bookingTime = currentTime,
             status = "Đã thanh toán",
             qrCodeData = qrData

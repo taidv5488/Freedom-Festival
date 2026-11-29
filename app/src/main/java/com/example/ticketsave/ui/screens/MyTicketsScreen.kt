@@ -21,6 +21,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CalendarToday
+import androidx.compose.material.icons.filled.CardMembership
 import androidx.compose.material.icons.filled.ConfirmationNumber
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.LocationOn
@@ -31,7 +32,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Divider
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -47,13 +47,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.ticketsave.data.model.BookedTicket
@@ -77,16 +75,16 @@ fun MyTicketsScreen(
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
     ) {
-        // Top Header
-        MyTicketsHeader(totalTickets = bookedTickets.size)
+        // Header
+        HeaderSection()
 
         if (bookedTickets.isEmpty()) {
-            EmptyWalletView(onExploreClick = onExploreClick)
+            EmptyTicketsView(onExploreClick = onExploreClick)
         } else {
             LazyColumn(
-                modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 16.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
+                contentPadding = PaddingValues(16.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
+                modifier = Modifier.fillMaxSize()
             ) {
                 items(bookedTickets, key = { it.bookingId }) { bookedTicket ->
                     BookedTicketCard(
@@ -99,45 +97,34 @@ fun MyTicketsScreen(
     }
 
     // QR Code Dialog
-    selectedQrTicket?.let { ticket ->
+    selectedQrTicket?.let { booked ->
         QrCodeDialog(
-            bookedTicket = ticket,
+            bookedTicket = booked,
             onDismiss = { selectedQrTicket = null }
         )
     }
 }
 
 @Composable
-private fun MyTicketsHeader(totalTickets: Int) {
+private fun HeaderSection() {
     Box(
         modifier = Modifier
             .fillMaxWidth()
             .background(SecondaryBlue)
-            .padding(top = 24.dp, start = 20.dp, end = 20.dp, bottom = 16.dp)
+            .padding(top = 40.dp, bottom = 20.dp, start = 20.dp, end = 20.dp)
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Column {
-                Text(
-                    text = "Ví Vé Của Tôi",
-                    fontSize = 22.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = Color.White
-                )
-                Text(
-                    text = "Bạn đang có $totalTickets vé đã sẵn sàng",
-                    fontSize = 12.sp,
-                    color = Color.White.copy(alpha = 0.8f)
-                )
-            }
-            Icon(
-                imageVector = Icons.Default.QrCodeScanner,
-                contentDescription = null,
-                tint = PrimaryOrange,
-                modifier = Modifier.size(36.dp)
+        Column {
+            Text(
+                text = "Ví Vé Của Tôi",
+                color = Color.White,
+                fontSize = 22.sp,
+                fontWeight = FontWeight.Bold
+            )
+            Text(
+                text = "Quản lý vé đã mua & Xuất trình mã QR tại cổng vào",
+                color = Color.White.copy(alpha = 0.85f),
+                fontSize = 13.sp,
+                modifier = Modifier.padding(top = 4.dp)
             )
         }
     }
@@ -154,10 +141,10 @@ private fun BookedTicketCard(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
-            // Header status and Booking ID
+            // Status & Booking ID
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -197,6 +184,25 @@ private fun BookedTicketCard(
             )
 
             Spacer(modifier = Modifier.height(8.dp))
+
+            // Package Badge
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(
+                    imageVector = Icons.Default.CardMembership,
+                    contentDescription = null,
+                    tint = PrimaryOrange,
+                    modifier = Modifier.size(15.dp)
+                )
+                Spacer(modifier = Modifier.width(4.dp))
+                Text(
+                    text = bookedTicket.packageName,
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = PrimaryOrange
+                )
+            }
+
+            Spacer(modifier = Modifier.height(4.dp))
 
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
@@ -278,166 +284,7 @@ private fun BookedTicketCard(
 }
 
 @Composable
-private fun QrCodeDialog(
-    bookedTicket: BookedTicket,
-    onDismiss: () -> Unit
-) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = {
-            Text(
-                text = "Mã QR Check-in",
-                fontSize = 18.sp,
-                fontWeight = FontWeight.Bold,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth()
-            )
-        },
-        text = {
-            Column(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                Text(
-                    text = bookedTicket.ticket.title,
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.Bold,
-                    textAlign = TextAlign.Center
-                )
-                Spacer(modifier = Modifier.height(4.dp))
-                Text(
-                    text = "Xuất trình mã này cho nhân viên kiểm soát vé",
-                    fontSize = 12.sp,
-                    color = TextSecondary,
-                    textAlign = TextAlign.Center
-                )
-
-                Spacer(modifier = Modifier.height(16.dp))
-
-                // Canvas Stylized QR Code
-                QrCodeCanvas(
-                    qrText = bookedTicket.qrCodeData,
-                    modifier = Modifier.size(200.dp)
-                )
-
-                Spacer(modifier = Modifier.height(12.dp))
-
-                Text(
-                    text = bookedTicket.bookingId,
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.Bold,
-                    fontFamily = FontFamily.Monospace,
-                    color = SecondaryBlue
-                )
-                Text(
-                    text = "Ngày đặt: ${bookedTicket.bookingTime}",
-                    fontSize = 11.sp,
-                    color = TextSecondary
-                )
-            }
-        },
-        confirmButton = {
-            Button(
-                onClick = onDismiss,
-                colors = ButtonDefaults.buttonColors(containerColor = SecondaryBlue),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Text("Đóng", color = Color.White, fontWeight = FontWeight.Bold)
-            }
-        }
-    )
-}
-
-@Composable
-private fun QrCodeCanvas(
-    qrText: String,
-    modifier: Modifier = Modifier
-) {
-    Box(
-        modifier = modifier
-            .clip(RoundedCornerShape(16.dp))
-            .background(Color.White)
-            .border(2.dp, SecondaryBlue, RoundedCornerShape(16.dp))
-            .padding(16.dp),
-        contentAlignment = Alignment.Center
-    ) {
-        Canvas(modifier = Modifier.fillMaxSize()) {
-            val gridCount = 9
-            val cellSize = size.width / gridCount
-
-            // Draw Finder Patterns (Corners)
-            drawRect(
-                color = Color.Black,
-                topLeft = Offset(0f, 0f),
-                size = Size(cellSize * 3, cellSize * 3)
-            )
-            drawRect(
-                color = Color.White,
-                topLeft = Offset(cellSize, cellSize),
-                size = Size(cellSize, cellSize)
-            )
-
-            drawRect(
-                color = Color.Black,
-                topLeft = Offset(cellSize * 6, 0f),
-                size = Size(cellSize * 3, cellSize * 3)
-            )
-            drawRect(
-                color = Color.White,
-                topLeft = Offset(cellSize * 7, cellSize),
-                size = Size(cellSize, cellSize)
-            )
-
-            drawRect(
-                color = Color.Black,
-                topLeft = Offset(0f, cellSize * 6),
-                size = Size(cellSize * 3, cellSize * 3)
-            )
-            drawRect(
-                color = Color.White,
-                topLeft = Offset(cellSize, cellSize * 7),
-                size = Size(cellSize, cellSize)
-            )
-
-            // Draw Random QR matrix dots based on text hash
-            val hash = qrText.hashCode()
-            for (r in 0 until gridCount) {
-                for (c in 0 until gridCount) {
-                    // Skip finder corner areas
-                    if ((r < 3 && c < 3) || (r < 3 && c >= 6) || (r >= 6 && c < 3)) continue
-                    val isBlack = ((r * gridCount + c + hash) % 3) == 0
-                    if (isBlack) {
-                        drawRoundRect(
-                            color = Color.Black,
-                            topLeft = Offset(c * cellSize + 2f, r * cellSize + 2f),
-                            size = Size(cellSize - 4f, cellSize - 4f),
-                            cornerRadius = CornerRadius(4f, 4f)
-                        )
-                    }
-                }
-            }
-        }
-
-        // Center Brand Icon
-        Box(
-            modifier = Modifier
-                .size(36.dp)
-                .clip(CircleShape)
-                .background(PrimaryOrange),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                imageVector = Icons.Default.ConfirmationNumber,
-                contentDescription = null,
-                tint = Color.White,
-                modifier = Modifier.size(20.dp)
-            )
-        }
-    }
-}
-
-@Composable
-private fun EmptyWalletView(onExploreClick: () -> Unit) {
+private fun EmptyTicketsView(onExploreClick: () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -448,7 +295,7 @@ private fun EmptyWalletView(onExploreClick: () -> Unit) {
         Icon(
             imageVector = Icons.Default.ConfirmationNumber,
             contentDescription = null,
-            tint = SecondaryBlue.copy(alpha = 0.4f),
+            tint = Color.LightGray,
             modifier = Modifier.size(80.dp)
         )
         Spacer(modifier = Modifier.height(16.dp))
@@ -460,18 +307,151 @@ private fun EmptyWalletView(onExploreClick: () -> Unit) {
         )
         Spacer(modifier = Modifier.height(8.dp))
         Text(
-            text = "Bạn chưa mua chiếc vé nào. Hãy khám phá và mua vé ngay để trải nghiệm các sự kiện hấp dẫn!",
+            text = "Bạn chưa đặt vé nào. Hãy khám phá các concert, sự kiện thể thao hot ngay hôm nay!",
             fontSize = 13.sp,
             color = TextSecondary,
-            textAlign = TextAlign.Center
+            modifier = Modifier.padding(horizontal = 16.dp)
         )
         Spacer(modifier = Modifier.height(24.dp))
         Button(
             onClick = onExploreClick,
+            shape = RoundedCornerShape(14.dp),
             colors = ButtonDefaults.buttonColors(containerColor = PrimaryOrange),
-            shape = RoundedCornerShape(12.dp)
+            modifier = Modifier.height(48.dp)
         ) {
-            Text("Khám Phá Vé Ngay", color = Color.White, fontWeight = FontWeight.Bold)
+            Text("SĂN VÉ NGAY 🚀", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+        }
+    }
+}
+
+@Composable
+private fun QrCodeDialog(
+    bookedTicket: BookedTicket,
+    onDismiss: () -> Unit
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = {
+            Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
+                Icon(
+                    imageVector = Icons.Default.QrCodeScanner,
+                    contentDescription = null,
+                    tint = SecondaryBlue,
+                    modifier = Modifier.size(32.dp)
+                )
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = "Mã QR Check-In Điện Tử",
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 18.sp,
+                    color = SecondaryBlue
+                )
+            }
+        },
+        text = {
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Text(
+                    text = bookedTicket.ticket.title,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 14.sp,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = "${bookedTicket.packageName} • ${bookedTicket.quantity} Vé",
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = PrimaryOrange
+                )
+
+                Spacer(modifier = Modifier.height(16.dp))
+
+                // Canvas QR Code Generator
+                Box(
+                    modifier = Modifier
+                        .size(200.dp)
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(Color.White)
+                        .border(2.dp, PrimaryOrange, RoundedCornerShape(16.dp))
+                        .padding(16.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    CanvasQrCode(data = bookedTicket.qrCodeData)
+                }
+
+                Spacer(modifier = Modifier.height(16.dp))
+
+                Text(
+                    text = "Mã đơn: ${bookedTicket.bookingId}",
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.Bold,
+                    fontFamily = FontFamily.Monospace,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                Spacer(modifier = Modifier.height(4.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Default.Info, contentDescription = null, tint = TextSecondary, modifier = Modifier.size(14.dp))
+                    Spacer(modifier = Modifier.width(4.dp))
+                    Text(
+                        text = "Xuất trình mã QR này tại cổng kiểm soát vé.",
+                        fontSize = 11.sp,
+                        color = TextSecondary
+                    )
+                }
+            }
+        },
+        confirmButton = {
+            Button(
+                onClick = onDismiss,
+                colors = ButtonDefaults.buttonColors(containerColor = PrimaryOrange)
+            ) {
+                Text("Đóng", color = Color.White, fontWeight = FontWeight.Bold)
+            }
+        }
+    )
+}
+
+@Composable
+private fun CanvasQrCode(data: String) {
+    Canvas(modifier = Modifier.fillMaxSize()) {
+        val width = size.width
+        val height = size.height
+        val gridSize = 10
+        val cellWidth = width / gridSize
+        val cellHeight = height / gridSize
+
+        // Draw background
+        drawRect(color = Color.White)
+
+        // Draw deterministic QR pattern based on data hash
+        val hashCode = data.hashCode()
+        for (i in 0 until gridSize) {
+            for (j in 0 until gridSize) {
+                // Outer corners check
+                val isTopLeftCorner = (i < 3 && j < 3)
+                val isTopRightCorner = (i >= gridSize - 3 && j < 3)
+                val isBottomLeftCorner = (i < 3 && j >= gridSize - 3)
+
+                if (isTopLeftCorner || isTopRightCorner || isBottomLeftCorner) {
+                    drawRect(
+                        color = Color.Black,
+                        topLeft = Offset(i * cellWidth, j * cellHeight),
+                        size = Size(cellWidth, cellHeight)
+                    )
+                } else {
+                    val bit = ((hashCode shr ((i * gridSize + j) % 31)) and 1) == 1
+                    if (bit) {
+                        drawRect(
+                            color = Color.Black,
+                            topLeft = androidx.compose.ui.geometry.Offset(i * cellWidth, j * cellHeight),
+                            size = androidx.compose.ui.geometry.Size(cellWidth, cellHeight)
+                        )
+                    }
+                }
+            }
         }
     }
 }
