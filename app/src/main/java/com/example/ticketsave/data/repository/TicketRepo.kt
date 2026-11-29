@@ -154,7 +154,7 @@ class TicketRepo {
             .map { it.copy(isFavorite = true) }
     }
 
-    fun toggleFavorite(ticketId: String): Boolean {
+    fun toggleFavorite(ticketId: String, userEmail: String = ""): Boolean {
         val isFav = if (favoriteIds.contains(ticketId)) {
             favoriteIds.remove(ticketId)
             false
@@ -162,6 +162,14 @@ class TicketRepo {
             favoriteIds.add(ticketId)
             true
         }
+
+        val ticket = getTicketById(ticketId)
+        if (ticket != null) {
+            // Đồng bộ vé yêu thích lên Firebase Cloud Firestore & Realtime DB
+            firestoreManager.saveFavoriteTicketToFirestore(userEmail, ticket, isFav)
+            realtimeDbManager.saveFavoriteTicketToRealtimeDb(userEmail, ticketId, isFav)
+        }
+
         return isFav
     }
 

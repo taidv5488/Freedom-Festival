@@ -167,6 +167,39 @@ class FirebaseFirestoreManager {
         }
     }
 
+    // Cấu trúc CSDL Firestore: Đồng bộ Vé Yêu Thích (favorites)
+    fun saveFavoriteTicketToFirestore(userEmail: String, ticket: Ticket, isFavorite: Boolean) {
+        val userDocId = if (userEmail.isNotBlank()) userEmail.replace(".", "_") else "guest_user"
+        try {
+            val favRef = firestore.collection(COLLECTION_USERS)
+                .document(userDocId)
+                .collection("favorites")
+                .document(ticket.id)
+
+            if (isFavorite) {
+                val favData = mapOf(
+                    "ticketId" to ticket.id,
+                    "title" to ticket.title,
+                    "category" to ticket.category,
+                    "price" to ticket.price,
+                    "location" to ticket.location,
+                    "savedAt" to System.currentTimeMillis()
+                )
+                favRef.set(favData, SetOptions.merge())
+                    .addOnSuccessListener {
+                        Log.d("Firestore", "Đã đồng bộ vé yêu thích '${ticket.title}' lên Firebase Firestore Cloud!")
+                    }
+            } else {
+                favRef.delete()
+                    .addOnSuccessListener {
+                        Log.d("Firestore", "Đã xóa vé yêu thích '${ticket.title}' khỏi Firebase Firestore Cloud!")
+                    }
+            }
+        } catch (e: Exception) {
+            Log.e("Firestore", "Lỗi lưu vé yêu thích Firestore: ${e.localizedMessage}", e)
+        }
+    }
+
     fun seedDatasetToFirestore(tickets: List<Ticket>, artists: List<Artist>, user: User) {
         tickets.forEach { saveTicketToFirestore(it) }
         artists.forEach { saveArtistToFirestore(it) }

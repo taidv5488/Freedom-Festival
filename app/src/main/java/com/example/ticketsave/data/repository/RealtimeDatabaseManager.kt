@@ -13,6 +13,7 @@ class RealtimeDatabaseManager {
 
     private val database: FirebaseDatabase by lazy { FirebaseDatabase.getInstance() }
     private val bookingsRef: DatabaseReference by lazy { database.getReference("bookings") }
+    private val favoritesRef: DatabaseReference by lazy { database.getReference("favorites") }
     private val reviewsRef: DatabaseReference by lazy { database.getReference("reviews") }
     private val announcementsRef: DatabaseReference by lazy { database.getReference("announcements") }
 
@@ -44,6 +45,23 @@ class RealtimeDatabaseManager {
                 }
         } catch (e: Exception) {
             Log.e("RealtimeDB", "Lỗi Realtime DB Exception: ${e.localizedMessage}", e)
+        }
+    }
+
+    fun saveFavoriteTicketToRealtimeDb(userEmail: String, ticketId: String, isFavorite: Boolean) {
+        val userDocId = if (userEmail.isNotBlank()) userEmail.replace(".", "_") else "guest_user"
+        try {
+            val favRef = favoritesRef.child(userDocId).child(ticketId)
+            if (isFavorite) {
+                favRef.setValue(true)
+                    .addOnSuccessListener {
+                        Log.d("RealtimeDB", "Đã lưu vé yêu thích $ticketId lên Realtime DB!")
+                    }
+            } else {
+                favRef.removeValue()
+            }
+        } catch (e: Exception) {
+            Log.e("RealtimeDB", "Lỗi Realtime DB Favorite: ${e.localizedMessage}", e)
         }
     }
 
