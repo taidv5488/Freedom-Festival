@@ -163,7 +163,7 @@ fun LoginScreen(
                             color = Color.White
                         )
                         Text(
-                            text = "Liên kết tài khoản Google & Firebase Auth bảo mật",
+                            text = "Đăng ký tài khoản chính chủ để thực hiện mua vé",
                             fontSize = 12.sp,
                             color = Color.White.copy(alpha = 0.85f)
                         )
@@ -316,7 +316,7 @@ fun LoginScreen(
                         isLoading = true
 
                         if (selectedTab == 1) {
-                            // FIREBASE REGISTER
+                            // FIREBASE REGISTER - BẮT BUỘC ĐĂNG KÝ MỚI ĐƯỢC MUA VÉ
                             auth.createUserWithEmailAndPassword(inputEmail, inputPassword)
                                 .addOnCompleteListener { task ->
                                     isLoading = false
@@ -329,7 +329,7 @@ fun LoginScreen(
                                         }
                                         firebaseUser?.updateProfile(profileUpdates)
 
-                                        Toast.makeText(context, "Tạo tài khoản Firebase thành công!", Toast.LENGTH_SHORT).show()
+                                        Toast.makeText(context, "Tạo tài khoản Firebase thành công! Giờ bạn có thể thao tác mua vé.", Toast.LENGTH_LONG).show()
                                         onLoginSuccess(userName, inputEmail)
                                     } else {
                                         val exception = task.exception
@@ -343,7 +343,7 @@ fun LoginScreen(
                                     }
                                 }
                         } else {
-                            // FIREBASE LOGIN
+                            // FIREBASE LOGIN - CHỈ TÀI KHOẢN ĐÃ ĐĂNG KÝ MỚI ĐĂNG NHẬP ĐƯỢC
                             auth.signInWithEmailAndPassword(inputEmail, inputPassword)
                                 .addOnCompleteListener { task ->
                                     isLoading = false
@@ -351,11 +351,12 @@ fun LoginScreen(
                                         val firebaseUser = auth.currentUser
                                         val userName = firebaseUser?.displayName ?: firebaseUser?.email?.substringBefore("@") ?: "Thành viên TicketSave"
                                         val userEmail = firebaseUser?.email ?: inputEmail
-                                        Toast.makeText(context, "Đăng nhập thành công!", Toast.LENGTH_SHORT).show()
+                                        Toast.makeText(context, "Đăng nhập thành công! Đang chuyển đến màn hình đặt vé...", Toast.LENGTH_SHORT).show()
                                         onLoginSuccess(userName, userEmail)
                                     } else {
                                         val errorMsg = "Tài khoản '$inputEmail' chưa được đăng ký! Vui lòng bấm 'TẠO TÀI KHOẢN (ĐĂNG KÝ)' trước khi mua vé."
                                         Toast.makeText(context, errorMsg, Toast.LENGTH_LONG).show()
+                                        // Tự động chuyển sang Tab Đăng Ký
                                         selectedTab = 1
                                     }
                                 }
@@ -372,7 +373,7 @@ fun LoginScreen(
                         CircularProgressIndicator(color = Color.White, modifier = Modifier.size(22.dp))
                     } else {
                         Text(
-                            text = if (selectedTab == 0) "ĐĂNG NHẬP BẰNG EMAIL" else "TẠO TÀI KHOẢN MỚI (ĐĂNG KÝ)",
+                            text = if (selectedTab == 0) "ĐĂNG NHẬP TÀI KHOẢN ĐÃ ĐĂNG KÝ" else "TẠO TÀI KHOẢN MỚI (ĐĂNG KÝ)",
                             fontSize = 14.sp,
                             fontWeight = FontWeight.Bold,
                             color = Color.White
@@ -389,7 +390,7 @@ fun LoginScreen(
                 ) {
                     Box(modifier = Modifier.weight(1f).height(1.dp).background(Color.LightGray))
                     Text(
-                        text = " Đăng nhập bằng phương thức khác ",
+                        text = " Hoặc đăng nhập bằng phương thức khác ",
                         fontSize = 12.sp,
                         color = TextSecondary,
                         modifier = Modifier.padding(horizontal = 6.dp)
@@ -411,7 +412,7 @@ fun LoginScreen(
                                     try {
                                         val googleIdOption = GetGoogleIdOption.Builder()
                                             .setFilterByAuthorizedAccounts(false)
-                                            .setServerClientId("623849182903-demo.apps.googleusercontent.com")
+                                            .setServerClientId("785484670478-ghsmdt6or2g4i7ps53ido7p9a6bil0j4.apps.googleusercontent.com")
                                             .setAutoSelectEnabled(false)
                                             .build()
 
@@ -481,7 +482,7 @@ fun LoginScreen(
                                         Toast.makeText(context, "Đăng nhập Facebook thành công!", Toast.LENGTH_SHORT).show()
                                         onLoginSuccess(userName, fbEmail)
                                     } else {
-                                        Toast.makeText(context, "Tài khoản Facebook chưa đăng ký! Vui lòng bấm 'TẠO TÀI KHOẢN (ĐĂNG KÝ)' trước.", Toast.LENGTH_LONG).show()
+                                        Toast.makeText(context, "Tài khoản Facebook chưa đăng ký trên hệ thống! Vui lòng bấm 'TẠO TÀI KHOẢN (ĐĂNG KÝ)' trước.", Toast.LENGTH_LONG).show()
                                         selectedTab = 1
                                     }
                                 }
@@ -513,7 +514,7 @@ fun LoginScreen(
                             Text("Apple ID", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
                         }
 
-                        // Firebase Anonymous (Ẩn Danh)
+                        // Firebase Anonymous (Ẩn Danh Mặc Định)
                         OutlinedButton(
                             onClick = {
                                 isLoading = true
