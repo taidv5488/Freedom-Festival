@@ -1,8 +1,19 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     id("com.google.gms.google-services")
 }
+
+val localProperties = Properties().apply {
+    val localFile = rootProject.file("local.properties")
+    if (localFile.exists()) {
+        localFile.inputStream().use { load(it) }
+    }
+}
+val mockApiToken = localProperties.getProperty("MOCK_API_TOKEN", "")
+val mockApiUrl = localProperties.getProperty("MOCK_API_URL", "http://127.0.0.1:3001")
 
 android {
     namespace = "com.example.ticketsave"
@@ -18,6 +29,8 @@ android {
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        buildConfigField("String", "MOCK_API_TOKEN", "\"$mockApiToken\"")
+        buildConfigField("String", "MOCK_API_URL", "\"$mockApiUrl\"")
     }
 
     buildTypes {
@@ -33,6 +46,7 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 }
 

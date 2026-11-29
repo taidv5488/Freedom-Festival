@@ -70,6 +70,41 @@ class TicketRepo {
             Log.e("TicketRepo", "Lỗi mạng / HTTP khi gọi REST API Endpoint", e)
         }
 
+        // 4. Kết nối Local Mock API (EventApi - btT4)
+        try {
+            val localCat = when (category.trim().lowercase(Locale.ROOT)) {
+                "tất cả", "bóng đá", "lễ hội", "hài kịch", "triển lãm" -> null
+                "ca sĩ", "concert" -> "Âm nhạc"
+                "du lịch" -> "Du lịch"
+                "rạp phim" -> "Rạp phim"
+                "thể thao" -> "Thể thao"
+                else -> category
+            }
+            val demoEvents = com.example.ticketsave.data.api.EventApi.getEvents(localCat)
+            val demoTickets = demoEvents.map { demo ->
+                Ticket(
+                    id = "demo_${demo.id}",
+                    title = demo.title,
+                    category = demo.category,
+                    location = demo.location,
+                    date = demo.date,
+                    time = demo.time,
+                    price = demo.price.toDouble(),
+                    originalPrice = demo.price * 1.2,
+                    imageUrl = demo.imageUrl,
+                    description = demo.description,
+                    venueName = demo.venueName,
+                    venueCity = demo.city
+                )
+            }
+            if (demoTickets.isNotEmpty()) {
+                fetchedList.addAll(0, demoTickets)
+                Log.d("TicketRepo", "Local Mock API (btT4) trả về thành công ${demoTickets.size} sự kiện")
+            }
+        } catch (e: Exception) {
+            Log.e("TicketRepo", "Lỗi khi gọi Local Mock API (btT4)", e)
+        }
+
         // Chỉ lưu và hiển thị những gì mạng API trả về
         remoteTickets.clear()
         remoteTickets.addAll(fetchedList)
@@ -121,7 +156,7 @@ class TicketRepo {
         return remoteTickets.map { ticket ->
             ticket.copy(isFavorite = favoriteIds.contains(ticket.id))
         }.filter { ticket ->
-            val matchesCategory = (category == "Tất cả" || ticket.category.equals(category, ignoreCase = true))
+            val matchesCategory = matchesCategory(ticket.category, category)
             val matchesQuery = q.isBlank() ||
                     ticket.title.contains(q, ignoreCase = true) ||
                     ticket.location.contains(q, ignoreCase = true) ||
@@ -130,6 +165,21 @@ class TicketRepo {
                     ticket.description.contains(q, ignoreCase = true) ||
                     ticket.venueName.contains(q, ignoreCase = true)
             (matchesCategory && matchesQuery)
+        }
+    }
+
+    private fun matchesCategory(ticketCategory: String, selectedCategory: String): Boolean {
+        if (selectedCategory.equals("Tất cả", ignoreCase = true)) return true
+
+        val ticketCategoryLower = ticketCategory.lowercase(Locale.ROOT)
+        return when (selectedCategory.trim().lowercase(Locale.ROOT)) {
+            "ca sĩ", "concert" -> ticketCategoryLower.contains("ca sĩ") ||
+                    ticketCategoryLower.contains("âm nhạc") ||
+                    ticketCategoryLower.contains("concert")
+            "du lịch" -> ticketCategoryLower.contains("du lịch")
+            "rạp phim" -> ticketCategoryLower.contains("rạp phim")
+            "thể thao" -> ticketCategoryLower.contains("thể thao")
+            else -> ticketCategoryLower.contains(selectedCategory.trim().lowercase(Locale.ROOT))
         }
     }
 
