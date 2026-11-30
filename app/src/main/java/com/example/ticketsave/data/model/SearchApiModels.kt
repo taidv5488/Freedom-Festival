@@ -2,12 +2,15 @@ package com.example.ticketsave.data.model
 
 import com.google.gson.annotations.SerializedName
 
-// Response DTO từ SearchApi.io Google Events Engine
+// 1. Data Models cho SearchApi.io Google Events
 data class SearchEventsResponse(
-    val events: List<EventItem>? = emptyList()
-)
+    val events: List<EventItem>? = emptyList(),
+    @SerializedName("events_results") val eventsResults: List<EventItem>? = emptyList()
+) {
+    val allEvents: List<EventItem>
+        get() = (events ?: emptyList()) + (eventsResults ?: emptyList())
+}
 
-// EventItem đại diện cho 1 sự kiện trả về từ SearchApi.io
 data class EventItem(
     val title: String? = "",
     val date: String? = "",
@@ -18,7 +21,7 @@ data class EventItem(
     val description: String? = "",
     val offers: List<TicketOffer>? = emptyList()
 ) {
-    // Chuyển đổi DTO từ SearchApi.io sang Domain Model Ticket của ứng dụng TicketSave
+    // Chuyển đổi DTO từ SearchApi.io sang Domain Model Ticket chính của ứng dụng
     fun toDomainModel(index: Int): Ticket {
         val eventTitle = title?.ifBlank { "Sự kiện Live Concert" } ?: "Sự kiện Live Concert"
         val venueStr = venue?.ifBlank { "Sân vận động / Nhà hát" } ?: "Sân vận động"
@@ -39,7 +42,7 @@ data class EventItem(
             originalPrice = calculatedPrice * 1.25,
             rating = 4.9,
             soldCount = (800..5000).random(),
-            description = description?.ifBlank { "Sự kiện âm nhạc & nghệ thuật được đồng bộ trực tiếp từ SearchApi Google Events API." } ?: "Sự kiện âm nhạc & nghệ thuật được đồng bộ trực tiếp từ SearchApi Google Events API.",
+            description = description?.ifBlank { "Sự kiện âm nhạc được đồng bộ trực tiếp từ SearchApi.io Google Events API." } ?: "Sự kiện âm nhạc được đồng bộ trực tiếp từ SearchApi.io Google Events API.",
             imageUrl = thumbnail ?: "",
             highlights = listOf(
                 "Đồng bộ trực tiếp từ SearchApi Google Events API",
@@ -54,7 +57,6 @@ data class EventItem(
     }
 }
 
-// Thông tin nhà bán vé và mức giá từ SearchApi.io
 data class TicketOffer(
     val seller: String? = "",
     val link: String? = "",

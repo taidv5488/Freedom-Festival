@@ -29,7 +29,7 @@ data class DemoEvent(
 object EventApi {
 
     private val token: String
-        get() = BuildConfig.MOCK_API_TOKEN.ifBlank { "DaiHung-uth-student" }
+        get() = BuildConfig.MOCK_API_TOKEN.ifBlank { "ticketsave-official-auth" }
 
     private val configuredUrl: String
         get() = BuildConfig.MOCK_API_URL.trimEnd('/').ifBlank { "http://10.0.2.2:3001" }

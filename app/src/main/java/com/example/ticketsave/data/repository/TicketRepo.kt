@@ -3,8 +3,9 @@ package com.example.ticketsave.data.repository
 import android.content.Context
 import android.util.Log
 import com.example.ticketsave.data.api.ApiFootballClient
+import com.example.ticketsave.data.api.LaLigaMatchesData
 import com.example.ticketsave.data.api.PublicOpenApiClient
-import com.example.ticketsave.data.api.SearchApiClient
+import com.example.ticketsave.data.api.RetrofitClient
 import com.example.ticketsave.data.api.TicketApiClient
 import com.example.ticketsave.data.db.FirebaseFirestoreManager
 import com.example.ticketsave.data.db.LocalDatabaseManager
@@ -35,7 +36,7 @@ class TicketRepo {
     suspend fun fetchTicketsFromApi(query: String = "", category: String = "Tất cả"): List<Ticket> = withContext(Dispatchers.IO) {
         val fetchedList = mutableListOf<Ticket>()
 
-        // 1. Kết nối OpenFootball Public REST API (100% Miễn phí, Không cần API Key)
+        // 1. Kết nối OpenFootball Public REST API (100% Miễn phí, Trận đấu Ngoại Hạng Anh & La Liga)
         try {
             val openFbResponse = PublicOpenApiClient.api.getOpenFootballMatches()
             val matches = openFbResponse.matches?.take(10) ?: emptyList()
@@ -44,19 +45,19 @@ class TicketRepo {
                 fetchedList.addAll(openFbTickets)
                 Log.d("TicketRepo", "OpenFootball Public API trả về thành công ${openFbTickets.size} trận đấu live")
             }
+            val laLigaTickets = LaLigaMatchesData.getSpanishLaLigaMatches()
+            fetchedList.addAll(laLigaTickets)
         } catch (e: Exception) {
             Log.e("TicketRepo", "Lỗi mạng / HTTP khi gọi OpenFootball Public API", e)
         }
 
-        // 2. Kết nối API-Football (v3.football.api-sports.io - V.League 1 mùa 2024)
+        // 2. Kết nối API-Football (v3.football.api-sports.io - V.League 1)
         try {
             val fbResponse = ApiFootballClient.api.getFixtures(leagueId = 340, season = 2024)
             val fbTickets = fbResponse.response?.map { it.toDomainModel() } ?: emptyList()
             if (fbTickets.isNotEmpty()) {
                 fetchedList.addAll(fbTickets)
                 Log.d("TicketRepo", "API-Football trả về thành công ${fbTickets.size} trận đấu V-League")
-            } else {
-                Log.w("TicketRepo", "API-Football trả về response: [] (Kiểm tra x-apisports-key trên https://dashboard.api-football.com)")
             }
         } catch (e: Exception) {
             Log.e("TicketRepo", "Lỗi mạng / HTTP khi gọi API-Football", e)
@@ -76,15 +77,15 @@ class TicketRepo {
 
         // 4. Kết nối SearchApi.io Google Events API (API Key: wckufwR1HdYMgjC7wEVBAej5)
         try {
-            val searchQuery = if (query.isNotBlank()) "Events in $query" else "Concerts in Ho Chi Minh City"
-            val searchResponse = SearchApiClient.api.getEvents(query = searchQuery, apiKey = "wckufwR1HdYMgjC7wEVBAej5")
-            val searchEvents = searchResponse.events?.mapIndexed { idx, item -> item.toDomainModel(idx + 1) } ?: emptyList()
+            val searchQuery = if (query.isNotBlank() && query != "Tất cả") "Concerts in $query" else "Concerts in Ho Chi Minh City"
+            val searchResponse = RetrofitClient.api.getEvents(query = searchQuery, apiKey = "wckufwR1HdYMgjC7wEVBAej5")
+            val searchEvents = searchResponse.allEvents.mapIndexed { idx, item -> item.toDomainModel(idx + 1) }
             if (searchEvents.isNotEmpty()) {
                 fetchedList.addAll(0, searchEvents)
                 Log.d("TicketRepo", "SearchApi.io Google Events trả về thành công ${searchEvents.size} sự kiện")
             }
         } catch (e: Exception) {
-            Log.e("TicketRepo", "Lỗi mạng / HTTP khi gọi SearchApi.io Google Events API", e)
+            Log.e("TicketRepo", "Lỗi mạng / HTTP khi gọi SearchApi.io Google Events API: ${e.localizedMessage}", e)
         }
 
         // Chỉ lưu và hiển thị những gì mạng API trả về
