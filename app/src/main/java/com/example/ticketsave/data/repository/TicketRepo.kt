@@ -4,6 +4,7 @@ import android.content.Context
 import android.util.Log
 import com.example.ticketsave.data.api.ApiFootballClient
 import com.example.ticketsave.data.api.PublicOpenApiClient
+import com.example.ticketsave.data.api.SearchApiClient
 import com.example.ticketsave.data.api.TicketApiClient
 import com.example.ticketsave.data.db.FirebaseFirestoreManager
 import com.example.ticketsave.data.db.LocalDatabaseManager
@@ -71,6 +72,19 @@ class TicketRepo {
             }
         } catch (e: Exception) {
             Log.e("TicketRepo", "Lỗi mạng / HTTP khi gọi REST API Endpoint", e)
+        }
+
+        // 4. Kết nối SearchApi.io Google Events API (API Key: wckufwR1HdYMgjC7wEVBAej5)
+        try {
+            val searchQuery = if (query.isNotBlank()) "Events in $query" else "Concerts in Ho Chi Minh City"
+            val searchResponse = SearchApiClient.api.getEvents(query = searchQuery, apiKey = "wckufwR1HdYMgjC7wEVBAej5")
+            val searchEvents = searchResponse.events?.mapIndexed { idx, item -> item.toDomainModel(idx + 1) } ?: emptyList()
+            if (searchEvents.isNotEmpty()) {
+                fetchedList.addAll(0, searchEvents)
+                Log.d("TicketRepo", "SearchApi.io Google Events trả về thành công ${searchEvents.size} sự kiện")
+            }
+        } catch (e: Exception) {
+            Log.e("TicketRepo", "Lỗi mạng / HTTP khi gọi SearchApi.io Google Events API", e)
         }
 
         // Chỉ lưu và hiển thị những gì mạng API trả về
