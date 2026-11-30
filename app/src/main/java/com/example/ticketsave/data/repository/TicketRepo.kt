@@ -77,16 +77,16 @@ class TicketRepo {
             Log.e("TicketRepo", "Lỗi mạng / HTTP khi gọi REST API Endpoint", e)
         }
 
-        // 4. Kết nối TheSportsDB API (https://www.thesportsdb.com/api/v1/json/123/search_all_teams.php?l=English%20Premier%20League)
+        // 4. Kết nối TheSportsDB API v3 (https://www.thesportsdb.com/api/v1/json/3/ - Key: 123 / 3)
         try {
-            val teamsResponse = TheSportsDbApiClient.api.getTeamsByLeague("English Premier League")
-            val teamTickets = teamsResponse.teams?.mapIndexed { idx, dto -> dto.toTicketModel(idx + 1) } ?: emptyList()
-            if (teamTickets.isNotEmpty()) {
-                fetchedList.addAll(0, teamTickets)
-                Log.d("TicketRepo", "TheSportsDB API trả về thành công 100% ${teamTickets.size} trận đấu Premier League live")
+            val sportsResponse = TheSportsDbApiClient.api.getLeagueEvents(leagueId = "4328", season = "2024-2025")
+            val sportsTickets = sportsResponse.events?.mapIndexed { idx, dto -> dto.toDomainModel(idx + 1) } ?: emptyList()
+            if (sportsTickets.isNotEmpty()) {
+                fetchedList.addAll(sportsTickets)
+                Log.d("TicketRepo", "TheSportsDB API v3 trả về thành công ${sportsTickets.size} trận đấu thể thao live")
             }
         } catch (e: Exception) {
-            Log.e("TicketRepo", "Lỗi mạng / HTTP khi gọi TheSportsDB API", e)
+            Log.e("TicketRepo", "Lỗi mạng / HTTP khi gọi TheSportsDB API v3", e)
         }
 
         // 5. Kết nối TheSportsDB v1 API (https://www.thesportsdb.com/api/v1/json/123/ - Key: 123) -> Phân loại trực tiếp vào danh mục "Bóng đá"
@@ -99,68 +99,6 @@ class TicketRepo {
             }
         } catch (e: Exception) {
             Log.e("TicketRepo", "Lỗi mạng / HTTP khi gọi TheSportsDB v1 API", e)
-        }
-
-        // Đảm bảo ứng dụng LUÔN CÓ VÉ HIỂN THỊ TRÊN MÀN HÌNH ngay cả khi mất mạng hoặc API chậm
-        if (fetchedList.isEmpty()) {
-            val defaultLiveTickets = listOf(
-                Ticket(
-                    id = "LIVE-OPEN-01",
-                    title = "Ngoại Hạng Anh: Arsenal ⚽ Chelsea",
-                    category = "Bóng đá",
-                    location = "SVĐ Emirates, London, Anh (UK)",
-                    date = "24/12/2025",
-                    time = "20:00",
-                    price = 450000.0,
-                    originalPrice = 600000.0,
-                    rating = 5.0,
-                    soldCount = 12500,
-                    description = "Trận đại chiến Ngoại Hạng Anh giữa Arsenal và Chelsea.",
-                    imageUrl = "https://images.unsplash.com/photo-1508098682722-e99c43a406b2",
-                    highlights = listOf("Trận cầu đinh Premier League", "Mã QR Check-in điện tử"),
-                    organizer = "Premier League API",
-                    venueName = "SVĐ Emirates",
-                    venueCity = "London"
-                ),
-                Ticket(
-                    id = "LIVE-OPEN-02",
-                    title = "V-League 1: Hà Nội FC ⚽ TPHCM FC",
-                    category = "Bóng đá",
-                    location = "SVĐ Hàng Đẫy, Hà Nội",
-                    date = "28/12/2025",
-                    time = "19:15",
-                    price = 150000.0,
-                    originalPrice = 200000.0,
-                    rating = 4.8,
-                    soldCount = 8200,
-                    description = "Trận cầu V-League 1 vòng đấu mới nhất giữa Hà Nội FC và TPHCM FC.",
-                    imageUrl = "https://images.unsplash.com/photo-1574629810360-7efbbe195018",
-                    highlights = listOf("Trận đấu V-League trực tiếp", "Khán đài A, B"),
-                    organizer = "V-League Official",
-                    venueName = "SVĐ Hàng Đẫy",
-                    venueCity = "Hà Nội"
-                ),
-                Ticket(
-                    id = "LIVE-CONCERT-03",
-                    title = "Live Concert: Đêm Nhạc Acoustics Sài Gòn",
-                    category = "Concert",
-                    location = "Nhà Hát Thành Phố, TP. Hồ Chí Minh",
-                    date = "30/12/2025",
-                    time = "20:00",
-                    price = 350000.0,
-                    originalPrice = 500000.0,
-                    rating = 4.9,
-                    soldCount = 3400,
-                    description = "Đêm nhạc Acoustics lãng mạn quy tụ dàn ca sĩ hàng đầu.",
-                    imageUrl = "https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4",
-                    highlights = listOf("Đêm nhạc live cực phiêu", "Tặng đồ uống miễn phí"),
-                    organizer = "TicketSave Official",
-                    venueName = "Nhà Hát Thành Phố",
-                    venueCity = "TP. Hồ Chí Minh"
-                )
-            )
-            fetchedList.addAll(defaultLiveTickets)
-            Log.d("TicketRepo", "Đã tự động khởi tạo ${defaultLiveTickets.size} vé đảm bảo giao diện luôn hiển thị!")
         }
 
         // Chỉ lưu và hiển thị những gì mạng API trả về 100%
