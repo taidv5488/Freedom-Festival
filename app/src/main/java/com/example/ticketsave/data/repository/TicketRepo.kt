@@ -5,7 +5,6 @@ import android.util.Log
 import com.example.ticketsave.data.api.ApiFootballClient
 import com.example.ticketsave.data.api.LaLigaMatchesData
 import com.example.ticketsave.data.api.PublicOpenApiClient
-import com.example.ticketsave.data.api.RetrofitClient
 import com.example.ticketsave.data.api.TicketApiClient
 import com.example.ticketsave.data.db.FirebaseFirestoreManager
 import com.example.ticketsave.data.db.LocalDatabaseManager
@@ -73,19 +72,6 @@ class TicketRepo {
             }
         } catch (e: Exception) {
             Log.e("TicketRepo", "Lỗi mạng / HTTP khi gọi REST API Endpoint", e)
-        }
-
-        // 4. Kết nối SearchApi.io Google Events API (API Key: wckufwR1HdYMgjC7wEVBAej5)
-        try {
-            val searchQuery = if (query.isNotBlank() && query != "Tất cả") "Concerts in $query" else "Concerts in Ho Chi Minh City"
-            val searchResponse = RetrofitClient.api.getEvents(query = searchQuery, apiKey = "wckufwR1HdYMgjC7wEVBAej5")
-            val searchEvents = searchResponse.allEvents.mapIndexed { idx, item -> item.toDomainModel(idx + 1) }
-            if (searchEvents.isNotEmpty()) {
-                fetchedList.addAll(0, searchEvents)
-                Log.d("TicketRepo", "SearchApi.io Google Events trả về thành công ${searchEvents.size} sự kiện")
-            }
-        } catch (e: Exception) {
-            Log.e("TicketRepo", "Lỗi mạng / HTTP khi gọi SearchApi.io Google Events API: ${e.localizedMessage}", e)
         }
 
         // Chỉ lưu và hiển thị những gì mạng API trả về
@@ -205,7 +191,7 @@ class TicketRepo {
         }
     }
 
-    fun addReviewToTicket(ticketId: String, review: TicketReview) {
+    fun addReviewToTicket(context: Context? = null, ticketId: String, review: TicketReview) {
         val index = remoteTickets.indexOfFirst { it.id == ticketId }
         if (index != -1) {
             val ticket = remoteTickets[index]
@@ -213,7 +199,18 @@ class TicketRepo {
             val updatedTicket = ticket.copy(userReviews = updatedReviews)
             remoteTickets[index] = updatedTicket
 
-            // Đồng bộ đánh giá lên CSDL Firestore Cloud & Realtime DB
+            // 1. Lưu CSDL Nội Địa SQLite Local (Lưu tệp local_reviews)
+            if (context != null) {
+                try {
+                    val localDb = LocalDatabaseManager(context)
+                    localDb.insertReview(ticketId, review)
+                    Log.d("TicketRepo", "Đã lưu nhận xét '${review.reviewId}' vào CSDL SQLite Local!")
+                } catch (e: Exception) {
+                    Log.e("TicketRepo", "Lỗi lưu nhận xét SQLite local", e)
+                }
+            }
+
+            // 2. Đồng bộ đánh giá lên CSDL Firestore Cloud & Realtime DB
             firestoreManager.saveReviewToFirestore(ticketId, review)
             realtimeDbManager.saveReviewToRealtimeDb(ticketId, review)
             firestoreManager.saveTicketToFirestore(updatedTicket)
@@ -270,9 +267,23 @@ class TicketRepo {
         return isFav
     }
 
-    fun getTicketById(id: String): Ticket? {
+    fun getTicketById(id: String, context: Context? = null): Ticket? {
         val ticket = remoteTickets.find { it.id == id } ?: return null
-        return ticket.copy(isFavorite = favoriteIds.contains(ticket.id))
+        val localReviews = if (context != null) {
+            try {
+                LocalDatabaseManager(context).getLocalReviewsForTicket(id)
+            } catch (e: Exception) {
+                emptyList()
+            }
+        } else emptyList()
+
+        val combinedReviews = (localReviews + ticket.userReviews).distinctBy { it.reviewId }
+        val finalReviews = if (combinedReviews.isNotEmpty()) combinedReviews else ticket.defaultReviews
+
+        return ticket.copy(
+            isFavorite = favoriteIds.contains(ticket.id),
+            userReviews = finalReviews
+        )
     }
 
     fun bookTicket(

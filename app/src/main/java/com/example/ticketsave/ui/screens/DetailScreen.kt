@@ -487,7 +487,7 @@ fun DetailScreen(
             TicketReviewsSection(
                 ticket = ticket,
                 onSendReview = { rating, comment ->
-                    viewModel.addReviewToTicket(ticket.id, rating, comment)
+                    viewModel.addReviewToTicket(context, ticket.id, rating, comment)
                 }
             )
 

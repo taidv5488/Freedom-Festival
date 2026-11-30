@@ -146,7 +146,7 @@ class TicketViewModel(
         _artists.value = repository.getArtists()
     }
 
-    fun addReviewToTicket(ticketId: String, rating: Double, comment: String) {
+    fun addReviewToTicket(context: Context? = null, ticketId: String, rating: Double, comment: String) {
         val dateFormat = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault())
         val todayStr = dateFormat.format(Date())
         val review = TicketReview(
@@ -157,10 +157,10 @@ class TicketViewModel(
             date = todayStr,
             comment = comment
         )
-        repository.addReviewToTicket(ticketId, review)
+        repository.addReviewToTicket(context, ticketId, review)
         filterTickets()
         if (_selectedTicket.value?.id == ticketId) {
-            _selectedTicket.value = repository.getTicketById(ticketId)
+            _selectedTicket.value = repository.getTicketById(ticketId, context)
         }
     }
 
