@@ -554,16 +554,17 @@ fun DetailScreen(
             onConfirmPayment = {
                 showOrderConfirmationDialog = false
                 val bookedTicket = viewModel.bookTicket(
+                    context = context,
                     ticket = ticket,
                     quantity = quantity,
                     packageName = selectedPackage.name,
                     totalPrice = effectiveUnitPrice * quantity
                 )
                 TicketNotificationHelper.show(
-                    context = context,
-                    title = "Đặt vé thành công",
-                    message = "${ticket.title} • ${ticket.date} lúc ${ticket.time}",
-                    notificationId = bookedTicket.bookingId.hashCode()
+                    context,
+                    "Đặt vé thành công!",
+                    "Vé '${ticket.title}' (${selectedPackage.name}) đã lưu vào ví vé!",
+                    bookedTicket.bookingId.hashCode()
                 )
                 showSuccessDialog = true
             },

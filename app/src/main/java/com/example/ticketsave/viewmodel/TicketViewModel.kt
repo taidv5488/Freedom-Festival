@@ -1,5 +1,6 @@
 package com.example.ticketsave.viewmodel
 
+import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.ticketsave.data.model.Artist
@@ -85,6 +86,14 @@ class TicketViewModel(
             filterTickets()
             _artists.value = repository.getArtists()
         }
+    }
+
+    fun loadSavedDataFromFirebaseAndLocal(context: Context) {
+        val userEmail = _user.value.email
+        repository.loadSavedUserDataFromFirebaseAndLocal(context, userEmail)
+        filterTickets()
+        _favoriteTickets.value = repository.getFavoriteTickets()
+        _bookedTickets.value = repository.getBookedTickets()
     }
 
     fun fetchFcmToken() {
@@ -199,21 +208,22 @@ class TicketViewModel(
     }
 
     fun bookTicket(
+        context: Context,
         ticket: Ticket,
         quantity: Int,
         packageName: String = "Gói Standard (Phổ Thông)",
         totalPrice: Double = ticket.price * quantity
     ): BookedTicket {
-        val newBooking = repository.bookTicket(ticket, quantity, packageName, totalPrice)
+        val newBooking = repository.bookTicket(context, ticket, quantity, packageName, totalPrice)
         _bookedTickets.value = repository.getBookedTickets()
         _bookingMessage.value = "Đặt vé '${ticket.title}' ($packageName) thành công!"
         return newBooking
     }
 
     fun cancelBooking(bookingId: String): BookedTicket? {
-        val cancelledBooking = repository.cancelBooking(bookingId) ?: return null
+        val cancelled = repository.cancelBooking(bookingId) ?: return null
         _bookedTickets.value = repository.getBookedTickets()
-        return cancelledBooking
+        return cancelled
     }
 
     fun checkUserSession() {

@@ -209,6 +209,29 @@ class FirebaseFirestoreManager {
         }
     }
 
+    // Nạp danh sách ID các vé đã thả Yêu Thích từ Firebase Cloud Firestore
+    fun fetchFavoriteTicketIdsFromFirestore(userEmail: String, onResult: (Set<String>) -> Unit) {
+        val userDocId = if (userEmail.isNotBlank()) userEmail.replace(".", "_") else "guest_user"
+        try {
+            firestore.collection(COLLECTION_USERS)
+                .document(userDocId)
+                .collection("favorites")
+                .get()
+                .addOnSuccessListener { snapshot ->
+                    val ids = snapshot.documents.map { it.id }.toSet()
+                    Log.d("Firestore", "Đã nạp thành công ${ids.size} vé yêu thích từ Firebase Cloud cho '$userEmail'!")
+                    onResult(ids)
+                }
+                .addOnFailureListener { e ->
+                    Log.e("Firestore", "Lỗi đọc vé yêu thích từ Firestore: ${e.localizedMessage}", e)
+                    onResult(emptySet())
+                }
+        } catch (e: Exception) {
+            Log.e("Firestore", "Exception đọc vé yêu thích Firestore: ${e.localizedMessage}", e)
+            onResult(emptySet())
+        }
+    }
+
     fun seedDatasetToFirestore(tickets: List<Ticket>, artists: List<Artist>, user: User) {
         tickets.forEach { saveTicketToFirestore(it) }
         artists.forEach { saveArtistToFirestore(it) }

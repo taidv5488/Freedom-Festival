@@ -1,10 +1,12 @@
 package com.example.ticketsave.data.repository
 
+import android.content.Context
 import android.util.Log
 import com.example.ticketsave.data.api.ApiFootballClient
 import com.example.ticketsave.data.api.PublicOpenApiClient
 import com.example.ticketsave.data.api.TicketApiClient
 import com.example.ticketsave.data.db.FirebaseFirestoreManager
+import com.example.ticketsave.data.db.LocalDatabaseManager
 import com.example.ticketsave.data.model.Artist
 import com.example.ticketsave.data.model.BookedTicket
 import com.example.ticketsave.data.model.Ticket
@@ -99,6 +101,31 @@ class TicketRepo {
         return@withContext getArtists()
     }
 
+    // Nạp toàn bộ vé đã mua từ SQLite local và nạp vé yêu thích từ Firebase Cloud
+    fun loadSavedUserDataFromFirebaseAndLocal(context: Context, userEmail: String = "") {
+        try {
+            val localDb = LocalDatabaseManager(context)
+            val savedBookings = localDb.getAllLocalBookings()
+            if (savedBookings.isNotEmpty()) {
+                savedBookings.forEach { localBooked ->
+                    if (!bookedTicketsList.any { it.bookingId == localBooked.bookingId }) {
+                        bookedTicketsList.add(localBooked)
+                    }
+                }
+                Log.d("TicketRepo", "Đã nạp ${savedBookings.size} đơn vé từ CSDL SQLite local!")
+            }
+        } catch (e: Exception) {
+            Log.e("TicketRepo", "Lỗi nạp đơn vé SQLite local", e)
+        }
+
+        firestoreManager.fetchFavoriteTicketIdsFromFirestore(userEmail) { favIds ->
+            if (favIds.isNotEmpty()) {
+                favoriteIds.addAll(favIds)
+                Log.d("TicketRepo", "Đã nạp ${favIds.size} vé yêu thích từ Firebase Cloud!")
+            }
+        }
+    }
+
     fun syncUserToFirestore(user: User) {
         firestoreManager.saveUserProfileToFirestore(user)
     }
@@ -179,6 +206,7 @@ class TicketRepo {
     }
 
     fun bookTicket(
+        context: Context,
         ticket: Ticket,
         quantity: Int,
         packageName: String = "Gói Standard (Phổ Thông)",
@@ -201,22 +229,32 @@ class TicketRepo {
         )
         bookedTicketsList.add(0, bookedTicket)
 
-        // 1. Đồng bộ dữ liệu đơn vé đặt trực tiếp lên CSDL Firebase Realtime Database
+        // 1. Lưu CSDL Nội Địa SQLite Local
+        try {
+            val localDb = LocalDatabaseManager(context)
+            localDb.insertBooking(bookedTicket)
+        } catch (e: Exception) {
+            Log.e("TicketRepo", "Lỗi lưu CSDL SQLite local: ${e.localizedMessage}", e)
+        }
+
+        // 2. Đồng bộ dữ liệu đơn vé đặt trực tiếp lên CSDL Firebase Realtime Database
         realtimeDbManager.saveBookingToRealtimeDb(bookedTicket)
 
-        // 2. Đồng bộ dữ liệu đơn vé đặt trực tiếp lên CSDL Firebase Cloud Firestore
+        // 3. Đồng bộ dữ liệu đơn vé đặt trực tiếp lên CSDL Firebase Cloud Firestore
         firestoreManager.saveBookingToFirestore(bookedTicket)
 
         return bookedTicket
     }
 
-    fun getBookedTickets(): List<BookedTicket> = bookedTicketsList.toList()
-
     fun cancelBooking(bookingId: String): BookedTicket? {
-        val booking = bookedTicketsList.firstOrNull { it.bookingId == bookingId } ?: return null
-        bookedTicketsList.remove(booking)
-        realtimeDbManager.deleteBookingFromRealtimeDb(bookingId)
-        firestoreManager.deleteBookingFromFirestore(bookingId)
-        return booking
+        val index = bookedTicketsList.indexOfFirst { it.bookingId == bookingId }
+        if (index != -1) {
+            val removed = bookedTicketsList.removeAt(index)
+            firestoreManager.deleteBookingFromFirestore(bookingId)
+            return removed
+        }
+        return null
     }
+
+    fun getBookedTickets(): List<BookedTicket> = bookedTicketsList.toList()
 }
