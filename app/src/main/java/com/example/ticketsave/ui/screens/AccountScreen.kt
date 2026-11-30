@@ -8,10 +8,13 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -40,6 +43,7 @@ import androidx.compose.material.icons.filled.LightMode
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Map
 import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Phone
 import androidx.compose.material.icons.filled.Security
@@ -49,6 +53,8 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -97,6 +103,8 @@ fun AccountScreen(
     val user by viewModel.user.collectAsState()
     val currentLanguage by viewModel.language.collectAsState()
     val isDarkMode by viewModel.isDarkMode.collectAsState()
+    val bgThemeId by viewModel.backgroundThemeId.collectAsState()
+    val bgWallpaperUrl by viewModel.backgroundWallpaperUrl.collectAsState()
 
     var showEditProfileDialog by remember { mutableStateOf(false) }
     var showAddressDialog by remember { mutableStateOf(false) }
@@ -104,6 +112,7 @@ fun AccountScreen(
     var showPaymentDialog by remember { mutableStateOf(false) }
     var showLogoutConfirmDialog by remember { mutableStateOf(false) }
     var showHelpDialog by remember { mutableStateOf(false) }
+    var showThemeDialog by remember { mutableStateOf(false) }
     var notificationsEnabled by remember { mutableStateOf(true) }
 
     Column(
@@ -158,7 +167,7 @@ fun AccountScreen(
         }
 
         // App Settings Group
-        SettingsGroup(title = "Cài đặt ứng dụng") {
+        SettingsGroup(title = "Cài đặt ứng dụng & Hình nền") {
             // Dark Mode toggle
             Row(
                 modifier = Modifier
@@ -208,6 +217,15 @@ fun AccountScreen(
             }
 
             HorizontalDivider(color = Color.LightGray.copy(alpha = 0.3f), modifier = Modifier.padding(start = 68.dp))
+
+            // Tùy chỉnh màu nền & hình nền
+            SettingsItem(
+                icon = Icons.Default.Palette,
+                title = "Tùy chỉnh màu nền & hình nền app",
+                subtitle = if (bgWallpaperUrl.isNotBlank()) "Hình nền riêng" else "Chủ đề màu nền",
+                iconTint = PrimaryOrange,
+                onClick = { showThemeDialog = true }
+            )
 
             // Notification toggle
             Row(
@@ -342,6 +360,19 @@ fun AccountScreen(
         Spacer(modifier = Modifier.height(32.dp))
     }
 
+    // Background Theme Customizer Dialog
+    if (showThemeDialog) {
+        BackgroundThemeDialog(
+            currentThemeId = bgThemeId,
+            currentWallpaperUrl = bgWallpaperUrl,
+            onDismiss = { showThemeDialog = false },
+            onSaveTheme = { themeId, wallpaperUrl ->
+                viewModel.setBackgroundTheme(context, themeId, wallpaperUrl)
+                showThemeDialog = false
+            }
+        )
+    }
+
     // Address Dialog
     if (showAddressDialog) {
         AddressDialog(
@@ -414,6 +445,132 @@ fun AccountScreen(
             }
         )
     }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun BackgroundThemeDialog(
+    currentThemeId: String,
+    currentWallpaperUrl: String,
+    onDismiss: () -> Unit,
+    onSaveTheme: (String, String) -> Unit
+) {
+    val context = LocalContext.current
+    var selectedThemeId by remember { mutableStateOf(currentThemeId) }
+    var selectedWallpaperUrl by remember { mutableStateOf(currentWallpaperUrl) }
+
+    val photoPickerLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.PickVisualMedia(),
+        onResult = { uri ->
+            if (uri != null) {
+                selectedWallpaperUrl = uri.toString()
+                Toast.makeText(context, "Đã chọn ảnh nền mới từ thư viện!", Toast.LENGTH_SHORT).show()
+            }
+        }
+    )
+
+    val presetThemes = listOf(
+        Pair("THEME_DEFAULT", "Xanh & Cam Mặc Định"),
+        Pair("THEME_OCEAN", "Đại Dương Xanh"),
+        Pair("THEME_SUNSET", "Hoàng Hôn Cam"),
+        Pair("THEME_MIDNIGHT", "Đêm Huyền Biển"),
+        Pair("THEME_EMERALD", "Xanh Ngọc Bảo"),
+        Pair("THEME_PURPLE", "Tím Huyền Bật")
+    )
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Tùy Chỉnh Màu Nền & Hình Nền App", fontWeight = FontWeight.Bold, fontSize = 17.sp) },
+        text = {
+            Column(modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
+                Text("1. Chọn Chủ Đề Màu Accent Nền:", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = SecondaryBlue)
+                Spacer(modifier = Modifier.height(8.dp))
+
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    presetThemes.forEach { (id, label) ->
+                        FilterChip(
+                            selected = selectedThemeId == id,
+                            onClick = { selectedThemeId = id },
+                            label = { Text(label, fontSize = 11.sp) },
+                            shape = RoundedCornerShape(12.dp),
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = PrimaryOrange,
+                                selectedLabelColor = Color.White
+                            )
+                        )
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(16.dp))
+                HorizontalDivider(color = Color.LightGray.copy(alpha = 0.4f))
+                Spacer(modifier = Modifier.height(12.dp))
+
+                Text("2. Đổi Hình Nền Wallpaper Riêng Tự Do:", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = SecondaryBlue)
+                Spacer(modifier = Modifier.height(8.dp))
+
+                if (selectedWallpaperUrl.isNotBlank()) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(110.dp)
+                            .clip(RoundedCornerShape(12.dp))
+                            .border(1.dp, PrimaryOrange, RoundedCornerShape(12.dp))
+                    ) {
+                        AsyncImage(
+                            model = selectedWallpaperUrl,
+                            contentDescription = "Background Wallpaper",
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier.fillMaxSize()
+                        )
+                    }
+                    Spacer(modifier = Modifier.height(8.dp))
+                }
+
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                    OutlinedButton(
+                        onClick = {
+                            photoPickerLauncher.launch(
+                                PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                            )
+                        },
+                        modifier = Modifier.weight(1f),
+                        shape = RoundedCornerShape(12.dp)
+                    ) {
+                        Icon(Icons.Default.AddPhotoAlternate, contentDescription = null, tint = SecondaryBlue, modifier = Modifier.size(16.dp))
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text("Chọn Ảnh Nền ➔", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = SecondaryBlue)
+                    }
+
+                    if (selectedWallpaperUrl.isNotBlank()) {
+                        OutlinedButton(
+                            onClick = { selectedWallpaperUrl = "" },
+                            shape = RoundedCornerShape(12.dp)
+                        ) {
+                            Text("Xóa Ảnh", fontSize = 11.sp, color = DiscountBadgeRed)
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            Button(
+                onClick = {
+                    onSaveTheme(selectedThemeId, selectedWallpaperUrl)
+                    Toast.makeText(context, "Đã cập nhật hình nền ứng dụng!", Toast.LENGTH_SHORT).show()
+                },
+                colors = ButtonDefaults.buttonColors(containerColor = PrimaryOrange),
+                shape = RoundedCornerShape(12.dp)
+            ) {
+                Text("ÁP DỤNG NGAY", color = Color.White, fontWeight = FontWeight.Bold)
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text("Hủy", color = TextSecondary) }
+        }
+    )
 }
 
 @Composable

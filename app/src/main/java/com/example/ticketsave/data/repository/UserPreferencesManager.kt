@@ -65,4 +65,23 @@ class UserPreferencesManager(context: Context) {
             isLoggedIn = isLoggedIn
         )
     }
+
+    fun saveBackgroundTheme(themeId: String, wallpaperUrl: String = "") {
+        try {
+            prefs.edit().apply {
+                putString("bg_theme_id", themeId)
+                putString("bg_wallpaper_url", wallpaperUrl)
+                apply()
+            }
+            Log.d("UserPrefs", "Đã lưu theme nền màn hình: $themeId, wallpaper: $wallpaperUrl")
+        } catch (e: Exception) {
+            Log.e("UserPrefs", "Lỗi lưu background theme", e)
+        }
+    }
+
+    fun getBackgroundTheme(): Pair<String, String> {
+        val themeId = prefs.getString("bg_theme_id", "THEME_DEFAULT") ?: "THEME_DEFAULT"
+        val wallpaperUrl = prefs.getString("bg_wallpaper_url", "") ?: ""
+        return Pair(themeId, wallpaperUrl)
+    }
 }

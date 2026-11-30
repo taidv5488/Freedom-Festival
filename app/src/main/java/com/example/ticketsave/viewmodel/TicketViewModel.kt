@@ -9,6 +9,7 @@ import com.example.ticketsave.data.model.Ticket
 import com.example.ticketsave.data.model.TicketReview
 import com.example.ticketsave.data.model.User
 import com.example.ticketsave.data.repository.TicketRepo
+import com.example.ticketsave.data.repository.UserPreferencesManager
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.messaging.FirebaseMessaging
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -36,6 +37,12 @@ class TicketViewModel(
 
     private val _isDarkMode = MutableStateFlow(false)
     val isDarkMode: StateFlow<Boolean> = _isDarkMode.asStateFlow()
+
+    private val _backgroundThemeId = MutableStateFlow("THEME_DEFAULT")
+    val backgroundThemeId: StateFlow<String> = _backgroundThemeId.asStateFlow()
+
+    private val _backgroundWallpaperUrl = MutableStateFlow("")
+    val backgroundWallpaperUrl: StateFlow<String> = _backgroundWallpaperUrl.asStateFlow()
 
     private val _tickets = MutableStateFlow<List<Ticket>>(repository.getTickets())
     val tickets: StateFlow<List<Ticket>> = _tickets.asStateFlow()
@@ -81,8 +88,11 @@ class TicketViewModel(
 
     private fun loadDataFromRemoteApi() {
         viewModelScope.launch {
-            repository.fetchTicketsFromApi()
+            val loaded = repository.fetchTicketsFromApi()
             repository.fetchArtistsFromApi()
+            if (loaded.isNotEmpty()) {
+                _tickets.value = loaded
+            }
             filterTickets()
             _artists.value = repository.getArtists()
         }
@@ -90,6 +100,10 @@ class TicketViewModel(
 
     fun loadSavedDataFromFirebaseAndLocal(context: Context) {
         val userEmail = _user.value.email
+        val (savedThemeId, savedWallpaperUrl) = UserPreferencesManager(context).getBackgroundTheme()
+        _backgroundThemeId.value = savedThemeId
+        _backgroundWallpaperUrl.value = savedWallpaperUrl
+
         repository.loadSavedUserDataFromFirebaseAndLocal(
             context = context,
             userEmail = userEmail,
@@ -105,6 +119,16 @@ class TicketViewModel(
         filterTickets()
         _favoriteTickets.value = repository.getFavoriteTickets()
         _bookedTickets.value = repository.getBookedTickets(context)
+    }
+
+    fun setBackgroundTheme(context: Context, themeId: String, wallpaperUrl: String = "") {
+        _backgroundThemeId.value = themeId
+        _backgroundWallpaperUrl.value = wallpaperUrl
+        try {
+            UserPreferencesManager(context).saveBackgroundTheme(themeId, wallpaperUrl)
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
     }
 
     fun fetchFcmToken() {
