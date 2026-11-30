@@ -141,6 +141,15 @@ class FirebaseFirestoreManager {
         }
     }
 
+    fun deleteBookingFromFirestore(bookingId: String) {
+        firestore.collection(COLLECTION_BOOKINGS)
+            .document(bookingId)
+            .delete()
+            .addOnFailureListener { e ->
+                Log.e("Firestore", "Lỗi xóa đơn vé Firestore: ${e.localizedMessage}", e)
+            }
+    }
+
     fun saveReviewToFirestore(ticketId: String, review: TicketReview) {
         try {
             val reviewData = mapOf(

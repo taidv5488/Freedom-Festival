@@ -36,6 +36,7 @@ import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.NotificationsActive
 import androidx.compose.material.icons.filled.QrCode
 import androidx.compose.material.icons.filled.QrCodeScanner
+import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -72,6 +73,7 @@ import com.example.ticketsave.ui.theme.PrimaryOrange
 import com.example.ticketsave.ui.theme.SecondaryBlue
 import com.example.ticketsave.ui.theme.SuccessGreen
 import com.example.ticketsave.ui.theme.TextSecondary
+import com.example.ticketsave.utils.TicketNotificationHelper
 import com.example.ticketsave.viewmodel.TicketViewModel
 
 @Composable
@@ -83,6 +85,8 @@ fun MyTicketsScreen(
     val bookedTickets by viewModel.bookedTickets.collectAsState()
     var selectedQrTicket by remember { mutableStateOf<BookedTicket?>(null) }
     var selectedReminderTicket by remember { mutableStateOf<BookedTicket?>(null) }
+    var selectedCancelTicket by remember { mutableStateOf<BookedTicket?>(null) }
+    val context = LocalContext.current
 
     Column(
         modifier = modifier
@@ -104,7 +108,8 @@ fun MyTicketsScreen(
                     BookedTicketCard(
                         bookedTicket = bookedTicket,
                         onShowQrClick = { selectedQrTicket = bookedTicket },
-                        onShowReminderClick = { selectedReminderTicket = bookedTicket }
+                        onShowReminderClick = { selectedReminderTicket = bookedTicket },
+                        onCancelClick = { selectedCancelTicket = bookedTicket }
                     )
                 }
             }
@@ -124,6 +129,33 @@ fun MyTicketsScreen(
         EventReminderDialog(
             bookedTicket = booked,
             onDismiss = { selectedReminderTicket = null }
+        )
+    }
+
+    selectedCancelTicket?.let { booked ->
+        AlertDialog(
+            onDismissRequest = { selectedCancelTicket = null },
+            title = { Text("Hủy vé này?") },
+            text = { Text("Bạn có chắc muốn hủy vé ${booked.ticket.title} không?") },
+            confirmButton = {
+                TextButton(onClick = {
+                    val cancelled = viewModel.cancelBooking(booked.bookingId)
+                    if (cancelled != null) {
+                        TicketNotificationHelper.show(
+                            context = context,
+                            title = "Đã hủy vé",
+                            message = "${cancelled.ticket.title} • ${cancelled.ticket.date} lúc ${cancelled.ticket.time}",
+                            notificationId = (cancelled.bookingId + "_cancelled").hashCode()
+                        )
+                    }
+                    selectedCancelTicket = null
+                }) {
+                    Text("Hủy vé", color = MaterialTheme.colorScheme.error)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { selectedCancelTicket = null }) { Text("Giữ vé") }
+            }
         )
     }
 }
@@ -157,7 +189,8 @@ private fun HeaderSection() {
 private fun BookedTicketCard(
     bookedTicket: BookedTicket,
     onShowQrClick: () -> Unit,
-    onShowReminderClick: () -> Unit
+    onShowReminderClick: () -> Unit,
+    onCancelClick: () -> Unit
 ) {
     val ticket = bookedTicket.ticket
 
@@ -326,6 +359,21 @@ private fun BookedTicketCard(
                     }
                 }
             }
+
+            Spacer(modifier = Modifier.height(4.dp))
+            TextButton(
+                onClick = onCancelClick,
+                modifier = Modifier.align(Alignment.End)
+            ) {
+                Icon(
+                    imageVector = Icons.Default.DeleteOutline,
+                    contentDescription = null,
+                    modifier = Modifier.size(16.dp),
+                    tint = MaterialTheme.colorScheme.error
+                )
+                Spacer(modifier = Modifier.width(4.dp))
+                Text("Hủy vé", color = MaterialTheme.colorScheme.error, fontSize = 12.sp)
+            }
         }
     }
 }
@@ -404,6 +452,41 @@ private fun EventReminderDialog(
                             )
                         )
                     }
+                }
+
+                Spacer(modifier = Modifier.height(10.dp))
+
+                Button(
+                    onClick = {
+                        TicketNotificationHelper.show(
+                            context = context,
+                            title = "Nhắc lịch sự kiện",
+                            message = "${ticket.title} • ${ticket.date} lúc ${ticket.time}",
+                            notificationId = (bookedTicket.bookingId + "_demo_reminder").hashCode()
+                        )
+                        Toast.makeText(
+                            context,
+                            "Đã gửi thông báo nhắc thử lên điện thoại",
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(12.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = PrimaryOrange)
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.NotificationsActive,
+                        contentDescription = null,
+                        tint = Color.White,
+                        modifier = Modifier.size(16.dp)
+                    )
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text(
+                        "GỬI NHẮC NGAY ĐỂ DEMO",
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = Color.White
+                    )
                 }
 
                 Spacer(modifier = Modifier.height(10.dp))
