@@ -9,6 +9,76 @@
 
 ---
 
+## 🏛️ Cấu Trúc Kiến Trúc MVVM (Model - View - ViewModel)
+
+Ứng dụng **TicketSave** áp dụng chuẩn kiến trúc chính thức từ Google Android: **MVVM (Model - View - ViewModel) kết hợp với Repository Pattern**, tách biệt hoàn toàn giữa giao diện người dùng (UI) và logic xử lý dữ liệu (Business Logic).
+
+```
++-----------------------------------------------------------------------+
+|                            VIEW (UI LAYER)                            |
+|  [HomeScreen]  [DetailScreen]  [MyTicketsScreen]  [AccountScreen]...  |
+|                         (Jetpack Compose UI)                          |
++-----------------------------------------------------------------------+
+                                  │  ▲
+              Lắng nghe StateFlow │  │ Gọi hàm sự kiện (Events)
+                                  ▼  │
++-----------------------------------------------------------------------+
+|                           VIEWMODEL LAYER                             |
+|                           [TicketViewModel]                           |
+|       (Quản lý StateFlow: tickets, bookedTickets, user, favorites)    |
++-----------------------------------------------------------------------+
+                                  │  ▲
+               Đọc/Ghi dữ liệu    │  │ Trả về kết quả
+                                  ▼  │
++-----------------------------------------------------------------------+
+|                          REPOSITORY LAYER                             |
+|                             [TicketRepo]                              |
+|           (Single Source of Truth - Đồng bộ dữ liệu 2 chiều)          |
++-----------------------------------------------------------------------+
+        │                           │                           │
+        ▼                           ▼                           ▼
++---------------+         +-------------------+       +--------------------+
+|  REST APIs    |         | LOCAL DATABASE    |       | FIREBASE CLOUD     |
+| - OpenFootball|         | - SQLite Local DB |       | - Cloud Firestore  |
+| - API-Football|         | - UserPreferences |       | - Realtime DB      |
+| - Mock Server |         |   (SharedPreferences)     | - Auth & Messaging |
++---------------+         +-------------------+       +--------------------+
+```
+
+### 🔍 Chi Tiết Thành Phần Kiến Trúc MVVM:
+
+1. **MODEL LAYER (`data/model/` & `data/api/`)**:
+   - Biểu diễn cấu trúc dữ liệu cốt lõi của ứng dụng:
+     - `Ticket`: Chứa thông tin chi tiết vé sự kiện (*Tên, Địa điểm, Thời gian, Giá, Hạng vé*).
+     - `BookedTicket`: Chứa dữ liệu đơn hàng đã thanh toán kèm mã **QR Code Check-in**.
+     - `TicketReview`: Chứa nhận xét và điểm đánh giá sao từ khán giả.
+     - `User`: Chứa hồ sơ cá nhân (*Họ tên, Email, Số điện thoại, Địa chỉ nhận vé, Ảnh Avatar*).
+     - Các DTOs (`TicketDto`, `OpenFootballMatchDto`...) dùng cho việc Deserialize dữ liệu JSON từ mạng REST API.
+
+2. **VIEW LAYER (`ui/screens/` & `MainActivity.kt`)**:
+   - Xây dựng 100% bằng **Jetpack Compose + Material 3**, phản hồi giao diện hoàn toàn theo khai báo (Declarative UI):
+     - `HomeScreen`: Màn hình trang chủ đề xuất concert hot, tìm kiếm và chọn vị trí thành phố.
+     - `DetailScreen`: Xem thông tin chi tiết vé, chọn gói VIP/SVIP, xem địa điểm trên Google Maps và đặt vé.
+     - `MyTicketsScreen`: Quản lý ví vé đã mua, xem mã QR Check-in và cài đặt hẹn giờ báo thức.
+     - `AccountScreen`: Quản lý hồ sơ cá nhân, đổi ảnh Avatar bằng Camera/Thư viện và sửa địa chỉ nhận vé.
+     - `LoginScreen`: Màn hình Đăng nhập/Đăng ký xác thực Firebase Auth & Google CredentialManager.
+     - `ExploreScreen`, `FavoritesScreen`, `MapScreen`, `SplashScreen`.
+
+3. **VIEWMODEL LAYER (`viewmodel/TicketViewModel.kt`)**:
+   - Quản lý trạng thái UI sống động bằng **Kotlin StateFlow** (`StateFlow<List<Ticket>>`, `StateFlow<User>`...).
+   - Đảm bảo dữ liệu không bị mất khi xoay màn hình (Configuration Changes).
+   - Tiếp nhận sự kiện từ người dùng (*đặt vé, thả tim yêu thích, gửi nhận xét, sửa hồ sơ*) và chuyển tiếp xuống Repository.
+
+4. **REPOSITORY LAYER (`data/repository/` & `data/db/`)**:
+   - **TicketRepo**: Đóng vai trò làm *Single Source of Truth* (Nguồn dữ liệu chân lý duy nhất).
+   - Quản lý đồng bộ dữ liệu song song 2 chiều giữa:
+     - 🌐 **REST APIs**: Tải lịch thi đấu bóng đá & concert từ OpenFootball API, API-Football V-League và Node.js Mock API.
+     - 💾 **CSDL Local SQLite (`LocalDatabaseManager.kt`) + SharedPreferences (`UserPreferencesManager.kt`)**: Lưu trữ vĩnh cửu Offline-First, giúp mở lại app khôi phục tức thì vé đã mua, avatar và vé yêu thích.
+     - ☁️ **Firebase Cloud (`FirebaseFirestoreManager.kt` & `RealtimeDatabaseManager.kt`)**: Đồng bộ thời gian thực đơn vé, hồ sơ người dùng và đánh giá lên Đám mây.
+     - ⏰ **SessionManager**: Quản lý kiểm tra quá hạn 7 ngày không hoạt động.
+
+---
+
 ## ✨ Tính Năng Nổi Bật (Key Features)
 
 1. 🎟️ **Khám Phá & Đề Xuất Sự Kiện Hot**:
