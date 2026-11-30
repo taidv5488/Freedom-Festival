@@ -3,7 +3,6 @@ package com.example.ticketsave.data.repository
 import android.content.Context
 import android.util.Log
 import com.example.ticketsave.data.api.ApiFootballClient
-import com.example.ticketsave.data.api.LaLigaMatchesData
 import com.example.ticketsave.data.api.PublicOpenApiClient
 import com.example.ticketsave.data.api.TheSportsDbApiClient
 import com.example.ticketsave.data.api.TicketApiClient
@@ -37,7 +36,7 @@ class TicketRepo {
     suspend fun fetchTicketsFromApi(context: Context? = null, query: String = "", category: String = "Tất cả"): List<Ticket> = withContext(Dispatchers.IO) {
         val fetchedList = mutableListOf<Ticket>()
 
-        // 1. Kết nối OpenFootball Public REST API (100% Miễn phí, Trận đấu Ngoại Hạng Anh & La Liga)
+        // 1. Kết nối OpenFootball Public REST API (100% Trận đấu Ngoại Hạng Anh Mạng Live)
         try {
             val openFbResponse = PublicOpenApiClient.api.getOpenFootballMatches()
             val matches = openFbResponse.matches?.take(10) ?: emptyList()
@@ -46,13 +45,11 @@ class TicketRepo {
                 fetchedList.addAll(openFbTickets)
                 Log.d("TicketRepo", "OpenFootball Public API trả về thành công ${openFbTickets.size} trận đấu live")
             }
-            val laLigaTickets = LaLigaMatchesData.getSpanishLaLigaMatches()
-            fetchedList.addAll(laLigaTickets)
         } catch (e: Exception) {
             Log.e("TicketRepo", "Lỗi mạng / HTTP khi gọi OpenFootball Public API", e)
         }
 
-        // 2. Kết nối API-Football (v3.football.api-sports.io - V.League 1)
+        // 2. Kết nối API-Football (v3.football.api-sports.io - V.League 1 Mạng Live)
         try {
             val fbResponse = ApiFootballClient.api.getFixtures(leagueId = 340, season = 2024)
             val fbTickets = fbResponse.response?.map { it.toDomainModel() } ?: emptyList()
@@ -64,7 +61,7 @@ class TicketRepo {
             Log.e("TicketRepo", "Lỗi mạng / HTTP khi gọi API-Football", e)
         }
 
-        // 3. Kết nối TicketSave REST API Endpoint
+        // 3. Kết nối TicketSave REST API Endpoint (Mạng Live)
         try {
             val genericDtos = TicketApiClient.apiService.getEvents(category = category, query = query)
             val genericTickets = genericDtos.map { it.toDomainModel() }
@@ -76,7 +73,7 @@ class TicketRepo {
             Log.e("TicketRepo", "Lỗi mạng / HTTP khi gọi REST API Endpoint", e)
         }
 
-        // 4. Kết nối TheSportsDB API (https://www.thesportsdb.com/api/v1/json/3/ - Key: 123 / 3)
+        // 4. Kết nối TheSportsDB API (https://www.thesportsdb.com/api/v1/json/3/ - Trận đấu Châu Âu & Premier League Mạng Live)
         try {
             val sportsResponse = TheSportsDbApiClient.api.getLeagueEvents(leagueId = "4328", season = "2024-2025")
             val sportsTickets = sportsResponse.events?.mapIndexed { idx, dto -> dto.toDomainModel(idx + 1) } ?: emptyList()
