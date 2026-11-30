@@ -65,34 +65,9 @@ data class Ticket(
             "🚗 Bãi gửi xe khán giả bố trí tại Cổng B & C của địa điểm tổ chức."
         )
 
-    // Cung cấp danh sách nhận xét đánh giá mẫu từ khán giả
+    // Danh sách nhận xét đánh giá thực tế từ khán giả
     val defaultReviews: List<TicketReview>
-        get() = if (userReviews.isNotEmpty()) userReviews else listOf(
-            TicketReview(
-                reviewId = "rev_1",
-                userName = "Hoàng Nam",
-                userAvatar = "😎",
-                rating = 5.0,
-                date = "15/10/2025",
-                comment = "Sự kiện siêu hoành tráng! Hệ thống vé điện tử QR Code quét qua cổng chỉ mất 3 giây. Rất hài lòng!"
-            ),
-            TicketReview(
-                reviewId = "rev_2",
-                userName = "Thanh Trúc",
-                userAvatar = "🌟",
-                rating = 5.0,
-                date = "12/10/2025",
-                comment = "Âm thanh ánh sáng tuyệt vời, vị trí khán đài A góc nhìn cực đẹp. Sẽ ủng hộ TicketSave dài lâu!"
-            ),
-            TicketReview(
-                reviewId = "rev_3",
-                userName = "Trần Tuấn",
-                userAvatar = "🔥",
-                rating = 4.5,
-                date = "08/10/2025",
-                comment = "Tổ chức chuyên nghiệp, đội ngũ hỗ trợ tận tình. Rất đáng tiền!"
-            )
-        )
+        get() = userReviews
 
     // Danh sách các gói dịch vụ hạng vé đi kèm đặc quyền
     val availablePackages: List<TicketPackage>

@@ -269,4 +269,25 @@ class LocalDatabaseManager(context: Context) : SQLiteOpenHelper(context, DATABAS
         }
         return reviews
     }
+
+    fun getAllLocalReviewsMap(): Map<String, List<TicketReview>> {
+        val reviewMap = mutableMapOf<String, MutableList<TicketReview>>()
+        try {
+            val db = readableDatabase
+            val cursor = db.rawQuery("SELECT ticketId, json_data FROM $TABLE_REVIEWS", null)
+            cursor.use { c ->
+                while (c.moveToNext()) {
+                    val ticketId = c.getString(0)
+                    val json = c.getString(1)
+                    if (!ticketId.isNullOrBlank() && !json.isNullOrBlank()) {
+                        val review = gsonObj.fromJson(json, TicketReview::class.java)
+                        reviewMap.getOrPut(ticketId) { mutableListOf() }.add(review)
+                    }
+                }
+            }
+        } catch (e: Exception) {
+            Log.e("LocalDB", "Lỗi đọc map reviews local: ${e.localizedMessage}", e)
+        }
+        return reviewMap
+    }
 }

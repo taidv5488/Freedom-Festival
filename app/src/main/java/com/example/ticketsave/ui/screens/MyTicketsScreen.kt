@@ -36,6 +36,9 @@ import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.NotificationsActive
 import androidx.compose.material.icons.filled.QrCode
 import androidx.compose.material.icons.filled.QrCodeScanner
+import androidx.compose.material.icons.filled.RateReview
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.StarBorder
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -47,6 +50,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -83,6 +87,8 @@ fun MyTicketsScreen(
     val bookedTickets by viewModel.bookedTickets.collectAsState()
     var selectedQrTicket by remember { mutableStateOf<BookedTicket?>(null) }
     var selectedReminderTicket by remember { mutableStateOf<BookedTicket?>(null) }
+    var selectedReviewTicket by remember { mutableStateOf<BookedTicket?>(null) }
+    val context = LocalContext.current
 
     Column(
         modifier = modifier
@@ -104,7 +110,8 @@ fun MyTicketsScreen(
                     BookedTicketCard(
                         bookedTicket = bookedTicket,
                         onShowQrClick = { selectedQrTicket = bookedTicket },
-                        onShowReminderClick = { selectedReminderTicket = bookedTicket }
+                        onShowReminderClick = { selectedReminderTicket = bookedTicket },
+                        onShowReviewClick = { selectedReviewTicket = bookedTicket }
                     )
                 }
             }
@@ -126,6 +133,17 @@ fun MyTicketsScreen(
             onDismiss = { selectedReminderTicket = null }
         )
     }
+
+    // Hộp Thoại Đánh Giá Sự Kiện Da Mua
+    selectedReviewTicket?.let { booked ->
+        TicketReviewDialog(
+            bookedTicket = booked,
+            onSendReview = { rating, comment ->
+                viewModel.addReviewToTicket(context, booked.ticket.id, rating, comment)
+            },
+            onDismiss = { selectedReviewTicket = null }
+        )
+    }
 }
 
 @Composable
@@ -144,7 +162,7 @@ private fun HeaderSection() {
                 fontWeight = FontWeight.Bold
             )
             Text(
-                text = "Quản lý vé đã mua, Hẹn giờ lời nhắc & Xuất trình mã QR",
+                text = "Quản lý vé đã mua, Đánh giá sự kiện, Hẹn giờ lời nhắc & Xuất trình mã QR",
                 color = Color.White.copy(alpha = 0.85f),
                 fontSize = 13.sp,
                 modifier = Modifier.padding(top = 4.dp)
@@ -157,7 +175,8 @@ private fun HeaderSection() {
 private fun BookedTicketCard(
     bookedTicket: BookedTicket,
     onShowQrClick: () -> Unit,
-    onShowReminderClick: () -> Unit
+    onShowReminderClick: () -> Unit,
+    onShowReviewClick: () -> Unit
 ) {
     val ticket = bookedTicket.ticket
 
@@ -264,13 +283,13 @@ private fun BookedTicketCard(
             HorizontalDivider(color = Color.LightGray.copy(alpha = 0.4f))
             Spacer(modifier = Modifier.height(12.dp))
 
-            // Price & QR Action Section
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Column {
+            // Price & Action Buttons Section
+            Column(modifier = Modifier.fillMaxWidth()) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
                     Text(
                         text = "Số lượng: ${bookedTicket.quantity} vé",
                         fontSize = 12.sp,
@@ -284,23 +303,52 @@ private fun BookedTicketCard(
                     )
                 }
 
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Spacer(modifier = Modifier.height(10.dp))
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    // Nút Đánh Giá
+                    OutlinedButton(
+                        onClick = onShowReviewClick,
+                        shape = RoundedCornerShape(12.dp),
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = PrimaryOrange),
+                        modifier = Modifier
+                            .weight(1f)
+                            .border(1.dp, PrimaryOrange, RoundedCornerShape(12.dp))
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.RateReview,
+                            contentDescription = null,
+                            modifier = Modifier.size(15.dp)
+                        )
+                        Spacer(modifier = Modifier.width(3.dp))
+                        Text(
+                            text = "Đánh Giá",
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+
                     // Nút Lời Nhắc & Hẹn Giờ
                     OutlinedButton(
                         onClick = onShowReminderClick,
                         shape = RoundedCornerShape(12.dp),
                         colors = ButtonDefaults.outlinedButtonColors(contentColor = PrimaryOrange),
-                        modifier = Modifier.border(1.dp, PrimaryOrange, RoundedCornerShape(12.dp))
+                        modifier = Modifier
+                            .weight(1f)
+                            .border(1.dp, PrimaryOrange, RoundedCornerShape(12.dp))
                     ) {
                         Icon(
                             imageVector = Icons.Default.NotificationsActive,
                             contentDescription = null,
-                            modifier = Modifier.size(16.dp)
+                            modifier = Modifier.size(15.dp)
                         )
-                        Spacer(modifier = Modifier.width(4.dp))
+                        Spacer(modifier = Modifier.width(3.dp))
                         Text(
                             text = "Lời Nhắc",
-                            fontSize = 12.sp,
+                            fontSize = 11.sp,
                             fontWeight = FontWeight.Bold
                         )
                     }
@@ -310,17 +358,19 @@ private fun BookedTicketCard(
                         onClick = onShowQrClick,
                         shape = RoundedCornerShape(12.dp),
                         colors = ButtonDefaults.outlinedButtonColors(contentColor = SecondaryBlue),
-                        modifier = Modifier.border(1.dp, SecondaryBlue, RoundedCornerShape(12.dp))
+                        modifier = Modifier
+                            .weight(1f)
+                            .border(1.dp, SecondaryBlue, RoundedCornerShape(12.dp))
                     ) {
                         Icon(
                             imageVector = Icons.Default.QrCode,
                             contentDescription = null,
-                            modifier = Modifier.size(16.dp)
+                            modifier = Modifier.size(15.dp)
                         )
-                        Spacer(modifier = Modifier.width(4.dp))
+                        Spacer(modifier = Modifier.width(3.dp))
                         Text(
                             text = "Mã QR",
-                            fontSize = 12.sp,
+                            fontSize = 11.sp,
                             fontWeight = FontWeight.Bold
                         )
                     }
@@ -328,6 +378,112 @@ private fun BookedTicketCard(
             }
         }
     }
+}
+
+@Composable
+private fun TicketReviewDialog(
+    bookedTicket: BookedTicket,
+    onSendReview: (Double, String) -> Unit,
+    onDismiss: () -> Unit
+) {
+    val context = LocalContext.current
+    var selectedStars by remember { mutableIntStateOf(5) }
+    var inputComment by remember { mutableStateOf("") }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(
+                    imageVector = Icons.Default.RateReview,
+                    contentDescription = null,
+                    tint = PrimaryOrange,
+                    modifier = Modifier.size(24.dp)
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Text("Đánh Giá Vé Sự Kiện", fontWeight = FontWeight.Bold, fontSize = 17.sp)
+            }
+        },
+        text = {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
+            ) {
+                Text(
+                    text = bookedTicket.ticket.title,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 15.sp,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                Spacer(modifier = Modifier.height(2.dp))
+                Text(
+                    text = "${bookedTicket.packageName} • Mã đơn: ${bookedTicket.bookingId}",
+                    fontSize = 11.sp,
+                    color = PrimaryOrange,
+                    fontWeight = FontWeight.Bold
+                )
+
+                Spacer(modifier = Modifier.height(12.dp))
+                HorizontalDivider(color = Color.LightGray.copy(alpha = 0.4f))
+                Spacer(modifier = Modifier.height(12.dp))
+
+                Text("Chọn số sao trải nghiệm:", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = SecondaryBlue)
+                Spacer(modifier = Modifier.height(6.dp))
+
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    (1..5).forEach { star ->
+                        Icon(
+                            imageVector = if (star <= selectedStars) Icons.Default.Star else Icons.Default.StarBorder,
+                            contentDescription = "Star $star",
+                            tint = PrimaryOrange,
+                            modifier = Modifier
+                                .size(28.dp)
+                                .clickable { selectedStars = star }
+                        )
+                    }
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text("$selectedStars.0 / 5.0", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = TextSecondary)
+                }
+
+                Spacer(modifier = Modifier.height(12.dp))
+
+                OutlinedTextField(
+                    value = inputComment,
+                    onValueChange = { inputComment = it },
+                    label = { Text("Lời nhận xét của khán giả") },
+                    placeholder = { Text("Chia sẻ cảm nhận về công tác tổ chức, chỗ ngồi, âm thanh...", fontSize = 12.sp) },
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(12.dp)
+                )
+            }
+        },
+        confirmButton = {
+            Button(
+                onClick = {
+                    if (inputComment.isBlank()) {
+                        Toast.makeText(context, "Vui lòng nhập lời nhận xét!", Toast.LENGTH_SHORT).show()
+                        return@Button
+                    }
+                    onSendReview(selectedStars.toDouble(), inputComment)
+                    Toast.makeText(context, "Đã gửi đánh giá thành công! Đã đồng bộ lên CSDL Firebase & SQLite Local.", Toast.LENGTH_LONG).show()
+                    onDismiss()
+                },
+                colors = ButtonDefaults.buttonColors(containerColor = PrimaryOrange),
+                shape = RoundedCornerShape(12.dp)
+            ) {
+                Text("GỬI ĐÁNH GIÁ ➔", color = Color.White, fontWeight = FontWeight.Bold)
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text("Hủy", color = TextSecondary)
+            }
+        }
+    )
 }
 
 @OptIn(ExperimentalLayoutApi::class)
