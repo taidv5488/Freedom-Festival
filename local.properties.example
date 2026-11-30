@@ -1,0 +1,7 @@
+# Sao chép file này thành local.properties (file đó không được đưa lên GitHub)
+# Android Studio thường tự tạo dòng sdk.dir; nếu build bằng dòng lệnh thì tự điền:
+sdk.dir=C\:\\Users\\TEN_BAN\\AppData\\Local\\Android\\Sdk
+
+# Địa chỉ mock-api. Emulator: để trống (dùng 10.0.2.2) hoặc chạy: adb reverse tcp:3001 tcp:3001
+# Điện thoại thật: điền IP máy tính trong cùng mạng Wi-Fi
+MOCK_API_URL=http://192.168.1.10:3001

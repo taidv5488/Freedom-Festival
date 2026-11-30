@@ -449,8 +449,8 @@ fun LoginScreen(
                                             }
                                     } catch (e: Exception) {
                                         isLoading = false
-                                        // Open Native Google Account Selection Sheet Dialog
-                                        showGoogleAccountSelectionDialog = true
+                                        android.util.Log.e("GoogleLogin", "Đăng nhập Google thất bại", e)
+                                        Toast.makeText(context, "Đăng nhập Google lỗi: ${e.localizedMessage ?: e.javaClass.simpleName}", Toast.LENGTH_LONG).show()
                                     }
                                 }
                             } else {
