@@ -31,7 +31,7 @@ class TicketViewModel(
     private val _selectedCategory = MutableStateFlow("Tất cả")
     val selectedCategory: StateFlow<String> = _selectedCategory.asStateFlow()
 
-    private val _selectedLocation = MutableStateFlow("Tất cả địa điểm")
+    private val _selectedLocation = MutableStateFlow("Hà Nội")
     val selectedLocation: StateFlow<String> = _selectedLocation.asStateFlow()
 
     private val _isDarkMode = MutableStateFlow(false)
@@ -81,11 +81,8 @@ class TicketViewModel(
 
     private fun loadDataFromRemoteApi() {
         viewModelScope.launch {
-            val apiTickets = repository.fetchTicketsFromApi()
+            repository.fetchTicketsFromApi()
             repository.fetchArtistsFromApi()
-            if (apiTickets.isNotEmpty()) {
-                _tickets.value = apiTickets
-            }
             filterTickets()
             _artists.value = repository.getArtists()
         }

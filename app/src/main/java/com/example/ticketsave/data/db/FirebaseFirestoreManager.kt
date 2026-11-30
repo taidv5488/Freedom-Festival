@@ -221,44 +221,6 @@ class FirebaseFirestoreManager {
         }
     }
 
-    fun fetchAllReviewsFromFirestore(onReviewsFetched: (Map<String, List<TicketReview>>) -> Unit) {
-        try {
-            firestore.collection(COLLECTION_REVIEWS)
-                .get()
-                .addOnSuccessListener { snapshot ->
-                    val map = mutableMapOf<String, MutableList<TicketReview>>()
-                    for (doc in snapshot.documents) {
-                        val ticketId = doc.getString("ticketId") ?: continue
-                        val reviewId = doc.getString("reviewId") ?: doc.id
-                        val userName = doc.getString("userName") ?: "Khán giả TicketSave"
-                        val userAvatar = doc.getString("userAvatar") ?: "👤"
-                        val rating = doc.getDouble("rating") ?: 5.0
-                        val date = doc.getString("date") ?: "Hôm nay"
-                        val comment = doc.getString("comment") ?: continue
-
-                        val review = TicketReview(
-                            reviewId = reviewId,
-                            userName = userName,
-                            userAvatar = userAvatar,
-                            rating = rating,
-                            date = date,
-                            comment = comment
-                        )
-                        map.getOrPut(ticketId) { mutableListOf() }.add(review)
-                    }
-                    Log.d("Firestore", "Đã nạp thành công ${snapshot.size()} nhận xét đánh giá từ Firebase Cloud!")
-                    onReviewsFetched(map)
-                }
-                .addOnFailureListener { e ->
-                    Log.e("Firestore", "Lỗi nạp reviews Firestore: ${e.localizedMessage}", e)
-                    onReviewsFetched(emptyMap())
-                }
-        } catch (e: Exception) {
-            Log.e("Firestore", "Exception nạp reviews Firestore: ${e.localizedMessage}", e)
-            onReviewsFetched(emptyMap())
-        }
-    }
-
     // Cấu trúc CSDL Firestore: Đồng bộ Vé Yêu Thích (favorites)
     fun saveFavoriteTicketToFirestore(userEmail: String, ticket: Ticket, isFavorite: Boolean) {
         val userDocId = if (userEmail.isNotBlank()) userEmail.replace(".", "_") else "guest_user"
