@@ -210,6 +210,12 @@ class TicketViewModel(
         return newBooking
     }
 
+    fun cancelBooking(bookingId: String): BookedTicket? {
+        val cancelledBooking = repository.cancelBooking(bookingId) ?: return null
+        _bookedTickets.value = repository.getBookedTickets()
+        return cancelledBooking
+    }
+
     fun checkUserSession() {
         val currentUser = auth.currentUser
         if (currentUser != null) {

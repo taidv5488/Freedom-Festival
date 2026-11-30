@@ -86,6 +86,7 @@ import com.example.ticketsave.ui.theme.PrimaryOrange
 import com.example.ticketsave.ui.theme.SecondaryBlue
 import com.example.ticketsave.ui.theme.SuccessGreen
 import com.example.ticketsave.ui.theme.TextSecondary
+import com.example.ticketsave.utils.TicketNotificationHelper
 import com.example.ticketsave.viewmodel.TicketViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -552,11 +553,17 @@ fun DetailScreen(
             unitPrice = effectiveUnitPrice,
             onConfirmPayment = {
                 showOrderConfirmationDialog = false
-                viewModel.bookTicket(
+                val bookedTicket = viewModel.bookTicket(
                     ticket = ticket,
                     quantity = quantity,
                     packageName = selectedPackage.name,
                     totalPrice = effectiveUnitPrice * quantity
+                )
+                TicketNotificationHelper.show(
+                    context = context,
+                    title = "Đặt vé thành công",
+                    message = "${ticket.title} • ${ticket.date} lúc ${ticket.time}",
+                    notificationId = bookedTicket.bookingId.hashCode()
                 )
                 showSuccessDialog = true
             },

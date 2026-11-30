@@ -211,4 +211,12 @@ class TicketRepo {
     }
 
     fun getBookedTickets(): List<BookedTicket> = bookedTicketsList.toList()
+
+    fun cancelBooking(bookingId: String): BookedTicket? {
+        val booking = bookedTicketsList.firstOrNull { it.bookingId == bookingId } ?: return null
+        bookedTicketsList.remove(booking)
+        realtimeDbManager.deleteBookingFromRealtimeDb(bookingId)
+        firestoreManager.deleteBookingFromFirestore(bookingId)
+        return booking
+    }
 }

@@ -48,6 +48,13 @@ class RealtimeDatabaseManager {
         }
     }
 
+    fun deleteBookingFromRealtimeDb(bookingId: String) {
+        bookingsRef.child(bookingId).removeValue()
+            .addOnFailureListener { e ->
+                Log.e("RealtimeDB", "Lỗi xóa đơn vé Realtime DB: ${e.localizedMessage}", e)
+            }
+    }
+
     fun saveFavoriteTicketToRealtimeDb(userEmail: String, ticketId: String, isFavorite: Boolean) {
         val userDocId = if (userEmail.isNotBlank()) userEmail.replace(".", "_") else "guest_user"
         try {
