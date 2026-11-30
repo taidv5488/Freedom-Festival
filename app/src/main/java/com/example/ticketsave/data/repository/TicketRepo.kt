@@ -89,7 +89,7 @@ class TicketRepo {
             Log.e("TicketRepo", "Lỗi mạng / HTTP khi gọi TheSportsDB API", e)
         }
 
-        // 5. Kết nối TheSportsDB v1 API (https://www.thesportsdb.com/api/v1/json/123/ - Key: 123)
+        // 5. Kết nối TheSportsDB v1 API (https://www.thesportsdb.com/api/v1/json/123/ - Key: 123) -> Phân loại trực tiếp vào danh mục "Bóng đá"
         try {
             val v1Response = SportsRetrofitClient.api.getNextEventsByLeague(leagueId = "4328")
             val v1Events = v1Response.allEvents.mapIndexed { idx, match -> match.toDomainModel(idx + 1) }
@@ -191,7 +191,7 @@ class TicketRepo {
         return@withContext getArtists()
     }
 
-    // Nạp toàn bộ hồ sơ người dùng, vé đã mua từ Local Preferences/SQLite và nạp vé yêu thích từ Firebase Cloud
+    // Nạp toàn bộ hồ sơ người dùng, vé đã mua và nhận xét đánh giá từ Local Preferences/SQLite và Firebase Cloud
     fun loadSavedUserDataFromFirebaseAndLocal(
         context: Context,
         userEmail: String = "",
@@ -233,7 +233,23 @@ class TicketRepo {
             Log.e("TicketRepo", "Lỗi nạp reviews local", e)
         }
 
-        // 4. Nạp Vé đã mua từ SQLite Local
+        // 4. Đồng bộ tất cả bình luận/nhận xét từ Firebase Cloud Firestore về máy cho mọi thiết bị
+        firestoreManager.fetchAllReviewsFromFirestore { cloudReviewsMap ->
+            if (cloudReviewsMap.isNotEmpty()) {
+                cloudReviewsMap.forEach { (tId, cloudRevs) ->
+                    val list = customTicketReviews.getOrPut(tId) { mutableListOf() }
+                    cloudRevs.forEach { r ->
+                        if (!list.any { it.reviewId == r.reviewId }) {
+                            list.add(r)
+                        }
+                    }
+                }
+                onDataUpdated()
+                Log.d("TicketRepo", "Đã đồng bộ thành công ${cloudReviewsMap.size} vé có bình luận từ Firebase Cloud!")
+            }
+        }
+
+        // 5. Nạp Vé đã mua từ SQLite Local
         try {
             val localDb = LocalDatabaseManager(context)
             val savedBookings = localDb.getAllLocalBookings()
@@ -249,7 +265,7 @@ class TicketRepo {
             Log.e("TicketRepo", "Lỗi nạp đơn vé SQLite local", e)
         }
 
-        // 5. Đồng bộ thêm Hồ sơ từ Firebase Cloud Firestore
+        // 6. Đồng bộ thêm Hồ sơ từ Firebase Cloud Firestore
         firestoreManager.fetchUserProfileFromFirestore(userEmail) { cloudUser ->
             if (cloudUser != null) {
                 onUserLoaded(cloudUser)
@@ -257,7 +273,7 @@ class TicketRepo {
             }
         }
 
-        // 6. Đồng bộ thêm Vé Yêu thích từ Firebase Cloud Firestore (Xóa sạch trước khi đồng bộ)
+        // 7. Đồng bộ thêm Vé Yêu thích từ Firebase Cloud Firestore (Xóa sạch trước khi đồng bộ)
         firestoreManager.fetchFavoriteTicketIdsFromFirestore(userEmail) { favIds ->
             favoriteIds.clear()
             favoriteIds.addAll(favIds)
