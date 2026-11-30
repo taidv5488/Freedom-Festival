@@ -229,7 +229,7 @@ class TicketRepo {
         )
         bookedTicketsList.add(0, bookedTicket)
 
-        // 1. Lưu CSDL Nội Địa SQLite Local
+        // 1. Lưu CSDL Nội Địa SQLite Local (Không bao giờ mất ngay cả khi thoát app)
         try {
             val localDb = LocalDatabaseManager(context)
             localDb.insertBooking(bookedTicket)
@@ -256,5 +256,19 @@ class TicketRepo {
         return null
     }
 
-    fun getBookedTickets(): List<BookedTicket> = bookedTicketsList.toList()
+    fun getBookedTickets(context: Context? = null): List<BookedTicket> {
+        if (bookedTicketsList.isEmpty() && context != null) {
+            try {
+                val localDb = LocalDatabaseManager(context)
+                val savedBookings = localDb.getAllLocalBookings()
+                if (savedBookings.isNotEmpty()) {
+                    bookedTicketsList.addAll(savedBookings)
+                    Log.d("TicketRepo", "Tự động khôi phục ${savedBookings.size} đơn vé từ SQLite Local!")
+                }
+            } catch (e: Exception) {
+                Log.e("TicketRepo", "Lỗi tự động đọc vé local", e)
+            }
+        }
+        return bookedTicketsList.toList()
+    }
 }

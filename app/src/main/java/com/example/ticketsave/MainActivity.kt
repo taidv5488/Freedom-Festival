@@ -1,16 +1,15 @@
 package com.example.ticketsave
 
-import android.os.Bundle
 import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Build
+import android.os.Bundle
 import android.util.Log
 import android.widget.Toast
 import androidx.activity.ComponentActivity
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.core.content.ContextCompat
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -26,6 +25,7 @@ import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -35,9 +35,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.ticketsave.data.model.Ticket
 import com.example.ticketsave.data.repository.SessionManager
@@ -85,6 +87,10 @@ class MainActivity : ComponentActivity() {
             val ticketViewModel: TicketViewModel = viewModel()
             val isDarkMode by ticketViewModel.isDarkMode.collectAsState()
             var showSplashScreen by remember { mutableStateOf(true) }
+
+            LaunchedEffect(Unit) {
+                ticketViewModel.loadSavedDataFromFirebaseAndLocal(this@MainActivity)
+            }
 
             TicketSaveTheme(darkTheme = isDarkMode) {
                 if (showSplashScreen) {
@@ -137,6 +143,7 @@ enum class NavigationTab(
 fun MainAppScreen(
     ticketViewModel: TicketViewModel = viewModel()
 ) {
+    val context = LocalContext.current
     var currentTab by remember { mutableStateOf(NavigationTab.HOME) }
     var showLoginScreen by remember { mutableStateOf(false) }
     var showSearchScreen by remember { mutableStateOf(false) }
@@ -146,6 +153,11 @@ fun MainAppScreen(
 
     val homeLazyListState = rememberLazyListState()
     val coroutineScope = rememberCoroutineScope()
+
+    // Tự động nạp dữ liệu vé đã mua & vé yêu thích từ SQLite Local và Firebase Cloud khi mở app
+    LaunchedEffect(Unit) {
+        ticketViewModel.loadSavedDataFromFirebaseAndLocal(context)
+    }
 
     Scaffold(
         bottomBar = {
@@ -201,6 +213,7 @@ fun MainAppScreen(
             LoginScreen(
                 onLoginSuccess = { name, email ->
                     ticketViewModel.loginUser(name, email)
+                    ticketViewModel.loadSavedDataFromFirebaseAndLocal(context)
                     showLoginScreen = false
                     // Sau khi đăng nhập thành công -> Tự động quay trở lại Màn hình Đặt Vé đang dở!
                     if (pendingTicketForCheckout != null) {
