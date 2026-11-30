@@ -199,5 +199,3 @@ TicketSave/
 - **GitHub Repository**: [https://github.com/taidv5488/Freedom-Festival.git](https://github.com/taidv5488/Freedom-Festival.git)
 - **Nhánh chính**: `main`
 
----
-*© 2025 TicketSave Platform. All rights reserved.*
