@@ -1,0 +1,68 @@
+package com.example.ticketsave.data.repository
+
+import android.content.Context
+import android.util.Log
+import com.example.ticketsave.data.model.User
+
+class UserPreferencesManager(context: Context) {
+
+    private val prefs = context.getSharedPreferences("ticketsave_user_preferences_v2", Context.MODE_PRIVATE)
+
+    fun saveFavoriteIds(ids: Set<String>) {
+        try {
+            prefs.edit().putStringSet("favorite_ids", ids.toSet()).apply()
+            Log.d("UserPrefs", "Đã lưu ${ids.size} vé yêu thích vào SharedPreferences!")
+        } catch (e: Exception) {
+            Log.e("UserPrefs", "Lỗi lưu favorite_ids: ${e.localizedMessage}", e)
+        }
+    }
+
+    fun getFavoriteIds(): Set<String> {
+        return try {
+            val saved = prefs.getStringSet("favorite_ids", emptySet()) ?: emptySet()
+            saved.toSet()
+        } catch (e: Exception) {
+            emptySet()
+        }
+    }
+
+    fun saveUserProfile(user: User) {
+        try {
+            prefs.edit().apply {
+                putString("user_name", user.name)
+                putString("user_email", user.email)
+                putString("user_phone", user.phone)
+                putString("user_address", user.address)
+                putString("user_avatar_emoji", user.avatarEmoji)
+                putString("user_avatar_url", user.avatarUrl)
+                putString("user_member_tier", user.memberTier)
+                putBoolean("user_is_logged_in", user.isLoggedIn)
+                apply()
+            }
+            Log.d("UserPrefs", "Đã lưu hồ sơ người dùng '${user.name}' (Avatar: ${user.avatarUrl}) vào SharedPreferences!")
+        } catch (e: Exception) {
+            Log.e("UserPrefs", "Lỗi lưu user profile: ${e.localizedMessage}", e)
+        }
+    }
+
+    fun getUserProfile(): User {
+        val name = prefs.getString("user_name", "Khách Ẩn Danh") ?: "Khách Ẩn Danh"
+        val email = prefs.getString("user_email", "guest@ticketsave.vn") ?: "guest@ticketsave.vn"
+        val phone = prefs.getString("user_phone", "") ?: ""
+        val address = prefs.getString("user_address", "123 Đường Nguyễn Huệ, Quận 1, TP. Hồ Chí Minh") ?: "123 Đường Nguyễn Huệ, Quận 1, TP. Hồ Chí Minh"
+        val emoji = prefs.getString("user_avatar_emoji", "👤") ?: "👤"
+        val url = prefs.getString("user_avatar_url", "") ?: ""
+        val tier = prefs.getString("user_member_tier", "Thành viên Mới") ?: "Thành viên Mới"
+        val isLoggedIn = prefs.getBoolean("user_is_logged_in", false)
+        return User(
+            name = name,
+            email = email,
+            phone = phone,
+            address = address,
+            avatarEmoji = emoji,
+            avatarUrl = url,
+            memberTier = tier,
+            isLoggedIn = isLoggedIn
+        )
+    }
+}

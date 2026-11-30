@@ -1,6 +1,5 @@
 package com.example.ticketsave.ui.screens
 
-import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
 import android.net.Uri
@@ -360,11 +359,10 @@ fun AccountScreen(
         EditProfileDialog(
             currentName = user.name,
             currentPhone = user.phone,
-            currentAvatar = user.avatarEmoji,
             currentAvatarUrl = user.avatarUrl,
             onDismiss = { showEditProfileDialog = false },
-            onSave = { name, phone, emoji, url ->
-                viewModel.updateUserProfile(context, name, phone, emoji, url)
+            onSave = { name, phone, url ->
+                viewModel.updateUserProfile(context, name, phone, "👤", url)
                 showEditProfileDialog = false
             }
         )
@@ -529,9 +527,11 @@ private fun ProfileHeader(
                             modifier = Modifier.fillMaxSize().clip(CircleShape)
                         )
                     } else {
-                        Text(
-                            text = avatarEmoji,
-                            fontSize = 34.sp
+                        Icon(
+                            imageVector = Icons.Default.Person,
+                            contentDescription = "Default Avatar",
+                            tint = SecondaryBlue,
+                            modifier = Modifier.size(42.dp)
                         )
                     }
                 }
@@ -720,17 +720,14 @@ private fun SettingsItem(
 private fun EditProfileDialog(
     currentName: String,
     currentPhone: String,
-    currentAvatar: String,
     currentAvatarUrl: String,
     onDismiss: () -> Unit,
-    onSave: (String, String, String, String) -> Unit
+    onSave: (String, String, String) -> Unit
 ) {
     val context = LocalContext.current
     var name by remember { mutableStateOf(currentName) }
     var phone by remember { mutableStateOf(currentPhone) }
-    var selectedEmoji by remember { mutableStateOf(currentAvatar) }
     var selectedAvatarUrl by remember { mutableStateOf(currentAvatarUrl) }
-    val emojiOptions = listOf("👤", "🎤", "😎", "🌟", "🔥", "🚀")
 
     // Launcher chọn ảnh từ Thư viện (Photo Picker)
     val photoPickerLauncher = rememberLauncherForActivityResult(
@@ -788,7 +785,12 @@ private fun EditProfileDialog(
                             modifier = Modifier.fillMaxSize().clip(CircleShape)
                         )
                     } else {
-                        Text(text = selectedEmoji, fontSize = 38.sp)
+                        Icon(
+                            imageVector = Icons.Default.Person,
+                            contentDescription = "Default Avatar",
+                            tint = SecondaryBlue,
+                            modifier = Modifier.size(44.dp)
+                        )
                     }
                 }
 
@@ -836,32 +838,6 @@ private fun EditProfileDialog(
 
                 Spacer(modifier = Modifier.height(16.dp))
 
-                Text("Hoặc chọn Biểu Tượng:", fontSize = 12.sp, color = TextSecondary)
-                Spacer(modifier = Modifier.height(8.dp))
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    emojiOptions.forEach { emoji ->
-                        Box(
-                            modifier = Modifier
-                                .size(38.dp)
-                                .clip(CircleShape)
-                                .background(if (emoji == selectedEmoji && selectedAvatarUrl.isBlank()) PrimaryOrange.copy(alpha = 0.2f) else Color.LightGray.copy(alpha = 0.2f))
-                                .clickable {
-                                    selectedEmoji = emoji
-                                    selectedAvatarUrl = ""
-                                },
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text(text = emoji, fontSize = 18.sp)
-                        }
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(16.dp))
-
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it },
@@ -885,7 +861,7 @@ private fun EditProfileDialog(
         },
         confirmButton = {
             Button(
-                onClick = { onSave(name, phone, selectedEmoji, selectedAvatarUrl) },
+                onClick = { onSave(name, phone, selectedAvatarUrl) },
                 colors = ButtonDefaults.buttonColors(containerColor = PrimaryOrange)
             ) {
                 Text("Lưu Thay Đổi", color = Color.White, fontWeight = FontWeight.Bold)

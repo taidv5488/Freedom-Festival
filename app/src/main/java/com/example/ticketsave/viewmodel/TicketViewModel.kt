@@ -199,9 +199,9 @@ class TicketViewModel(
         _tickets.value = list
     }
 
-    fun toggleFavorite(ticket: Ticket) {
+    fun toggleFavorite(ticket: Ticket, context: Context? = null) {
         val userEmail = _user.value.email
-        repository.toggleFavorite(ticket.id, userEmail)
+        repository.toggleFavorite(context, ticket.id, userEmail)
         filterTickets()
         _favoriteTickets.value = repository.getFavoriteTickets()
         if (_selectedTicket.value?.id == ticket.id) {

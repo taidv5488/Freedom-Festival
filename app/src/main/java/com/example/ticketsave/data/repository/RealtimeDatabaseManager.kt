@@ -3,6 +3,7 @@ package com.example.ticketsave.data.repository
 import android.util.Log
 import com.example.ticketsave.data.model.BookedTicket
 import com.example.ticketsave.data.model.TicketReview
+import com.example.ticketsave.data.model.User
 import com.google.firebase.database.DataSnapshot
 import com.google.firebase.database.DatabaseError
 import com.google.firebase.database.DatabaseReference
@@ -15,6 +16,7 @@ class RealtimeDatabaseManager {
     private val bookingsRef: DatabaseReference by lazy { database.getReference("bookings") }
     private val favoritesRef: DatabaseReference by lazy { database.getReference("favorites") }
     private val reviewsRef: DatabaseReference by lazy { database.getReference("reviews") }
+    private val usersRef: DatabaseReference by lazy { database.getReference("users") }
     private val announcementsRef: DatabaseReference by lazy { database.getReference("announcements") }
 
     init {
@@ -53,6 +55,33 @@ class RealtimeDatabaseManager {
             .addOnFailureListener { e ->
                 Log.e("RealtimeDB", "Lỗi xóa đơn vé Realtime DB: ${e.localizedMessage}", e)
             }
+    }
+
+    fun saveUserProfileToRealtimeDb(user: User) {
+        if (user.email.isBlank()) return
+        try {
+            val userDocId = user.email.replace(".", "_")
+            val userMap = mapOf(
+                "name" to user.name,
+                "email" to user.email,
+                "phone" to user.phone,
+                "address" to user.address,
+                "avatarEmoji" to user.avatarEmoji,
+                "avatarUrl" to user.avatarUrl,
+                "memberTier" to user.memberTier,
+                "isLoggedIn" to user.isLoggedIn,
+                "updatedAt" to System.currentTimeMillis()
+            )
+            usersRef.child(userDocId).setValue(userMap)
+                .addOnSuccessListener {
+                    Log.d("RealtimeDB", "Đã lưu hồ sơ cá nhân '${user.name}' lên Firebase Realtime Database!")
+                }
+                .addOnFailureListener { e ->
+                    Log.e("RealtimeDB", "Lỗi ghi hồ sơ người dùng lên Realtime DB: ${e.localizedMessage}", e)
+                }
+        } catch (e: Exception) {
+            Log.e("RealtimeDB", "Lỗi Realtime DB Exception: ${e.localizedMessage}", e)
+        }
     }
 
     fun saveFavoriteTicketToRealtimeDb(userEmail: String, ticketId: String, isFavorite: Boolean) {
