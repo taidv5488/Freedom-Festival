@@ -94,6 +94,7 @@ fun AccountScreen(
     onNavigateToLogin: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val context = LocalContext.current
     val user by viewModel.user.collectAsState()
     val currentLanguage by viewModel.language.collectAsState()
     val isDarkMode by viewModel.isDarkMode.collectAsState()
@@ -348,7 +349,7 @@ fun AccountScreen(
             currentAddress = user.address,
             onDismiss = { showAddressDialog = false },
             onSaveAddress = { newAddress ->
-                viewModel.updateUserAddress(newAddress)
+                viewModel.updateUserAddress(context, newAddress)
                 showAddressDialog = false
             }
         )
@@ -363,7 +364,7 @@ fun AccountScreen(
             currentAvatarUrl = user.avatarUrl,
             onDismiss = { showEditProfileDialog = false },
             onSave = { name, phone, emoji, url ->
-                viewModel.updateUserProfile(name, phone, emoji, url)
+                viewModel.updateUserProfile(context, name, phone, emoji, url)
                 showEditProfileDialog = false
             }
         )

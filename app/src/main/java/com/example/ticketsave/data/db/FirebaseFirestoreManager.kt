@@ -93,6 +93,7 @@ class FirebaseFirestoreManager {
                 "name" to user.name,
                 "email" to user.email,
                 "phone" to user.phone,
+                "address" to user.address,
                 "avatarEmoji" to user.avatarEmoji,
                 "avatarUrl" to user.avatarUrl,
                 "memberTier" to user.memberTier,
@@ -110,6 +111,50 @@ class FirebaseFirestoreManager {
                 }
         } catch (e: Exception) {
             Log.e("Firestore", "Lỗi Firestore Exception: ${e.localizedMessage}", e)
+        }
+    }
+
+    fun fetchUserProfileFromFirestore(userEmail: String, onResult: (User?) -> Unit) {
+        if (userEmail.isBlank()) {
+            onResult(null)
+            return
+        }
+        val docId = userEmail.replace(".", "_")
+        try {
+            firestore.collection(COLLECTION_USERS)
+                .document(docId)
+                .get()
+                .addOnSuccessListener { doc ->
+                    if (doc.exists()) {
+                        val name = doc.getString("name") ?: ""
+                        val phone = doc.getString("phone") ?: ""
+                        val address = doc.getString("address") ?: "123 Đường Nguyễn Huệ, Quận 1, TP. Hồ Chí Minh"
+                        val emoji = doc.getString("avatarEmoji") ?: "👤"
+                        val url = doc.getString("avatarUrl") ?: ""
+                        val tier = doc.getString("memberTier") ?: "Thành viên Mới"
+                        val fetchedUser = User(
+                            name = name,
+                            email = userEmail,
+                            phone = phone,
+                            address = address,
+                            avatarEmoji = emoji,
+                            avatarUrl = url,
+                            memberTier = tier,
+                            isLoggedIn = true
+                        )
+                        Log.d("Firestore", "Đã nạp hồ sơ người dùng '$name' từ Firebase Cloud!")
+                        onResult(fetchedUser)
+                    } else {
+                        onResult(null)
+                    }
+                }
+                .addOnFailureListener { e ->
+                    Log.e("Firestore", "Lỗi đọc hồ sơ từ Firestore: ${e.localizedMessage}", e)
+                    onResult(null)
+                }
+        } catch (e: Exception) {
+            Log.e("Firestore", "Exception đọc hồ sơ Firestore: ${e.localizedMessage}", e)
+            onResult(null)
         }
     }
 

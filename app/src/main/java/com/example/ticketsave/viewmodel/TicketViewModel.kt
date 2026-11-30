@@ -90,10 +90,21 @@ class TicketViewModel(
 
     fun loadSavedDataFromFirebaseAndLocal(context: Context) {
         val userEmail = _user.value.email
-        repository.loadSavedUserDataFromFirebaseAndLocal(context, userEmail)
+        repository.loadSavedUserDataFromFirebaseAndLocal(
+            context = context,
+            userEmail = userEmail,
+            onUserLoaded = { loadedUser ->
+                _user.value = loadedUser
+            },
+            onDataUpdated = {
+                filterTickets()
+                _favoriteTickets.value = repository.getFavoriteTickets()
+                _bookedTickets.value = repository.getBookedTickets(context)
+            }
+        )
         filterTickets()
         _favoriteTickets.value = repository.getFavoriteTickets()
-        _bookedTickets.value = repository.getBookedTickets()
+        _bookedTickets.value = repository.getBookedTickets(context)
     }
 
     fun fetchFcmToken() {
@@ -233,14 +244,14 @@ class TicketViewModel(
             val email = currentUser.email ?: ""
             val newUser = User(name = name, email = email, isLoggedIn = true)
             _user.value = newUser
-            repository.syncUserToFirestore(newUser)
+            repository.syncUserToFirestore(user = newUser)
         }
     }
 
     fun loginUser(name: String, email: String) {
         val newUser = User(name = name, email = email, isLoggedIn = true)
         _user.value = newUser
-        repository.syncUserToFirestore(newUser)
+        repository.syncUserToFirestore(user = newUser)
     }
 
     fun logoutUser() {
@@ -252,16 +263,16 @@ class TicketViewModel(
         _user.value = _user.value.copy(isLoggedIn = false)
     }
 
-    fun updateUserProfile(name: String, phone: String, avatarEmoji: String, avatarUrl: String = "") {
+    fun updateUserProfile(context: Context? = null, name: String, phone: String, avatarEmoji: String, avatarUrl: String = "") {
         val updatedUser = _user.value.copy(name = name, phone = phone, avatarEmoji = avatarEmoji, avatarUrl = avatarUrl)
         _user.value = updatedUser
-        repository.syncUserToFirestore(updatedUser)
+        repository.syncUserToFirestore(context, updatedUser)
     }
 
-    fun updateUserAddress(address: String) {
+    fun updateUserAddress(context: Context? = null, address: String) {
         val updatedUser = _user.value.copy(address = address)
         _user.value = updatedUser
-        repository.syncUserToFirestore(updatedUser)
+        repository.syncUserToFirestore(context, updatedUser)
     }
 
     fun setLanguage(lang: String) {

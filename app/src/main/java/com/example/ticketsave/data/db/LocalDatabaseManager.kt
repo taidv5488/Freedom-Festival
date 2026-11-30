@@ -8,6 +8,7 @@ import android.util.Log
 import com.example.ticketsave.data.model.BookedTicket
 import com.example.ticketsave.data.model.Ticket
 import com.example.ticketsave.data.model.TicketReview
+import com.example.ticketsave.data.model.User
 import com.google.gson.Gson
 
 class LocalDatabaseManager(context: Context) : SQLiteOpenHelper(context, DATABASE_NAME, null, DATABASE_VERSION) {
@@ -132,6 +133,38 @@ class LocalDatabaseManager(context: Context) : SQLiteOpenHelper(context, DATABAS
         } catch (e: Exception) {
             Log.e("LocalDB", "Lỗi xóa session_meta: ${e.localizedMessage}", e)
         }
+    }
+
+    fun saveLocalUserProfile(user: User) {
+        try {
+            val db = writableDatabase
+            val values = ContentValues().apply {
+                put("meta_key", "user_profile_json")
+                put("meta_value", gsonObj.toJson(user))
+            }
+            db.insertWithOnConflict(TABLE_SESSION_META, null, values, SQLiteDatabase.CONFLICT_REPLACE)
+            Log.d("LocalDB", "Đã lưu hồ sơ cá nhân vào SQLite local!")
+        } catch (e: Exception) {
+            Log.e("LocalDB", "Lỗi lưu user profile local: ${e.localizedMessage}", e)
+        }
+    }
+
+    fun getLocalUserProfile(): User? {
+        try {
+            val db = readableDatabase
+            val cursor = db.rawQuery("SELECT meta_value FROM $TABLE_SESSION_META WHERE meta_key = ?", arrayOf("user_profile_json"))
+            cursor.use { c ->
+                if (c.moveToFirst()) {
+                    val json = c.getString(0)
+                    if (!json.isNullOrBlank()) {
+                        return gsonObj.fromJson(json, User::class.java)
+                    }
+                }
+            }
+        } catch (e: Exception) {
+            Log.e("LocalDB", "Lỗi đọc user profile local: ${e.localizedMessage}", e)
+        }
+        return null
     }
 
     fun insertOrUpdateTicket(ticket: Ticket) {

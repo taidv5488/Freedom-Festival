@@ -101,8 +101,39 @@ class TicketRepo {
         return@withContext getArtists()
     }
 
-    // Nạp toàn bộ vé đã mua từ SQLite local và nạp vé yêu thích từ Firebase Cloud
-    fun loadSavedUserDataFromFirebaseAndLocal(context: Context, userEmail: String = "") {
+    // Nạp toàn bộ hồ sơ người dùng, vé đã mua từ SQLite local và nạp vé yêu thích từ Firebase Cloud với Callback tức thì
+    fun loadSavedUserDataFromFirebaseAndLocal(
+        context: Context,
+        userEmail: String = "",
+        onUserLoaded: (User) -> Unit = {},
+        onDataUpdated: () -> Unit = {}
+    ) {
+        // Nạp Hồ sơ người dùng từ SQLite Local
+        try {
+            val localDb = LocalDatabaseManager(context)
+            val savedUser = localDb.getLocalUserProfile()
+            if (savedUser != null && savedUser.isLoggedIn) {
+                onUserLoaded(savedUser)
+                Log.d("TicketRepo", "Đã nạp hồ sơ người dùng từ SQLite Local: ${savedUser.name}")
+            }
+        } catch (e: Exception) {
+            Log.e("TicketRepo", "Lỗi nạp hồ sơ local", e)
+        }
+
+        // Nạp Hồ sơ người dùng từ Firebase Cloud Firestore
+        firestoreManager.fetchUserProfileFromFirestore(userEmail) { cloudUser ->
+            if (cloudUser != null) {
+                onUserLoaded(cloudUser)
+                try {
+                    val localDb = LocalDatabaseManager(context)
+                    localDb.saveLocalUserProfile(cloudUser)
+                } catch (e: Exception) {
+                    e.printStackTrace()
+                }
+            }
+        }
+
+        // Nạp Vé đã mua từ SQLite Local
         try {
             val localDb = LocalDatabaseManager(context)
             val savedBookings = localDb.getAllLocalBookings()
@@ -118,15 +149,25 @@ class TicketRepo {
             Log.e("TicketRepo", "Lỗi nạp đơn vé SQLite local", e)
         }
 
+        // Nạp Vé Yêu thích từ Firebase Cloud Firestore
         firestoreManager.fetchFavoriteTicketIdsFromFirestore(userEmail) { favIds ->
             if (favIds.isNotEmpty()) {
                 favoriteIds.addAll(favIds)
                 Log.d("TicketRepo", "Đã nạp ${favIds.size} vé yêu thích từ Firebase Cloud!")
             }
+            onDataUpdated()
         }
     }
 
-    fun syncUserToFirestore(user: User) {
+    fun syncUserToFirestore(context: Context? = null, user: User) {
+        if (context != null) {
+            try {
+                val localDb = LocalDatabaseManager(context)
+                localDb.saveLocalUserProfile(user)
+            } catch (e: Exception) {
+                Log.e("TicketRepo", "Lỗi lưu hồ sơ local", e)
+            }
+        }
         firestoreManager.saveUserProfileToFirestore(user)
     }
 
