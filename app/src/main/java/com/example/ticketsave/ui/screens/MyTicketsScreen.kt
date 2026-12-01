@@ -72,6 +72,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.ticketsave.data.model.BookedTicket
+import com.example.ticketsave.data.model.Ticket
 import com.example.ticketsave.ui.theme.PrimaryOrange
 import com.example.ticketsave.ui.theme.SecondaryBlue
 import com.example.ticketsave.ui.theme.SuccessGreen
@@ -82,6 +83,7 @@ import com.example.ticketsave.viewmodel.TicketViewModel
 fun MyTicketsScreen(
     viewModel: TicketViewModel,
     onExploreClick: () -> Unit,
+    onTicketClick: (Ticket) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val bookedTickets by viewModel.bookedTickets.collectAsState()
@@ -109,6 +111,7 @@ fun MyTicketsScreen(
                 items(bookedTickets, key = { it.bookingId }) { bookedTicket ->
                     BookedTicketCard(
                         bookedTicket = bookedTicket,
+                        onCardClick = { onTicketClick(bookedTicket.ticket) },
                         onShowQrClick = { selectedQrTicket = bookedTicket },
                         onShowReminderClick = { selectedReminderTicket = bookedTicket },
                         onShowReviewClick = { selectedReviewTicket = bookedTicket }
@@ -174,6 +177,7 @@ private fun HeaderSection() {
 @Composable
 private fun BookedTicketCard(
     bookedTicket: BookedTicket,
+    onCardClick: () -> Unit,
     onShowQrClick: () -> Unit,
     onShowReminderClick: () -> Unit,
     onShowReviewClick: () -> Unit
@@ -181,7 +185,9 @@ private fun BookedTicketCard(
     val ticket = bookedTicket.ticket
 
     Card(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onCardClick),
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)

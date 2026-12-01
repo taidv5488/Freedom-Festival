@@ -292,6 +292,9 @@ fun MainAppScreen(
                             ticketViewModel.onCategorySelected("Tất cả")
                             showSearchScreen = true
                         },
+                        onTicketClick = { ticket ->
+                            ticketViewModel.selectTicket(ticket)
+                        },
                         modifier = Modifier.padding(innerPadding)
                     )
                 }
