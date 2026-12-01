@@ -103,6 +103,7 @@ class TicketViewModel(
         val (savedThemeId, savedWallpaperUrl) = UserPreferencesManager(context).getBackgroundTheme()
         _backgroundThemeId.value = savedThemeId
         _backgroundWallpaperUrl.value = savedWallpaperUrl
+        _isDarkMode.value = UserPreferencesManager(context).getDarkMode()
 
         repository.loadSavedUserDataFromFirebaseAndLocal(
             context = context,
@@ -163,6 +164,15 @@ class TicketViewModel(
 
     fun toggleDarkMode(enabled: Boolean) {
         _isDarkMode.value = enabled
+    }
+
+    fun toggleDarkMode(context: Context, enabled: Boolean) {
+        _isDarkMode.value = enabled
+        try {
+            UserPreferencesManager(context).saveDarkMode(enabled)
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
     }
 
     fun toggleTrackArtist(artistId: String) {

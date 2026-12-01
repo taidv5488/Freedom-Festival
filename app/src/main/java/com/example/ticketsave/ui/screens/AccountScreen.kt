@@ -209,7 +209,7 @@ fun AccountScreen(
 
                 Switch(
                     checked = isDarkMode,
-                    onCheckedChange = { viewModel.toggleDarkMode(it) },
+                    onCheckedChange = { viewModel.toggleDarkMode(context, it) },
                     colors = SwitchDefaults.colors(
                         checkedThumbColor = Color.White,
                         checkedTrackColor = SecondaryBlue

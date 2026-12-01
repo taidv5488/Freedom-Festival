@@ -84,4 +84,17 @@ class UserPreferencesManager(context: Context) {
         val wallpaperUrl = prefs.getString("bg_wallpaper_url", "") ?: ""
         return Pair(themeId, wallpaperUrl)
     }
+
+    fun saveDarkMode(enabled: Boolean) {
+        try {
+            prefs.edit().putBoolean("is_dark_mode", enabled).apply()
+            Log.d("UserPrefs", "Đã lưu dark mode: $enabled")
+        } catch (e: Exception) {
+            Log.e("UserPrefs", "Lỗi lưu dark mode", e)
+        }
+    }
+
+    fun getDarkMode(): Boolean {
+        return prefs.getBoolean("is_dark_mode", false)
+    }
 }
