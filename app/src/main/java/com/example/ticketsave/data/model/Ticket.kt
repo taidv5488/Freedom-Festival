@@ -46,6 +46,10 @@ data class Ticket(
     val ticketStatus: String = "available",
     val ticketUrl: String = "",
     val eventUrl: String = "",
+    val sourceName: String = "",
+    val dataType: String = "ticketed-event",
+    val latitude: Double? = null,
+    val longitude: Double? = null,
     val eventReminders: List<String> = emptyList(),
     val userReviews: List<TicketReview> = emptyList()
 ) {

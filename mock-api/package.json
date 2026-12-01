@@ -1,8 +1,8 @@
 {
-  "name": "btt4-mock-api",
+  "name": "freedom-festival-events-api",
   "version": "1.0.0",
   "private": true,
-  "description": "Mini Express API for the btT4 Android app",
+  "description": "Express API proxy for sports schedules, movie releases and travel places",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",

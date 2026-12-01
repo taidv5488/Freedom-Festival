@@ -12,8 +12,10 @@ val localProperties = Properties().apply {
         localFile.inputStream().use { load(it) }
     }
 }
-val mockApiToken = localProperties.getProperty("MOCK_API_TOKEN", "ticketsave-official-auth").ifBlank { "ticketsave-official-auth" }
+val mockApiToken = localProperties.getProperty("MOCK_API_TOKEN", "freedom-festival-demo-token").ifBlank { "freedom-festival-demo-token" }
 val mockApiUrl = localProperties.getProperty("MOCK_API_URL", "http://10.0.2.2:3001").ifBlank { "http://10.0.2.2:3001" }
+val eventApiUrl = localProperties.getProperty("EVENT_API_URL", "http://10.0.2.2:3001").ifBlank { "http://10.0.2.2:3001" }
+val mapsApiKey = localProperties.getProperty("MAPS_API_KEY", "")
 
 android {
     namespace = "com.example.ticketsave"
@@ -31,6 +33,8 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField("String", "MOCK_API_TOKEN", "\"$mockApiToken\"")
         buildConfigField("String", "MOCK_API_URL", "\"$mockApiUrl\"")
+        buildConfigField("String", "EVENT_API_URL", "\"$eventApiUrl\"")
+        manifestPlaceholders["MAPS_API_KEY"] = mapsApiKey
     }
 
     buildTypes {

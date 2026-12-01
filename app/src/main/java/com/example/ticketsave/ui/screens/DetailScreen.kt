@@ -59,6 +59,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.RadioButtonDefaults
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -169,20 +170,36 @@ fun DetailScreen(
             )
         },
         bottomBar = {
-            BookingBottomBar(
-                unitPrice = effectiveUnitPrice,
-                quantity = quantity,
-                packageName = selectedPackage.name,
-                onQuantityDecrease = { if (quantity > 1) quantity-- },
-                onQuantityIncrease = { if (quantity < 10) quantity++ },
-                onBookClick = {
-                    if (!isRealAuthenticatedUser) {
-                        showLoginRequiredDialog = true
-                    } else {
-                        showOrderConfirmationDialog = true
+            if (ticket.ticketStatus == "available" && ticket.price > 0) {
+                BookingBottomBar(
+                    unitPrice = effectiveUnitPrice,
+                    quantity = quantity,
+                    packageName = selectedPackage.name,
+                    onQuantityDecrease = { if (quantity > 1) quantity-- },
+                    onQuantityIncrease = { if (quantity < 10) quantity++ },
+                    onBookClick = {
+                        if (!isRealAuthenticatedUser) {
+                            showLoginRequiredDialog = true
+                        } else {
+                            showOrderConfirmationDialog = true
+                        }
                     }
+                )
+            } else {
+                Surface(color = MaterialTheme.colorScheme.surface, shadowElevation = 8.dp) {
+                    Text(
+                        text = when (ticket.dataType) {
+                            "movie-release-not-showtime" -> "Ngày phát hành phim • Chưa có suất chiếu hoặc giá vé từ API"
+                            "place-not-scheduled-tour" -> "Thông tin điểm tham quan • Chưa có lịch tour hoặc giá vé"
+                            else -> "Lịch từ ${ticket.sourceName.ifBlank { "API" }} • Nguồn không cung cấp giá/vé bán"
+                        },
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
+                        color = MaterialTheme.colorScheme.onSurface,
+                        fontWeight = FontWeight.Medium,
+                        fontSize = 13.sp
+                    )
                 }
-            )
+            }
         },
         modifier = modifier
     ) { innerPadding ->
@@ -265,24 +282,32 @@ fun DetailScreen(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(
-                                imageVector = Icons.Default.Star,
-                                contentDescription = null,
-                                tint = PrimaryOrange,
-                                modifier = Modifier.size(20.dp)
-                            )
-                            Spacer(modifier = Modifier.width(4.dp))
-                            Text(
-                                text = "${ticket.rating} / 5.0",
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 15.sp
-                            )
-                            Text(
-                                text = " (${ticket.soldCount} đã bán)",
-                                color = TextSecondary,
-                                fontSize = 13.sp
-                            )
+                        if (ticket.rating > 0 || ticket.soldCount > 0) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Icon(
+                                    imageVector = Icons.Default.Star,
+                                    contentDescription = null,
+                                    tint = PrimaryOrange,
+                                    modifier = Modifier.size(20.dp)
+                                )
+                                Spacer(modifier = Modifier.width(4.dp))
+                                if (ticket.rating > 0) {
+                                    Text(
+                                        text = "${ticket.rating} / 5.0",
+                                        fontWeight = FontWeight.Bold,
+                                        fontSize = 15.sp
+                                    )
+                                }
+                                if (ticket.soldCount > 0) {
+                                    Text(
+                                        text = " (${ticket.soldCount} đã bán)",
+                                        color = TextSecondary,
+                                        fontSize = 13.sp
+                                    )
+                                }
+                            }
+                        } else {
+                            Text("Thông tin lấy từ ${ticket.sourceName.ifBlank { "API" }}", color = TextSecondary, fontSize = 12.sp)
                         }
 
                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -367,11 +392,12 @@ fun DetailScreen(
                         )
                     }
 
-                    if (ticket.ticketUrl.isNotBlank()) {
+                    val sourceLink = ticket.eventUrl.ifBlank { ticket.ticketUrl }
+                    if (sourceLink.isNotBlank()) {
                         Spacer(modifier = Modifier.height(10.dp))
                         OutlinedButton(
                             onClick = {
-                                val urlUri = Uri.parse(ticket.ticketUrl)
+                                val urlUri = Uri.parse(sourceLink)
                                 val webIntent = Intent(Intent.ACTION_VIEW, urlUri)
                                 context.startActivity(webIntent)
                             },
@@ -386,7 +412,7 @@ fun DetailScreen(
                             )
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(
-                                text = "Mở Trang Vé Bandsintown API (Chính Hãng) ➔",
+                                text = "Xem nguồn dữ liệu ${ticket.sourceName.ifBlank { "sự kiện" }} ➔",
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.Bold
                             )
@@ -396,12 +422,14 @@ fun DetailScreen(
             }
 
             // Gói Dịch Vụ / Hạng Vé Selection Section
-            TicketPackageSelectionSection(
-                packages = ticket.availablePackages,
-                basePrice = ticket.price,
-                selectedPackage = selectedPackage,
-                onPackageSelected = { selectedPackage = it }
-            )
+            if (ticket.ticketStatus == "available" && ticket.price > 0) {
+                TicketPackageSelectionSection(
+                    packages = ticket.availablePackages,
+                    basePrice = ticket.price,
+                    selectedPackage = selectedPackage,
+                    onPackageSelected = { selectedPackage = it }
+                )
+            }
 
             // Highlights Section
             if (ticket.highlights.isNotEmpty()) {
@@ -671,7 +699,7 @@ private fun TicketReviewsSection(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                if (ticket.rating > 0) Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(
                         imageVector = Icons.Default.RateReview,
                         contentDescription = null,
