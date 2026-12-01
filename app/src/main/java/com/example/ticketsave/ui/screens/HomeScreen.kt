@@ -711,7 +711,7 @@ private fun NearYouTicketCard(
                 Spacer(modifier = Modifier.height(4.dp))
                 
                 Text(
-                    text = if (ticket.price > 0) "từ ${formatVnd(ticket.price)}" else "Chưa có giá từ API",
+                    text = "từ ${formatVnd(ticket.price)}",
                     color = Color.White,
                     fontSize = 13.sp,
                     fontWeight = FontWeight.Bold
@@ -801,7 +801,7 @@ private fun TrendingTicketCardSquare(
                 Spacer(modifier = Modifier.height(3.dp))
 
                 Text(
-                    text = if (ticket.price > 0) "từ ${formatVnd(ticket.price)}" else "Chưa có giá từ API",
+                    text = "từ ${formatVnd(ticket.price)}",
                     color = Color.White,
                     fontSize = 11.sp,
                     fontWeight = FontWeight.Bold

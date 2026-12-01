@@ -236,12 +236,7 @@ private fun FootballApiFixturesSection(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(ticket.venueName, fontSize = 10.sp, color = TextSecondary)
-                            Text(
-                                text = if (ticket.price > 0) formatVnd(ticket.price) else "Chưa có giá từ API",
-                                fontSize = 12.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = PrimaryOrange
-                            )
+                            Text(formatVnd(ticket.price), fontSize = 13.sp, fontWeight = FontWeight.Bold, color = PrimaryOrange)
                         }
                     }
                 }
@@ -559,7 +554,7 @@ private fun BandsintownConcertCard(
             }
 
             Text(
-                text = if (ticket.price > 0) formatVnd(ticket.price) else "Chưa có giá từ API",
+                text = formatVnd(ticket.price),
                 fontSize = 14.sp,
                 fontWeight = FontWeight.Bold,
                 color = PrimaryOrange

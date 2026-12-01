@@ -122,7 +122,7 @@ fun MapScreen(
                     Marker(
                         state = MarkerState(position = latLng),
                         title = ticket.title,
-                        snippet = if (ticket.price > 0) "${ticket.location} • ${formatVnd(ticket.price)}" else ticket.location,
+                        snippet = "${ticket.location} • ${formatVnd(ticket.price)}",
                         onClick = {
                             selectedTicket = ticket
                             false
@@ -201,9 +201,6 @@ fun MapScreen(
 }
 
 private fun getTicketLatLng(ticket: Ticket): LatLng {
-    if (ticket.latitude != null && ticket.longitude != null) {
-        return LatLng(ticket.latitude, ticket.longitude)
-    }
     return when (ticket.id) {
         "T001" -> LatLng(21.0205, 105.7642) // SVĐ Mỹ Đình
         "T006" -> LatLng(21.0378, 105.8152) // Quần Ngựa
@@ -281,7 +278,7 @@ private fun MapSelectedEventCard(
                 }
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    text = if (ticket.price > 0) formatVnd(ticket.price) else "Chưa có giá từ API",
+                    text = formatVnd(ticket.price),
                     fontSize = 15.sp,
                     fontWeight = FontWeight.Bold,
                     color = PrimaryOrange
@@ -296,7 +293,7 @@ private fun MapSelectedEventCard(
                 colors = ButtonDefaults.buttonColors(containerColor = PrimaryOrange),
                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
             ) {
-                Text(if (ticket.ticketStatus == "available" && ticket.price > 0) "Xem Vé" else "Chi tiết", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                Text("Xem Vé", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color.White)
             }
         }
     }
