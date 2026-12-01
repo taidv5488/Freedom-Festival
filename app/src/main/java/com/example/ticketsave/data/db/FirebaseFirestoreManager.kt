@@ -128,7 +128,7 @@ class FirebaseFirestoreManager {
                     if (doc.exists()) {
                         val name = doc.getString("name") ?: ""
                         val phone = doc.getString("phone") ?: ""
-                        val address = doc.getString("address") ?: "123 Đường Nguyễn Huệ, Quận 1, TP. Hồ Chí Minh"
+                        val address = doc.getString("address") ?: ""
                         val emoji = doc.getString("avatarEmoji") ?: "👤"
                         val url = doc.getString("avatarUrl") ?: ""
                         val tier = doc.getString("memberTier") ?: "Thành viên Mới"

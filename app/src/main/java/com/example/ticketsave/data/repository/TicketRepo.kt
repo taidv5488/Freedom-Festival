@@ -139,7 +139,7 @@ class TicketRepo {
         val userPrefs = UserPreferencesManager(context)
 
         // 1. Nạp ngay Hồ sơ người dùng từ SharedPreferences Local (Cực nhanh < 1ms)
-        val savedUser = userPrefs.getUserProfile()
+        val savedUser = userPrefs.getUserProfile(userEmail)
         if (savedUser.avatarUrl.isNotBlank() || savedUser.name != "Khách Ẩn Danh" || savedUser.isLoggedIn) {
             onUserLoaded(savedUser)
             Log.d("TicketRepo", "Đã nạp hồ sơ người dùng từ SharedPreferences Local: ${savedUser.name} (Avatar: ${savedUser.avatarUrl})")
