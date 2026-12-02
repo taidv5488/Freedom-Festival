@@ -14,10 +14,12 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.ConfirmationNumber
 import androidx.compose.material.icons.filled.Explore
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Person
+import com.example.ticketsave.ui.screens.CalendarScreen
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -134,6 +136,7 @@ enum class NavigationTab(
     val icon: ImageVector
 ) {
     HOME("Trang chủ", Icons.Default.Explore),
+    CALENDAR("Lịch", Icons.Default.CalendarMonth),
     TICKETS("Ví vé", Icons.Default.ConfirmationNumber),
     FAVORITES("Yêu thích", Icons.Default.Favorite),
     ACCOUNT("Tài khoản", Icons.Default.Person)
@@ -281,6 +284,16 @@ fun MainAppScreen(
                         },
                         onMapClick = { showMapScreen = true },
                         listState = homeLazyListState,
+                        modifier = Modifier.padding(innerPadding)
+                    )
+                }
+
+                NavigationTab.CALENDAR -> {
+                    CalendarScreen(
+                        viewModel = ticketViewModel,
+                        onTicketClick = { ticket ->
+                            ticketViewModel.selectTicket(ticket)
+                        },
                         modifier = Modifier.padding(innerPadding)
                     )
                 }
