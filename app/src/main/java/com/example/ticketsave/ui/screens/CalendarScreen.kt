@@ -151,10 +151,10 @@ fun CalendarScreen(
             }
 
             Text(
-                text = "${CalendarHelper.monthNames[month]} - $year",
-                fontSize = 18.sp,
+                text = "${CalendarHelper.monthNames[month]}, $year",
+                fontSize = 17.sp,
                 fontWeight = FontWeight.Bold,
-                color = TextPrimary
+                color = MaterialTheme.colorScheme.onBackground
             )
 
             IconButton(
@@ -171,7 +171,7 @@ fun CalendarScreen(
         }
 
         // Weekday Headers
-        val weekDays = listOf("Th 2", "Th 3", "Th 4", "Th 5", "Th 6", "Th 7", "CN")
+        val weekDays = listOf("T2", "T3", "T4", "T5", "T6", "T7", "CN")
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -185,7 +185,7 @@ fun CalendarScreen(
                     textAlign = TextAlign.Center,
                     fontSize = 13.sp,
                     fontWeight = FontWeight.Bold,
-                    color = TextSecondary
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
                 )
             }
         }
@@ -212,14 +212,14 @@ fun CalendarScreen(
                     shape = RoundedCornerShape(8.dp),
                     colors = CardDefaults.cardColors(
                         containerColor = when {
-                            isSelected -> PrimaryOrange.copy(alpha = 0.2f)
-                            hasBooked -> SecondaryBlue.copy(alpha = 0.15f)
-                            hasFav -> Color.Red.copy(alpha = 0.1f)
-                            day.isCurrentMonth -> MaterialTheme.colorScheme.surface
+                            isSelected -> PrimaryOrange
+                            hasBooked -> SecondaryBlue.copy(alpha = 0.5f)
+                            hasFav -> MaterialTheme.colorScheme.surfaceVariant
+                            day.isCurrentMonth -> MaterialTheme.colorScheme.surfaceVariant
                             else -> MaterialTheme.colorScheme.surface.copy(alpha = 0.4f)
                         }
                     ),
-                    border = if (isSelected) BorderStroke(1.5.dp, PrimaryOrange) else null,
+                    border = if (isSelected) BorderStroke(1.5.dp, Color.White) else null,
                     modifier = Modifier
                         .aspectRatio(0.85f)
                         .fillMaxWidth()
@@ -235,7 +235,11 @@ fun CalendarScreen(
                             text = day.dayNumber.toString(),
                             fontSize = 13.sp,
                             fontWeight = if (isSelected || hasBooked || hasFav) FontWeight.Bold else FontWeight.Normal,
-                            color = if (day.isCurrentMonth) TextPrimary else TextSecondary.copy(alpha = 0.5f)
+                            color = when {
+                                isSelected || hasBooked || hasFav -> Color.White
+                                day.isCurrentMonth -> MaterialTheme.colorScheme.onSurface
+                                else -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
+                            }
                         )
 
                         // Icons for Booked (🎟️) and Favorite (❤️)
@@ -346,20 +350,20 @@ fun CalendarScreen(
                                         Row(verticalAlignment = Alignment.CenterVertically) {
                                             Text(text = "🎟️ [ĐÃ ĐẶT VÉ]", fontSize = 10.sp, fontWeight = FontWeight.Bold, color = PrimaryOrange)
                                             Spacer(modifier = Modifier.width(6.dp))
-                                            Text(text = booked.packageName, fontSize = 10.sp, color = TextSecondary)
+                                            Text(text = booked.packageName, fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f))
                                         }
                                         Text(
                                             text = booked.ticket.title,
                                             fontSize = 14.sp,
                                             fontWeight = FontWeight.Bold,
-                                            color = TextPrimary,
+                                            color = MaterialTheme.colorScheme.onSurface,
                                             maxLines = 1,
                                             overflow = TextOverflow.Ellipsis
                                         )
                                         Text(
                                             text = "📍 ${booked.ticket.location} • ⏰ ${booked.ticket.time}",
                                             fontSize = 11.sp,
-                                            color = TextSecondary
+                                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
                                         )
                                     }
                                 }
@@ -395,14 +399,14 @@ fun CalendarScreen(
                                             text = favTicket.title,
                                             fontSize = 14.sp,
                                             fontWeight = FontWeight.Bold,
-                                            color = TextPrimary,
+                                            color = MaterialTheme.colorScheme.onSurface,
                                             maxLines = 1,
                                             overflow = TextOverflow.Ellipsis
                                         )
                                         Text(
                                             text = "📍 ${favTicket.location} • ⏰ ${favTicket.time}",
                                             fontSize = 11.sp,
-                                            color = TextSecondary
+                                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
                                         )
                                     }
                                 }

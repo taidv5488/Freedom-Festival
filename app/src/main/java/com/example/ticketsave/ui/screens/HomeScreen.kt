@@ -26,13 +26,21 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CalendarToday
+import androidx.compose.material.icons.filled.Celebration
 import androidx.compose.material.icons.filled.ConfirmationNumber
+import androidx.compose.material.icons.filled.FlightTakeoff
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Map
+import androidx.compose.material.icons.filled.Mic
+import androidx.compose.material.icons.filled.Movie
+import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.MyLocation
+import androidx.compose.material.icons.filled.PhotoLibrary
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.SportsSoccer
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.StarBorder
+import androidx.compose.material.icons.filled.TheaterComedy
 import androidx.compose.material.icons.outlined.AccessTime
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -370,7 +378,7 @@ private fun BrandingAndGreetingHeader(userName: String) {
             Text(
                 text = "Bạn muốn đi đâu hôm nay?",
                 fontSize = 11.sp,
-                color = Color.Gray,
+                color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f),
                 modifier = Modifier.padding(top = 1.dp)
             )
         }
@@ -397,7 +405,7 @@ private fun StickySearchBarSection(
                     .weight(1f)
                     .height(42.dp)
                     .clip(RoundedCornerShape(12.dp))
-                    .background(Color(0xFFF0F0F0))
+                    .background(MaterialTheme.colorScheme.surfaceVariant)
                     .clickable(onClick = onSearchClick)
                     .padding(horizontal = 14.dp),
                 verticalAlignment = Alignment.CenterVertically
@@ -405,13 +413,13 @@ private fun StickySearchBarSection(
                 Icon(
                     imageVector = Icons.Default.Search,
                     contentDescription = "Search",
-                    tint = Color.Gray,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
                     modifier = Modifier.size(18.dp)
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
                     text = "Tìm concert, lễ hội, ca sĩ...",
-                    color = Color.Gray,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
                     fontSize = 13.sp
                 )
             }
@@ -422,7 +430,7 @@ private fun StickySearchBarSection(
                 modifier = Modifier
                     .size(42.dp)
                     .clip(RoundedCornerShape(12.dp))
-                    .background(Color(0xFFF0F0F0))
+                    .background(MaterialTheme.colorScheme.surfaceVariant)
                     .clickable(onClick = onLocationClick),
                 contentAlignment = Alignment.Center
             ) {
@@ -605,7 +613,7 @@ private fun CategoriesSection(onCategoryClick: (String) -> Unit) {
                         text = category.second,
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Medium,
-                        color = Color.DarkGray
+                        color = MaterialTheme.colorScheme.onBackground
                     )
                 }
             }
@@ -614,7 +622,7 @@ private fun CategoriesSection(onCategoryClick: (String) -> Unit) {
 }
 
 @Composable
-private fun SectionTitle(title: String, icon: ImageVector? = null, iconTint: Color = Color.Black) {
+private fun SectionTitle(title: String, icon: ImageVector? = null, iconTint: Color = MaterialTheme.colorScheme.onBackground) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 10.dp)

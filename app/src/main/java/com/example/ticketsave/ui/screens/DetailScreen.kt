@@ -687,59 +687,96 @@ private fun TicketReviewsSection(
                 }
 
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        text = "${ticket.rating}",
-                        fontSize = 16.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = PrimaryOrange
-                    )
-                    Icon(
-                        imageVector = Icons.Default.Star,
-                        contentDescription = null,
-                        tint = PrimaryOrange,
-                        modifier = Modifier.size(16.dp)
-                    )
+                    Box(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(20.dp))
+                            .background(PrimaryOrange.copy(alpha = 0.12f))
+                            .padding(horizontal = 10.dp, vertical = 5.dp)
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(
+                                text = String.format("%.1f", ticket.rating),
+                                fontSize = 13.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = PrimaryOrange
+                            )
+                            Spacer(modifier = Modifier.width(3.dp))
+                            Icon(
+                                imageVector = Icons.Default.Star,
+                                contentDescription = null,
+                                tint = PrimaryOrange,
+                                modifier = Modifier.size(14.dp)
+                            )
+                        }
+                    }
                 }
             }
 
             Spacer(modifier = Modifier.height(12.dp))
             HorizontalDivider(color = Color.LightGray.copy(alpha = 0.3f))
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(16.dp))
 
             // User Review Input Form
-            Text("Viết đánh giá của bạn:", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = SecondaryBlue)
-            Spacer(modifier = Modifier.height(6.dp))
+            Text(
+                text = "Chia sẻ đánh giá của bạn",
+                fontSize = 14.sp,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+            Spacer(modifier = Modifier.height(4.dp))
+            Text(
+                text = "Bạn chấm sự kiện này bao nhiêu sao?",
+                fontSize = 12.sp,
+                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.68f)
+            )
+            Spacer(modifier = Modifier.height(8.dp))
 
             // Interactive Star Rating Selector
             Row(
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                horizontalArrangement = Arrangement.spacedBy(2.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 (1..5).forEach { star ->
-                    Icon(
-                        imageVector = if (star <= selectedStars) Icons.Default.Star else Icons.Default.StarBorder,
-                        contentDescription = "Star $star",
-                        tint = PrimaryOrange,
-                        modifier = Modifier
-                            .size(26.dp)
-                            .clickable { selectedStars = star }
-                    )
+                    IconButton(
+                        onClick = { selectedStars = star },
+                        modifier = Modifier.size(36.dp)
+                    ) {
+                        Icon(
+                            imageVector = if (star <= selectedStars) Icons.Default.Star else Icons.Default.StarBorder,
+                            contentDescription = "$star sao",
+                            tint = PrimaryOrange,
+                            modifier = Modifier.size(25.dp)
+                        )
+                    }
                 }
-                Spacer(modifier = Modifier.width(6.dp))
-                Text("$selectedStars.0 / 5.0", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = TextSecondary)
+                Spacer(modifier = Modifier.width(4.dp))
+                Text(
+                    text = "$selectedStars / 5",
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.68f)
+                )
             }
 
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(10.dp))
 
             OutlinedTextField(
                 value = inputComment,
                 onValueChange = { inputComment = it },
-                placeholder = { Text("Chia sẻ cảm nhận của bạn về sự kiện, vị trí ngồi, không khí...", fontSize = 12.sp, color = TextSecondary) },
+                placeholder = {
+                    Text(
+                        text = "Điều bạn thích nhất ở sự kiện này là gì?",
+                        fontSize = 13.sp,
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.55f)
+                    )
+                },
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(12.dp)
+                shape = RoundedCornerShape(14.dp),
+                minLines = 3,
+                maxLines = 5
             )
 
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(10.dp))
 
             Button(
                 onClick = {
@@ -751,61 +788,102 @@ private fun TicketReviewsSection(
                     inputComment = ""
                     Toast.makeText(context, "Đã gửi đánh giá thành công!", Toast.LENGTH_SHORT).show()
                 },
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(12.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(48.dp),
+                shape = RoundedCornerShape(14.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = PrimaryOrange)
             ) {
                 Text("GỬI ĐÁNH GIÁ ➔", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 12.sp)
             }
 
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(18.dp))
             HorizontalDivider(color = Color.LightGray.copy(alpha = 0.3f))
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(16.dp))
 
             // Reviews List
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                if (ticket.defaultReviews.isEmpty()) {
+                    Text(
+                        text = "Chưa có nhận xét. Hãy là người đầu tiên chia sẻ nhé!",
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 8.dp),
+                        fontSize = 12.sp,
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.68f)
+                    )
+                }
+
                 ticket.defaultReviews.forEach { review ->
                     Card(
-                        shape = RoundedCornerShape(12.dp),
-                        colors = CardDefaults.cardColors(containerColor = Color(0xFFF8FAFC)),
+                        shape = RoundedCornerShape(14.dp),
+                        colors = CardDefaults.cardColors(
+                            containerColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.06f)
+                        ),
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Column(modifier = Modifier.padding(12.dp)) {
+                        Column(
+                            modifier = Modifier.padding(14.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Row(verticalAlignment = Alignment.CenterVertically) {
-                                    Box(
-                                        modifier = Modifier
-                                            .size(28.dp)
-                                            .clip(CircleShape)
-                                            .background(SecondaryBlue.copy(alpha = 0.15f)),
-                                        contentAlignment = Alignment.Center
-                                    ) {
-                                        Text(text = review.userAvatar, fontSize = 14.sp)
-                                    }
-                                    Spacer(modifier = Modifier.width(8.dp))
-                                    Text(text = review.userName, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                                Box(
+                                    modifier = Modifier
+                                        .size(36.dp)
+                                        .clip(CircleShape)
+                                        .background(SecondaryBlue.copy(alpha = 0.15f)),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Text(text = review.userAvatar, fontSize = 16.sp)
                                 }
-
-                                Row(verticalAlignment = Alignment.CenterVertically) {
-                                    Text(text = "${review.rating}", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = PrimaryOrange)
-                                    Icon(Icons.Default.Star, contentDescription = null, tint = PrimaryOrange, modifier = Modifier.size(12.dp))
-                                    Spacer(modifier = Modifier.width(6.dp))
-                                    Text(text = review.date, fontSize = 10.sp, color = TextSecondary)
+                                Spacer(modifier = Modifier.width(10.dp))
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(
+                                        text = review.userName,
+                                        fontSize = 13.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        color = MaterialTheme.colorScheme.onSurface
+                                    )
+                                    Text(
+                                        text = review.date,
+                                        fontSize = 11.sp,
+                                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.62f)
+                                    )
+                                }
+                                Row(
+                                    modifier = Modifier
+                                        .clip(RoundedCornerShape(20.dp))
+                                        .background(PrimaryOrange.copy(alpha = 0.12f))
+                                        .padding(horizontal = 8.dp, vertical = 5.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Text(
+                                        text = String.format("%.1f", review.rating),
+                                        fontSize = 11.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        color = PrimaryOrange
+                                    )
+                                    Spacer(modifier = Modifier.width(3.dp))
+                                    Icon(
+                                        Icons.Default.Star,
+                                        contentDescription = null,
+                                        tint = PrimaryOrange,
+                                        modifier = Modifier.size(13.dp)
+                                    )
                                 }
                             }
 
-                            Spacer(modifier = Modifier.height(6.dp))
-
-                            Text(
-                                text = review.comment,
-                                fontSize = 12.sp,
-                                color = MaterialTheme.colorScheme.onSurface,
-                                lineHeight = 17.sp
-                            )
+                            if (review.comment.isNotBlank()) {
+                                Text(
+                                    text = review.comment,
+                                    fontSize = 13.sp,
+                                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.88f),
+                                    lineHeight = 19.sp
+                                )
+                            }
                         }
                     }
                 }
