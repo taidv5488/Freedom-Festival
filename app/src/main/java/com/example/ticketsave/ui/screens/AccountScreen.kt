@@ -7,6 +7,7 @@ import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -27,18 +28,24 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.HelpOutline
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.filled.Login
 import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.filled.AccountBalanceWallet
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.AddPhotoAlternate
 import androidx.compose.material.icons.filled.CameraAlt
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.ConfirmationNumber
 import androidx.compose.material.icons.filled.CreditCard
 import androidx.compose.material.icons.filled.DarkMode
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Done
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.LightMode
 import androidx.compose.material.icons.filled.LocationOn
@@ -529,64 +536,115 @@ private fun BackgroundThemeDialog(
     )
 
     val presetThemes = listOf(
-        Pair("THEME_DEFAULT", "Xanh & Cam Mặc Định"),
-        Pair("THEME_OCEAN", "Đại Dương Xanh"),
-        Pair("THEME_SUNSET", "Hoàng Hôn Cam"),
-        Pair("THEME_MIDNIGHT", "Đêm Huyền Biển"),
-        Pair("THEME_EMERALD", "Xanh Ngọc Bảo"),
-        Pair("THEME_PURPLE", "Tím Huyền Bật")
+        Triple("THEME_DEFAULT", "🎨 Xanh & Cam Mặc Định", Color(0xFF1E88E5)),
+        Triple("THEME_OCEAN", "🏔️ Đại Dương Xanh", Color(0xFF0284C7)),
+        Triple("THEME_SUNSET", "☀️ Hoàng Hôn Cam", Color(0xFFFF6F00)),
+        Triple("THEME_MIDNIGHT", "🌙 Đêm Huyền Bí", Color(0xFF0F172A)),
+        Triple("THEME_EMERALD", "✅ Xanh Ngọc Bảo", Color(0xFF0D9488)),
+        Triple("THEME_PURPLE", "⭐ Tím Huyền Bí", Color(0xFF9333EA))
     )
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Tùy Chỉnh Màu Nền & Hình Nền App", fontWeight = FontWeight.Bold, fontSize = 17.sp) },
+        title = {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Default.Palette, contentDescription = null, tint = SecondaryBlue, modifier = Modifier.size(24.dp))
+                Spacer(modifier = Modifier.width(8.dp))
+                Text("Tùy Chỉnh Màu Nền & Hình Nền App", fontWeight = FontWeight.Bold, fontSize = 17.sp)
+            }
+        },
         text = {
             Column(modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
                 Text("1. Chọn Chủ Đề Màu Accent Nền:", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = SecondaryBlue)
-                Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(10.dp))
 
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    verticalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
-                    presetThemes.forEach { (id, label) ->
-                        FilterChip(
-                            selected = selectedThemeId == id,
-                            onClick = { selectedThemeId = id },
-                            label = { Text(label, fontSize = 11.sp) },
-                            shape = RoundedCornerShape(12.dp),
-                            colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = PrimaryOrange,
-                                selectedLabelColor = Color.White
-                            )
-                        )
+                // 2-column grid for preset themes matching screenshot reference
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                    presetThemes.chunked(2).forEach { rowItems ->
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                            rowItems.forEach { (id, label, accentColor) ->
+                                val isSelected = selectedThemeId == id
+                                Card(
+                                    onClick = { selectedThemeId = id },
+                                    shape = RoundedCornerShape(14.dp),
+                                    colors = CardDefaults.cardColors(
+                                        containerColor = if (isSelected) accentColor.copy(alpha = 0.12f) else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
+                                    ),
+                                    border = if (isSelected) BorderStroke(2.dp, accentColor) else BorderStroke(1.dp, Color.LightGray.copy(alpha = 0.5f)),
+                                    modifier = Modifier.weight(1f).height(48.dp)
+                                ) {
+                                    Row(
+                                        modifier = Modifier.fillMaxSize().padding(horizontal = 10.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.SpaceBetween
+                                    ) {
+                                        Text(
+                                            text = label,
+                                            fontSize = 11.sp,
+                                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                                            color = if (isSelected) accentColor else MaterialTheme.colorScheme.onSurface,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
+                                        )
+                                        if (isSelected) {
+                                            Icon(Icons.Default.Done, contentDescription = null, tint = accentColor, modifier = Modifier.size(16.dp))
+                                        }
+                                    }
+                                }
+                            }
+                            if (rowItems.size == 1) {
+                                Spacer(modifier = Modifier.weight(1f))
+                            }
+                        }
                     }
                 }
 
-                Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(18.dp))
                 HorizontalDivider(color = Color.LightGray.copy(alpha = 0.4f))
-                Spacer(modifier = Modifier.height(12.dp))
+                Spacer(modifier = Modifier.height(14.dp))
 
                 Text("2. Đổi Hình Nền Wallpaper Riêng Tự Do:", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = SecondaryBlue)
-                Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(10.dp))
 
-                if (selectedWallpaperUrl.isNotBlank()) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(110.dp)
-                            .clip(RoundedCornerShape(12.dp))
-                            .border(1.dp, PrimaryOrange, RoundedCornerShape(12.dp))
-                    ) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(120.dp)
+                        .clip(RoundedCornerShape(14.dp))
+                        .border(1.5.dp, SecondaryBlue.copy(alpha = 0.4f), RoundedCornerShape(14.dp))
+                        .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f))
+                        .clickable {
+                            photoPickerLauncher.launch(
+                                PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                            )
+                        },
+                    contentAlignment = Alignment.Center
+                ) {
+                    if (selectedWallpaperUrl.isNotBlank()) {
                         AsyncImage(
                             model = selectedWallpaperUrl,
                             contentDescription = "Background Wallpaper",
                             contentScale = ContentScale.Crop,
                             modifier = Modifier.fillMaxSize()
                         )
+                    } else {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Box(
+                                modifier = Modifier
+                                    .size(42.dp)
+                                    .background(SecondaryBlue.copy(alpha = 0.15f), CircleShape),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(Icons.Default.Add, contentDescription = null, tint = SecondaryBlue, modifier = Modifier.size(24.dp))
+                            }
+                            Spacer(modifier = Modifier.height(6.dp))
+                            Text(text = "Chưa có hình nền được chọn", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                            Text(text = "Nhấn để chọn ảnh từ thư viện", fontSize = 10.sp, color = TextSecondary)
+                        }
                     }
-                    Spacer(modifier = Modifier.height(8.dp))
                 }
+
+                Spacer(modifier = Modifier.height(10.dp))
 
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                     OutlinedButton(
@@ -598,7 +656,7 @@ private fun BackgroundThemeDialog(
                         modifier = Modifier.weight(1f),
                         shape = RoundedCornerShape(12.dp)
                     ) {
-                        Icon(Icons.Default.AddPhotoAlternate, contentDescription = null, tint = SecondaryBlue, modifier = Modifier.size(16.dp))
+                        Icon(Icons.Default.Image, contentDescription = null, tint = SecondaryBlue, modifier = Modifier.size(16.dp))
                         Spacer(modifier = Modifier.width(4.dp))
                         Text("Chọn Ảnh Nền ➔", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = SecondaryBlue)
                     }
@@ -606,9 +664,12 @@ private fun BackgroundThemeDialog(
                     if (selectedWallpaperUrl.isNotBlank()) {
                         OutlinedButton(
                             onClick = { selectedWallpaperUrl = "" },
-                            shape = RoundedCornerShape(12.dp)
+                            shape = RoundedCornerShape(12.dp),
+                            colors = ButtonDefaults.outlinedButtonColors(contentColor = DiscountBadgeRed)
                         ) {
-                            Text("Xóa Ảnh", fontSize = 11.sp, color = DiscountBadgeRed)
+                            Icon(Icons.Default.Delete, contentDescription = null, tint = DiscountBadgeRed, modifier = Modifier.size(16.dp))
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Text("Xóa Ảnh", fontSize = 11.sp)
                         }
                     }
                 }
@@ -618,16 +679,19 @@ private fun BackgroundThemeDialog(
             Button(
                 onClick = {
                     onSaveTheme(selectedThemeId, selectedWallpaperUrl)
-                    Toast.makeText(context, "Đã cập nhật hình nền ứng dụng!", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, "Đã áp dụng hình nền thành công!", Toast.LENGTH_SHORT).show()
                 },
-                colors = ButtonDefaults.buttonColors(containerColor = PrimaryOrange),
-                shape = RoundedCornerShape(12.dp)
+                colors = ButtonDefaults.buttonColors(containerColor = SecondaryBlue),
+                shape = RoundedCornerShape(14.dp),
+                modifier = Modifier.fillMaxWidth()
             ) {
-                Text("ÁP DỤNG NGAY", color = Color.White, fontWeight = FontWeight.Bold)
+                Icon(Icons.Default.Check, contentDescription = null, tint = Color.White, modifier = Modifier.size(18.dp))
+                Spacer(modifier = Modifier.width(6.dp))
+                Text("✓ ÁP DỤNG NGAY", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 14.sp)
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Hủy", color = TextSecondary) }
+            TextButton(onClick = onDismiss) { Text("Hủy", color = TextSecondary, fontWeight = FontWeight.Bold) }
         }
     )
 }
