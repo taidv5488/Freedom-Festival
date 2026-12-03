@@ -104,6 +104,7 @@ fun HomeScreen(
     viewModel: TicketViewModel,
     onTicketClick: (Ticket) -> Unit,
     onCategoryClick: (String) -> Unit = {},
+    onSearchNavigation: () -> Unit = {},
     onMapClick: () -> Unit = {},
     listState: LazyListState = rememberLazyListState(),
     modifier: Modifier = Modifier
@@ -147,7 +148,7 @@ fun HomeScreen(
         // 2. Sticky Search Bar & Location Selector
         stickyHeader {
             StickySearchBarSection(
-                onSearchClick = { onCategoryClick("Tất cả") },
+                onSearchClick = onSearchNavigation,
                 onLocationClick = { showLocationDialog = true }
             )
         }
@@ -164,7 +165,7 @@ fun HomeScreen(
                 title = "Sự kiện gần bạn • $selectedLocation",
                 showLocationPin = true,
                 actionText = "Xem tất cả >",
-                onActionClick = { onCategoryClick("Tất cả") }
+                onActionClick = onSearchNavigation
             )
             LazyRow(
                 contentPadding = PaddingValues(horizontal = 16.dp),
@@ -186,7 +187,7 @@ fun HomeScreen(
         // 5. Featured Promo Ad Banner (Image 2)
         item {
             FeaturedPromoBanner(
-                onPromoClick = { onCategoryClick("Tất cả") },
+                onPromoClick = onSearchNavigation,
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)
             )
         }
@@ -198,7 +199,7 @@ fun HomeScreen(
                 title = "Đề xuất cho bạn",
                 showLocationPin = false,
                 actionText = "Xem thêm >",
-                onActionClick = { onCategoryClick("Tất cả") }
+                onActionClick = onSearchNavigation
             )
         }
 

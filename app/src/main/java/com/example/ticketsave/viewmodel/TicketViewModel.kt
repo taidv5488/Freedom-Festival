@@ -1,6 +1,7 @@
 package com.example.ticketsave.viewmodel
 
 import android.content.Context
+import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.ticketsave.data.model.Artist
@@ -17,6 +18,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import java.io.File
+import java.io.FileOutputStream
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -210,6 +213,7 @@ class TicketViewModel(
     }
 
     fun onCategorySelected(category: String) {
+        _searchQuery.value = ""
         _selectedCategory.value = category
         filterTickets()
     }
@@ -349,14 +353,16 @@ class TicketViewModel(
             val email = currentUser.email ?: ""
             val newUser = User(name = name, email = email, isLoggedIn = true)
             _user.value = newUser
-            repository.syncUserToFirestore(user = newUser)
         }
     }
 
     fun loginUser(name: String, email: String, context: Context? = null) {
-        val newUser = User(name = name, email = email, isLoggedIn = true)
+        val savedUser = context?.let { UserPreferencesManager(it).getUserProfile(email) }
+            ?: _user.value.takeIf { it.email.equals(email, ignoreCase = true) }
+            ?: User()
+        val newUser = savedUser.copy(name = name, email = email, isLoggedIn = true)
         _user.value = newUser
-        repository.syncUserToFirestore(user = newUser)
+        context?.let { UserPreferencesManager(it).saveUserProfile(newUser) }
 
         // 1. Tự động tạo Thông Báo Hệ Thống (Trong app)
         addNotification(
@@ -394,9 +400,37 @@ class TicketViewModel(
     }
 
     fun updateUserProfile(context: Context? = null, name: String, phone: String, avatarEmoji: String, avatarUrl: String = "") {
-        val updatedUser = _user.value.copy(name = name, phone = phone, avatarEmoji = avatarEmoji, avatarUrl = avatarUrl)
+        val persistentAvatarUrl = context?.let { persistAvatar(it, avatarUrl) } ?: avatarUrl
+        val updatedUser = _user.value.copy(name = name, phone = phone, avatarEmoji = avatarEmoji, avatarUrl = persistentAvatarUrl)
         _user.value = updatedUser
         repository.syncUserToFirestore(context, updatedUser)
+    }
+
+    private fun persistAvatar(context: Context, avatarUrl: String): String {
+        if (avatarUrl.isBlank() || avatarUrl.startsWith("https://") || avatarUrl.startsWith("http://")) {
+            return avatarUrl
+        }
+
+        return try {
+            val avatarDir = File(context.filesDir, "avatars").apply { mkdirs() }
+            val accountKey = _user.value.email.lowercase(Locale.ROOT)
+                .replace(Regex("[^a-z0-9]"), "_").ifBlank { "user" }
+            val destination = File(avatarDir, "$accountKey.jpg")
+            val uri = Uri.parse(avatarUrl)
+            val input = if (uri.scheme == "content") {
+                context.contentResolver.openInputStream(uri)
+            } else {
+                val source = if (uri.scheme == "file") File(uri.path ?: "") else File(avatarUrl)
+                source.inputStream()
+            } ?: return avatarUrl
+
+            input.use { source ->
+                FileOutputStream(destination).use { output -> source.copyTo(output) }
+            }
+            Uri.fromFile(destination).toString()
+        } catch (_: Exception) {
+            avatarUrl
+        }
     }
 
     fun updateUserAddress(context: Context? = null, address: String) {

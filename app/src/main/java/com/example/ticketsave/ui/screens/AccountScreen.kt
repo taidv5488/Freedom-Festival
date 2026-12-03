@@ -171,13 +171,6 @@ fun AccountScreen(
                     onClick = { showHelpDialog = true }
                 )
                 SettingsItem(
-                    icon = Icons.Default.Notifications,
-                    title = "Thông báo",
-                    badgeText = "3",
-                    iconTint = PrimaryOrange,
-                    onClick = { /* Notifications */ }
-                )
-                SettingsItem(
                     icon = Icons.Default.CreditCard,
                     title = "Phương thức thanh toán",
                     iconTint = SecondaryBlue,

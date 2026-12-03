@@ -42,6 +42,7 @@
 | - TheSportsDB |         | - SQLite Local DB |       | - Cloud Firestore  |
 | - OpenFootball|         | - UserPreferences |       | - Realtime DB      |
 | - API-Football|         |   (SharedPreferences)     | - Auth & Messaging |
+|              |         |                           | - Cloud Storage     |
 +---------------+         +-------------------+       +--------------------+
 ```
 
@@ -57,10 +58,10 @@
 
 2. **VIEW LAYER (`ui/screens/` & `MainActivity.kt`)**:
    - Xây dựng 100% bằng **Jetpack Compose + Material 3**, phản hồi giao diện hoàn toàn theo khai báo (Declarative UI):
-     - `HomeScreen`: Màn hình trang chủ đề xuất concert hot, các trận cầu Premier League live và chọn vị trí thành phố.
+     - `HomeScreen`: Màn hình trang chủ đề xuất sự kiện, lọc danh sách theo danh mục ngay trên trang, chọn vị trí thành phố và mở chuông thông báo.
      - `DetailScreen`: Xem thông tin chi tiết vé, chọn gói VIP/SVIP, xem địa điểm trên Google Maps, đánh giá sao và đặt vé.
      - `MyTicketsScreen`: Ví vé đã mua, xem mã QR Check-in, viết đánh giá sự kiện trực tiếp và cài đặt hẹn giờ báo thức.
-     - `AccountScreen`: Thanh Logo thương hiệu **TicketSave**, quản lý hồ sơ cá nhân, đổi ảnh Avatar bằng Camera/Thư viện, sửa địa chỉ nhận vé và tùy chỉnh màu nền/hình nền.
+     - `AccountScreen`: Quản lý hồ sơ cá nhân, đổi ảnh Avatar bằng Camera/Thư viện, sửa địa chỉ nhận vé và tùy chỉnh màu nền/hình nền. Cài đặt tài khoản không hiển thị hàng thông báo riêng.
      - `LoginScreen`: Màn hình Đăng nhập/Đăng ký xác thực Firebase Auth & Google CredentialManager.
      - `ExploreScreen`, `FavoritesScreen`, `MapScreen`, `SplashScreen`.
 
@@ -73,8 +74,8 @@
    - **TicketRepo**: Đóng vai trò làm *Single Source of Truth* (Nguồn dữ liệu chân lý duy nhất).
    - Quản lý đồng bộ dữ liệu song song 2 chiều giữa:
      - 🌐 **Multi-Source Live REST APIs**: Tải trận đấu bóng đá Ngoại Hạng Anh & Châu Âu từ TheSportsDB v1/v3 (`thesportsdb.com`), OpenFootball Public API (`openfootball.github.io`), API-Football V-League (`api-sports.io`) và TicketSave REST API.
-     - 💾 **CSDL Local SQLite (`LocalDatabaseManager.kt`) + SharedPreferences (`UserPreferencesManager.kt`)**: Lưu trữ vĩnh cửu Offline-First, khôi phục tức thì (< 1ms) vé đã mua, nhận xét khán giả, avatar và vé yêu thích khi out app mở lại.
-     - ☁️ **Firebase Cloud (`FirebaseFirestoreManager.kt` & `RealtimeDatabaseManager.kt`)**: Đồng bộ thời gian thực đơn vé, hồ sơ người dùng và đánh giá lên Đám mây.
+     - 💾 **CSDL Local SQLite (`LocalDatabaseManager.kt`) + SharedPreferences (`UserPreferencesManager.kt`)**: Lưu hồ sơ theo email, đường dẫn avatar cục bộ, vé đã mua, nhận xét và vé yêu thích để khôi phục khi mở app lại.
+     - ☁️ **Firebase Cloud**: Firestore lưu hồ sơ và URL avatar; Realtime Database đồng bộ hồ sơ/đơn; Firebase Storage lưu tệp ảnh theo UID Firebase (`avatars/{uid}/profile.jpg`).
      - ⏰ **SessionManager**: Quản lý kiểm tra quá hạn 7 ngày không hoạt động.
 
 ---
@@ -82,7 +83,8 @@
 ## ✨ Tính Năng Nổi Bật (Key Features)
 
 1. 🎟️ **Khám Phá & Đề Xuất Sự Kiện Live Realtime**:
-   - Tự động gợi ý concert, lễ hội âm nhạc, giải bóng đá Ngoại Hạng Anh, V-League rực lửa từ các mạng REST APIs đa nguồn.
+   - Tự động gợi ý concert, lễ hội âm nhạc, giải bóng đá Ngoại Hạng Anh, V-League từ các REST API đa nguồn.
+   - Bấm danh mục sẽ lọc sự kiện ngay trên Home, không tự chuyển sang Tìm kiếm. Thanh tìm kiếm và nút “Xem tất cả” vẫn mở trang Tìm kiếm.
 
 2. 🏷️ **Thương Hiệu & Logo `TicketSave`**:
    - Thanh Header nhận diện thương hiệu `TicketSave` độc quyền tại màn hình Tài khoản & Màn hình chính.
@@ -98,11 +100,12 @@
    - Gửi đánh giá 1-5 sao và viết nhận xét trải nghiệm ngay trong **Ví Vé Của Tôi** hoặc trên màn hình Chi tiết vé. Đồng bộ vĩnh viễn vào CSDL SQLite Local (`local_reviews`) & Firebase Cloud cho mọi điện thoại!
 
 6. 📸 **Quản Lý Hồ Sơ & Đổi Avatar Bằng Camera**:
-   - Chụp ảnh đại diện trực tiếp bằng Camera điện thoại hoặc chọn ảnh từ Thư viện máy. Chỉnh sửa địa chỉ nhận vé/quà vĩnh cửu.
+   - Chụp ảnh đại diện bằng Camera hoặc chọn ảnh từ Thư viện. App giữ một bản trong bộ nhớ riêng để hiển thị tức thì và tải ảnh lên Firebase Storage khi có mạng.
+   - Tệp được lưu ở `avatars/{firebaseUid}/profile.jpg`; Firestore lưu `avatarUrl` (download URL) trong hồ sơ tương ứng. UID riêng giúp mỗi tài khoản Firebase có avatar riêng và đồng bộ khi đăng nhập trên thiết bị khác.
 
 7. 🗄️ **Cơ Sở Dữ Liệu 3 Tầng (SharedPreferences + SQLite Local + Firebase Cloud)**:
-   - **Offline-First Persistence**: Mở lại ứng dụng khôi phục tức thì 100% vé đã mua, nhận xét khán giả, ảnh avatar và danh sách yêu thích.
-   - **Firebase Cloud Firestore & Realtime DB**: Đồng bộ dữ liệu thời gian thực trên Đám mây.
+   - **Offline-First Persistence**: Dữ liệu hồ sơ và avatar cục bộ tiếp tục hiển thị khi mất mạng; tệp avatar được tải lên Storage khi kết nối thành công.
+   - **Firebase Cloud Firestore & Realtime DB**: Đồng bộ hồ sơ, URL avatar, vé, yêu thích và nhận xét theo tài khoản.
 
 8. 🔒 **Xác Thực Tài Khoản Chính Chủ & Google CredentialManager**:
    - Yêu cầu đăng ký/đăng nhập tài khoản chính chủ trước khi mua vé.
@@ -128,6 +131,7 @@
 | **Kiến trúc App** | MVVM (Model - View - ViewModel) + Repository Pattern |
 | **CSDL Nội địa** | SQLite (`SQLiteOpenHelper`) + SharedPreferences (`UserPreferencesManager`) |
 | **CSDL Đám mây** | Firebase Auth, Cloud Firestore, Realtime Database |
+| **Ảnh hồ sơ** | Firebase Storage (`avatars/{uid}/profile.jpg`) + URL trong Firestore |
 | **Thông báo & Cloud** | Firebase Cloud Messaging (FCM) + Firebase Cloud Functions |
 | **Bản đồ & Vị trí** | Google Maps Compose API v4.4.1 + Play Services Maps |
 | **Kết nối REST API** | Retrofit 2 + Gson Converter + OkHttp 3 Logging Interceptor |
@@ -153,6 +157,9 @@
 
 2. **Cấu hình Firebase (`google-services.json`)**:
    - Tệp `google-services.json` đã được đặt sẵn trong thư mục `app/google-services.json`.
+   - Bật **Firebase Authentication**, **Cloud Firestore**, **Realtime Database** và **Firebase Storage** trong Firebase Console.
+   - Mở mục **Storage → Rules**, dán nội dung từ `storage.rules` rồi Publish. Quy tắc chỉ cho tài khoản đã đăng nhập tải ảnh lên thư mục UID của chính mình, giới hạn tệp ảnh dưới 10 MB.
+   - Avatar dùng Storage bucket đã khai báo trong `google-services.json`. Nếu chưa tạo Storage bucket trong Console thì cần khởi tạo trước khi chạy tính năng tải avatar lên cloud.
 
 3. **Chạy Node.js Mock API Server (Tùy chọn)**:
    ```bash
@@ -180,7 +187,7 @@ TicketSave/
 │   ├── src/main/java/com/example/ticketsave/
 │   │   ├── data/
 │   │   │   ├── api/             # Retrofit Services & DTOs (TheSportsDbApi, PublicOpenApi, ApiFootball...)
-│   │   │   ├── db/              # CSDL Nội địa (LocalDatabaseManager) & CSDL Đám mây (FirebaseFirestoreManager)
+│   │   │   ├── db/              # SQLite, Firestore, Firebase Storage
 │   │   │   ├── model/           # Data Models (Ticket, User, BookedTicket, TicketReview, Artist)
 │   │   │   └── repository/      # TicketRepo, RealtimeDatabaseManager, SessionManager, UserPreferencesManager
 │   │   ├── ui/
@@ -193,6 +200,7 @@ TicketSave/
 │   └── google-services.json
 ├── mock-api/                    # Node.js Express Mock API Server
 ├── functions/                   # Firebase Cloud Functions JavaScript
+├── storage.rules                # Quy tắc bảo vệ tệp avatar theo UID Firebase
 ├── SYSTEM_DIAGRAMS.md           # Sơ đồ thiết kế hệ thống (ERD, DFD, Activity, Use Case)
 └── README.md
 ```

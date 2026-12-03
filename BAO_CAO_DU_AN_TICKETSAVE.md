@@ -9,7 +9,7 @@
 - **Ngôn ngữ lập trình**: **Kotlin 100%**
 - **Bộ công cụ UI**: **Jetpack Compose + Material 3**
 - **Mô hình kiến trúc**: **MVVM (Model - View - ViewModel) + Repository Pattern**
-- **CSDL Lưu trữ**: **Offline-First Multi-Tier Persistence (SharedPreferences + SQLite Local + Firebase Cloud Firestore & Realtime DB)**
+- **CSDL Lưu trữ**: SharedPreferences + SQLite local + Firebase Cloud Firestore, Realtime Database và Storage.
 - **Mạng REST APIs**: TheSportsDB v1/v3 API, OpenFootball Public API, API-Football V-League, TicketSave REST API
 - **Repository GitHub**: [https://github.com/taidv5488/Freedom-Festival.git](https://github.com/taidv5488/Freedom-Festival.git)
 
@@ -34,12 +34,12 @@ Dự án **TicketSave** được nghiên cứu và phát triển nhằm giải q
 ## ⚙️ CHƯƠNG 2: PHÂN TÍCH YÊU CẦU HỆ THỐNG
 
 ### 2.1 Yêu Cầu Chức Năng (Functional Requirements)
-1. **Quản lý & Khám phá Sự kiện**: Hiển thị danh sách concert, trận đấu bóng đá live từ các nguồn REST APIs. Hỗ trợ lọc theo vị trí địa lý (*Hà Nội, TP.HCM...*) và theo danh mục (*Bóng đá, Ca sĩ, Rạp phim, Du lịch...*).
+1. **Quản lý & Khám phá Sự kiện**: Hiển thị danh sách concert, trận đấu bóng đá từ các nguồn REST APIs. Hỗ trợ lọc theo vị trí địa lý và danh mục. Khi bấm danh mục tại Home, danh sách được lọc ngay tại trang chủ; thanh tìm kiếm và nút “Xem tất cả” vẫn mở màn hình Tìm kiếm.
 2. **Xem Chi Tiết Vé & Bản Đồ Google Maps**: Hiển thị mô tả sự kiện, đơn giá, đánh giá sao, vị trí sân vận động trên Google Maps tương tác và liên kết mua vé chính hãng.
 3. **Đặt Vé Điện Tử & Mã QR Check-In**: Chọn số lượng, chọn gói dịch vụ (Standard, VIP Silver, SVIP Gold), chọn phương thức thanh toán (MoMo, Visa) và tạo **mã QR Check-in độc bản**.
 4. **Ví Vé Của Tôi & Hẹn Giờ Báo Thức**: Lưu giữ toàn bộ đơn vé đã đặt. Tích hợp hẹn giờ báo thức trước sự kiện (*30 phút, 2 giờ, 1 ngày*) trực tiếp vào Lịch hệ thống Android.
 5. **Đánh Giá & Nhận Xét Khán Giả Đa Thiết Bị**: Khán giả gửi đánh giá 1-5 sao và lời nhận xét thực tế. Đồng bộ thời gian thực lên Firebase Cloud cho mọi điện thoại cùng thấy.
-6. **Quản Lý Hồ Sơ & Đổi Avatar Bằng Camera**: Đổi ảnh đại diện trực tiếp bằng Camera hoặc Thư viện ảnh, sửa địa chỉ nhận vé vĩnh cửu.
+6. **Quản Lý Hồ Sơ & Đổi Avatar Bằng Camera**: Chọn ảnh từ Camera hoặc Thư viện; lưu bản cục bộ để dùng ngay, sau đó tải ảnh lên Firebase Storage theo UID tài khoản. URL tải ảnh được lưu trong hồ sơ Firestore để cùng tài khoản dùng lại trên thiết bị khác. Địa chỉ và hồ sơ cũng được đồng bộ theo tài khoản.
 7. **Xác Thực Tài Khoản & Google CredentialManager**: Đăng nhập/Đăng ký tài khoản chính chủ qua Email hoặc Google Sign-In.
 8. **Tự Động Đăng Xuất Quá Hạn 7 Ngày (Session Timeout)**: Tự động khóa phiên làm việc nếu người dùng không mở app quá 7 ngày.
 
@@ -90,15 +90,18 @@ Dự án **TicketSave** được nghiên cứu và phát triển nhằm giải q
 ### 3.2 Thiết Kế Cơ Sở Dữ Liệu 3 Tầng Vĩnh Cửu
 1. **SharedPreferences (`UserPreferencesManager.kt`)**: Lưu trữ mốc *Hồ sơ cá nhân (Ảnh Avatar, Địa chỉ, Họ tên)* và mốc *ID Vé Yêu Thích* với tốc độ đọc cực nhanh < 1ms.
 2. **SQLite Local DB (`LocalDatabaseManager.kt`)**: Bảng `local_bookings` lưu vĩnh viễn đơn vé đã mua; Bảng `local_reviews` lưu vĩnh viễn các bình luận nhận xét khán giả.
-3. **Firebase Cloud Firestore & Realtime DB (`FirebaseFirestoreManager.kt` & `RealtimeDatabaseManager.kt`)**: Lưu trữ và đồng bộ 2 chiều thời gian thực lên Đám mây.
+3. **Firebase Cloud Firestore & Realtime DB (`FirebaseFirestoreManager.kt` & `RealtimeDatabaseManager.kt`)**: Lưu hồ sơ và URL avatar, đồng bộ dữ liệu hồ sơ/đơn/vé yêu thích theo cấu hình hiện tại.
+4. **Firebase Storage (`FirebaseStorageManager.kt`)**: Lưu nội dung ảnh, không nhúng ảnh dạng byte vào Firestore. Tệp hồ sơ dùng đường dẫn `avatars/{firebaseUid}/profile.jpg`; UID được lấy từ Firebase Authentication nên các tài khoản khác nhau có vùng ảnh riêng. Firestore giữ `avatarUrl` để ứng dụng tải ảnh về.
+
+Luồng lưu avatar: Photo Picker/Camera → chép ảnh vào thư mục riêng của ứng dụng → hiển thị bản local ngay → tải ảnh lên Storage → ghi download URL vào hồ sơ Firestore và Realtime Database. `storage.rules` giới hạn ghi/xóa theo UID đã đăng nhập và chỉ nhận ảnh nhỏ hơn 10 MB. Khi tải lên thất bại, bản local vẫn được giữ; cần kiểm tra kết nối và cấu hình Storage Rules để đồng bộ cloud.
 
 ---
 
 ## 📱 CHƯƠNG 4: THIẾT KẾ GIAO DIỆN & CÁC MÀN HÌNH CHÍNH
 
 1. **Màn Hình Trang Chủ (`HomeScreen.kt`)**:
-   - Header chào mừng cá nhân hóa, thanh Logo nhận diện thương hiệu `TicketSave`.
-   - Khay tìm kiếm nhanh, chọn thành phố vị trí, danh mục biểu tượng và danh sách sự kiện cuộn ngang/dọc.
+   - Header chào mừng, chuông mở trung tâm thông báo, thanh tìm kiếm và chọn vị trí.
+   - Danh mục biểu tượng lọc sự kiện trong Home; không chuyển trang khi chọn danh mục. Các nút tìm kiếm và “Xem tất cả” chuyển sang Tìm kiếm.
 2. **Màn Hình Chi Tiết Vé (`DetailScreen.kt`)**:
    - Hình ảnh banner sự kiện, điểm đánh giá sao, địa điểm tích hợp mở Google Maps điều hướng.
    - Bảng chọn Hạng vé (*Standard, VIP Silver, SVIP Gold*) tính tiền tự động.
@@ -110,22 +113,23 @@ Dự án **TicketSave** được nghiên cứu và phát triển nhằm giải q
    - Nút **`"⭐ Đánh Giá"`**: Cho phép khán giả gửi nhận xét đánh giá trực tiếp cho vé đã mua.
 4. **Màn Hình Tài Khoản (`AccountScreen.kt`)**:
    - Thanh Logo nhận diện thương hiệu `TicketSave`.
-   - Khung Ảnh đại diện Avatar hỗ trợ **chụp ảnh trực tiếp từ Camera** hoặc chọn từ Thư viện.
+   - Khung Ảnh đại diện hỗ trợ **chụp ảnh trực tiếp từ Camera** hoặc chọn từ Thư viện; ảnh được lưu theo tài khoản trên máy và đồng bộ Firebase Storage.
    - Cài đặt Địa chỉ nhận vé/quà, Chế độ Tối (Dark Mode) và Tùy chỉnh Màu nền / Hình nền App.
+   - Hàng “Thông báo” riêng trong nhóm tài khoản đã được bỏ; chuông trên Home vẫn là nơi mở danh sách thông báo.
 
 ---
 
 ## 🧪 CHƯƠNG 5: KIỂM THỬ DỰ ÁN & KẾT LUẬN
 
 ### 5.1 Kết Quả Kiểm Thử Chức Năng & Biên Dịch
-- **Biên dịch Gradle Build (`:app:assembleDebug`)**: **`PASS 100%` (Build finished successfully)**.
-- **Kiểm thử Offline-First**: Out app và ngắt kết nối mạng -> Mở lại ứng dụng vẫn khôi phục **100%** Ảnh Avatar, Vé đã mua và Danh sách Yêu thích.
-- **Kiểm thử Đồng bộ Đa Thiết Bị**: Điện thoại A gửi bình luận -> Điện thoại B mở app lập tức nhìn thấy bình luận mới từ Cloud Firestore.
+- **Biên dịch Kotlin Android (`:app:compileDebugKotlin`)**: đạt trong lần rà soát thay đổi này.
+- **Kiểm thử giao diện thủ công**: chưa thực hiện trong lần cập nhật tài liệu này.
+- **Kiểm thử upload thực tế**: cần chạy ứng dụng với Firebase Storage đã bật và Rules từ `storage.rules` đã Publish; build thành công không tự xác nhận quyền Storage hoặc mạng Firebase.
 
 ### 5.2 Đánh Giá Ưu Điểm Của Dự Án
 - Architecture chuẩn MVVM kết hợp Repository Pattern giúp code sạch, dễ bảo trì.
 - Giao diện Jetpack Compose + Material 3 hiện đại, phản hồi mượt mà.
-- Cơ chế CSDL 3 tầng đảm bảo không bao giờ bị mất dữ liệu.
+- Lưu cục bộ giúp hồ sơ vẫn hiển thị khi offline; Storage cung cấp đồng bộ ảnh avatar theo UID sau khi upload thành công.
 
 ---
 

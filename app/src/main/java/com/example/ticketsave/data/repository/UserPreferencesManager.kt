@@ -43,6 +43,7 @@ class UserPreferencesManager(context: Context) {
                 putString("user_address_$emailKey", user.address)
                 putString("user_name_$emailKey", user.name)
                 putString("user_phone_$emailKey", user.phone)
+                putString("user_avatar_url_$emailKey", user.avatarUrl)
                 apply()
             }
             Log.d("UserPrefs", "Đã lưu hồ sơ người dùng '${user.name}' (Địa chỉ: ${user.address}) vào SharedPreferences!")
@@ -61,7 +62,10 @@ class UserPreferencesManager(context: Context) {
         val phone = prefs.getString("user_phone_$emailKey", prefs.getString("user_phone", "")) ?: ""
         val address = prefs.getString("user_address_$emailKey", prefs.getString("user_address", "")) ?: ""
         val emoji = prefs.getString("user_avatar_emoji", "👤") ?: "👤"
-        val url = prefs.getString("user_avatar_url", "") ?: ""
+        val url = prefs.getString(
+            "user_avatar_url_$emailKey",
+            prefs.getString("user_avatar_url", "")
+        ) ?: ""
         val tier = prefs.getString("user_member_tier", "Thành viên Mới") ?: "Thành viên Mới"
         val isLoggedIn = prefs.getBoolean("user_is_logged_in", false)
         return User(

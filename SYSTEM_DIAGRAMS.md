@@ -20,6 +20,13 @@ erDiagram
         boolean isLoggedIn "Trạng thái đăng nhập"
     }
 
+    AVATAR_OBJECT {
+        string storagePath PK "avatars/{firebaseUid}/profile.jpg"
+        string firebaseUid FK "UID tài khoản Firebase sở hữu ảnh"
+        string downloadUrl "URL được lưu trong hồ sơ Firestore"
+        string contentType "image/jpeg"
+    }
+
     TICKET {
         string id PK "Mã định danh vé"
         string title "Tên sự kiện / Concert"
@@ -83,6 +90,7 @@ erDiagram
 
     USER ||--o{ BOOKED_TICKET : "thực hiện đặt"
     USER ||--o{ TICKET_REVIEW : "viết nhận xét"
+    USER ||--o| AVATAR_OBJECT : "có ảnh đại diện riêng theo UID"
     TICKET ||--o{ TICKET_PACKAGE : "có các hạng vé"
     TICKET ||--o{ BOOKED_TICKET : "chứa thông tin vé"
     TICKET ||--o{ TICKET_REVIEW : "nhận các đánh giá"
@@ -118,11 +126,12 @@ graph TD
         SQLITE["LocalDatabaseManager\n(SQLite Local Database)"]
         FIRESTORE["Firebase Cloud Firestore\n(Cloud Persistence)"]
         REALTIME["Firebase Realtime DB\n(Realtime Sync)"]
+        STORAGE["Firebase Storage\n(avatars/{uid}/profile.jpg)"]
         REST_API["REST APIs\n(OpenFootball, API-Football, Mock API)"]
     end
 
     %% Flow interactions
-    UI_HOME -->|"Chuyển trang & Tìm kiếm"| VM
+    UI_HOME -->|"Chọn danh mục: lọc ngay trong Home; tìm kiếm: mở Explore"| VM
     UI_DETAIL -->|"Bấm Đặt Vé / Gửi Đánh Giá"| VM
     UI_MYTICKETS -->|"Mở Lời Nhắc / Mã QR"| VM
     UI_ACCOUNT -->|"Chụp Camera / Đổi Địa Chỉ"| VM
@@ -133,6 +142,9 @@ graph TD
     REPO <-->|"3. Đọc/Ghi Offline Persistence"| SQLITE
     REPO <-->|"4. Đồng bộ Cloud 2 chiều"| FIRESTORE
     REPO <-->|"5. Cập nhật thời gian thực"| REALTIME
+    REPO -->|"6. Tải ảnh lên theo Firebase UID"| STORAGE
+    STORAGE -->|"Trả download URL"| REPO
+    REPO -->|"Lưu avatarUrl trong hồ sơ"| FIRESTORE
     SESSION -->|"Kiểm tra quá hạn 7 ngày"| SQLITE
 ```
 
@@ -176,14 +188,29 @@ stateDiagram-v2
     HienDialogHoSo --> ChonChupCamera: Bấm chọn nút '📸 Chụp Camera'
     ChonChupCamera --> MoCameraIntent: Kích hoạt ActivityResultContracts.TakePicturePreview()
     MoCameraIntent --> ChupAnhThanhCong: Khán giả chụp ảnh khuôn mặt mới
-    ChupAnhThanhCong --> HienThiPreview: Lưu ảnh vào cache & Xem trước trên Avatar Frame
+    ChupAnhThanhCong --> HienThiPreview: Xem trước ảnh trong Avatar Frame
     HienThiPreview --> NhapHoTenDiaChi: Nhập Họ tên, Số điện thoại & Địa chỉ mới
     NhapHoTenDiaChi --> LuuThayDoi: Bấm nút 'Lưu Thay Đổi'
-    LuuThayDoi --> LuuSharedPreferences: Lưu hồ sơ tức thời vào SharedPreferences (< 1ms)
-    LuuSharedPreferences --> LuuSQLite: Lưu bản ghi vào SQLite LocalDatabaseManager
-    LuuSQLite --> DongBoFirestoreCloud: Ghi cập nhật lên Firebase Cloud Firestore
-    DongBoFirestoreCloud --> CapNhatGiaoDien: Cập nhật UI Header ngay lập tức
+    LuuThayDoi --> LuuBanLocal: Chép ảnh vào bộ nhớ riêng của ứng dụng; lưu hồ sơ local
+    LuuBanLocal --> KiemTraDangNhap: Xác định Firebase UID
+    KiemTraDangNhap --> TaiLenStorage: Tải ảnh lên avatars/{uid}/profile.jpg
+    TaiLenStorage --> LayDownloadUrl: Storage trả download URL
+    LayDownloadUrl --> LuuURLFirestore: Ghi avatarUrl vào hồ sơ Firestore/Realtime DB
+    LuuURLFirestore --> CapNhatGiaoDien: Cập nhật hồ sơ; URL cloud dùng lại trên thiết bị khác
+    KiemTraDangNhap --> CapNhatGiaoDien: Nếu thiếu mạng/cấu hình, giữ avatar local và ghi log lỗi tải lên
     CapNhatGiaoDien --> [*]
+```
+
+### Activity 3: Chọn Danh Mục Trên Home
+
+```mermaid
+stateDiagram-v2
+    [*] --> Home
+    Home --> BamDanhMuc: Chọn một danh mục sự kiện
+    BamDanhMuc --> CapNhatCategory: ViewModel cập nhật danh mục và bỏ query tìm kiếm cũ
+    CapNhatCategory --> LocDanhSach: Repository lọc theo category
+    LocDanhSach --> CapNhatDeXuat: Home cập nhật danh sách đề xuất ngay tại chỗ
+    CapNhatDeXuat --> Home: Không điều hướng sang Explore/Search
 ```
 
 ---

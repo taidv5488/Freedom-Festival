@@ -1,11 +1,13 @@
 package com.example.ticketsave.data.repository
 
 import android.content.Context
+import android.net.Uri
 import android.util.Log
 import com.example.ticketsave.data.api.ApiFootballClient
 import com.example.ticketsave.data.api.RenderTicketApiClient
 import com.example.ticketsave.data.api.TicketApiClient
 import com.example.ticketsave.data.db.FirebaseFirestoreManager
+import com.example.ticketsave.data.db.FirebaseStorageManager
 import com.example.ticketsave.data.db.LocalDatabaseManager
 import com.example.ticketsave.data.model.Artist
 import com.example.ticketsave.data.model.BookedTicket
@@ -18,14 +20,18 @@ import com.example.ticketsave.data.model.Ticket
 import com.example.ticketsave.data.model.TicketPackage
 import com.example.ticketsave.data.model.TicketReview
 import com.example.ticketsave.data.model.User
+import com.google.firebase.auth.FirebaseAuth
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import java.util.UUID
 
 class TicketRepo {
+
+    private val firebaseStorageManager = FirebaseStorageManager()
 
     private val categories = listOf("Tất cả", "Ca sĩ", "Bóng đá", "Âm nhạc", "Rạp phim", "Sự kiện", "Du lịch", "Thể thao")
 
@@ -284,8 +290,17 @@ class TicketRepo {
 
         firestoreManager.fetchUserProfileFromFirestore(userEmail) { cloudUser ->
             if (cloudUser != null) {
-                onUserLoaded(cloudUser)
-                userPrefs.saveUserProfile(cloudUser)
+                val localAvatar = userPrefs.getUserProfile(userEmail).avatarUrl
+                val cloudAvatar = cloudUser.avatarUrl
+                val cloudAvatarUri = Uri.parse(cloudAvatar)
+                val cloudAvatarIsUsable = cloudAvatar.startsWith("http://") ||
+                    cloudAvatar.startsWith("https://") ||
+                    (cloudAvatarUri.scheme == "file" && File(cloudAvatarUri.path.orEmpty()).isFile)
+                val mergedUser = cloudUser.copy(
+                    avatarUrl = if (cloudAvatarIsUsable) cloudAvatar else localAvatar
+                )
+                onUserLoaded(mergedUser)
+                userPrefs.saveUserProfile(mergedUser)
             }
         }
 
@@ -309,6 +324,30 @@ class TicketRepo {
                 Log.e("TicketRepo", "Lỗi lưu hồ sơ local", e)
             }
         }
+        val avatarUri = Uri.parse(user.avatarUrl)
+        val firebaseUid = FirebaseAuth.getInstance().currentUser?.uid
+        if (context != null && avatarUri.scheme == "file" && !firebaseUid.isNullOrBlank()) {
+            firebaseStorageManager.uploadUserAvatar(
+                firebaseUid = firebaseUid,
+                localAvatarUri = avatarUri,
+                onSuccess = { downloadUrl ->
+                    val cloudUser = user.copy(avatarUrl = downloadUrl)
+                    try {
+                        UserPreferencesManager(context).saveUserProfile(cloudUser)
+                        LocalDatabaseManager(context).saveLocalUserProfile(cloudUser)
+                    } catch (e: Exception) {
+                        Log.e("TicketRepo", "Lỗi cập nhật hồ sơ avatar local sau tải lên", e)
+                    }
+                    firestoreManager.saveUserProfileToFirestore(cloudUser)
+                    realtimeDbManager.saveUserProfileToRealtimeDb(cloudUser)
+                },
+                onFailure = { error ->
+                    Log.e("TicketRepo", "Không thể đồng bộ avatar lên Firebase Storage", error)
+                }
+            )
+            return
+        }
+
         firestoreManager.saveUserProfileToFirestore(user)
         realtimeDbManager.saveUserProfileToRealtimeDb(user)
     }
@@ -366,7 +405,8 @@ class TicketRepo {
                 userReviews = mergedReviews
             )
         }.filter { ticket ->
-            val matchesCategory = (category == "Tất cả" || ticket.category.equals(category, ignoreCase = true))
+            val matchesCategory = category == "Tất cả" ||
+                ticket.category.contains(category, ignoreCase = true)
             val matchesQuery = q.isBlank() ||
                     ticket.title.contains(q, ignoreCase = true) ||
                     ticket.location.contains(q, ignoreCase = true) ||
