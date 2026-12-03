@@ -1,0 +1,248 @@
+# 📐 Hệ Thống Sơ Đồ Thiết Kế Ứng Dụng TicketSave
+
+Tài liệu này tổng hợp toàn bộ các sơ đồ thiết kế hệ thống bao gồm **Sơ đồ ERD (Entity-Relationship Diagram)**, **Sơ đồ Luồng Dữ Liệu (Data Flow Diagram - DFD)**, **Sơ đồ Hoạt Động (Activity Diagram)** và **Sơ đồ Use Case (Use Case Diagram)** cho ứng dụng **TicketSave**.
+
+---
+
+## 🗄️ 1. Sơ Đồ ERD (Entity-Relationship Diagram)
+
+Sơ đồ ERD thể hiện mối quan hệ giữa các thực thể dữ liệu trong hệ thống TicketSave (bao gồm CSDL Nội Địa SQLite và CSDL Đám Mây Firebase Cloud Firestore):
+
+```mermaid
+erDiagram
+    USER {
+        string email PK "Email chính chủ"
+        string name "Họ và tên"
+        string phone "Số điện thoại"
+        string address "Địa chỉ nhận vé/quà"
+        string avatarUrl "Đường dẫn ảnh Avatar"
+        string memberTier "Hạng thành viên"
+        boolean isLoggedIn "Trạng thái đăng nhập"
+    }
+
+    TICKET {
+        string id PK "Mã định danh vé"
+        string title "Tên sự kiện / Concert"
+        string category "Danh mục sự kiện"
+        string location "Địa điểm tổ chức"
+        string date "Ngày diễn ra"
+        string time "Giờ diễn ra"
+        double price "Giá vé niêm yết"
+        double originalPrice "Giá gốc"
+        double rating "Điểm đánh giá"
+        int soldCount "Số vé đã bán"
+        string organizer "Đơn vị tổ chức"
+        string venueName "Tên sân vận động / nhà hát"
+        string venueCity "Thành phố"
+        string ticketUrl "Link mua vé API chính hãng"
+    }
+
+    TICKET_PACKAGE {
+        string id PK "Mã gói hạng vé"
+        string name "Tên gói (Standard, VIP, SVIP)"
+        string badgeText "Huy hiệu gói"
+        double priceMultiplier "Hệ số giá vé"
+        string_list perks "Danh sách đặc quyền"
+    }
+
+    BOOKED_TICKET {
+        string bookingId PK "Mã đơn hàng TS-XXXXXX"
+        string userEmail FK "Email người mua"
+        string ticketId FK "Mã vé đã đặt"
+        int quantity "Số lượng vé mua"
+        string packageName "Tên hạng vé chọn"
+        double totalPrice "Tổng tiền thanh toán"
+        string bookingTime "Thời gian đặt vé"
+        string status "Trạng thái (Đã thanh toán)"
+        string qrCodeData "Chuỗi mã hóa QR Check-in"
+    }
+
+    TICKET_REVIEW {
+        string reviewId PK "Mã đánh giá"
+        string ticketId FK "Mã vé được đánh giá"
+        string userName "Tên khán giả đánh giá"
+        string userAvatar "Ảnh/Avatar khán giả"
+        double rating "Số sao đánh giá (1-5)"
+        string date "Ngày gửi đánh giá"
+        string comment "Nội dung nhận xét"
+    }
+
+    ARTIST {
+        string id PK "Mã nghệ sĩ"
+        string name "Tên nghệ sĩ / Đội bóng"
+        string avatarEmoji "Emoji đại diện"
+        string genre "Thể loại nhạc / Môn thể thao"
+        int trackerCount "Số lượng người hâm mộ"
+        boolean isTracking "Trạng thái đã theo dõi"
+    }
+
+    SESSION_META {
+        string meta_key PK "Khóa meta (last_active_at)"
+        string meta_value "Gía trị mốc milisecond"
+    }
+
+    USER ||--o{ BOOKED_TICKET : "thực hiện đặt"
+    USER ||--o{ TICKET_REVIEW : "viết nhận xét"
+    TICKET ||--o{ TICKET_PACKAGE : "có các hạng vé"
+    TICKET ||--o{ BOOKED_TICKET : "chứa thông tin vé"
+    TICKET ||--o{ TICKET_REVIEW : "nhận các đánh giá"
+    ARTIST ||--o{ TICKET : "biểu diễn tại"
+```
+
+---
+
+## 🔄 2. Sơ Đồ Luồng Dữ Liệu (Data Flow Diagram - DFD)
+
+Sơ đồ luồng dữ liệu mô tả sự di chuyển của thông tin từ Người Dùng qua Màn Hình UI, ViewModel, Repository tới CSDL SQLite Local và Firebase Cloud Backend:
+
+```mermaid
+graph TD
+    subgraph USER_INTERFACE ["Lớp Giao Diện Người Dùng (View)"]
+        UI_HOME["HomeScreen\n(Khám phá & Đề xuất)"]
+        UI_DETAIL["DetailScreen\n(Xem chi tiết & Chọn hạng vé)"]
+        UI_MYTICKETS["MyTicketsScreen\n(Ví vé & Mã QR Check-in)"]
+        UI_ACCOUNT["AccountScreen\n(Chỉnh sửa hồ sơ & Địa chỉ)"]
+    end
+
+    subgraph STATE_MANAGEMENT ["Lớp Quản Lý Trạng Thái (ViewModel)"]
+        VM["TicketViewModel\n(StateFlow: tickets, bookedTickets, user)"]
+    end
+
+    subgraph REPOSITORY_LAYER ["Lớp Nguồn Dữ Liệu (Repository)"]
+        REPO["TicketRepo\n(Single Source of Truth)"]
+        PREFS["UserPreferencesManager\n(SharedPreferences)"]
+        SESSION["SessionManager\n(Inactivity Timeout 7 ngày)"]
+    end
+
+    subgraph DATA_SOURCES ["Lớp Lưu Trữ Dữ Liệu & APIs"]
+        SQLITE["LocalDatabaseManager\n(SQLite Local Database)"]
+        FIRESTORE["Firebase Cloud Firestore\n(Cloud Persistence)"]
+        REALTIME["Firebase Realtime DB\n(Realtime Sync)"]
+        REST_API["REST APIs\n(OpenFootball, API-Football, Mock API)"]
+    end
+
+    %% Flow interactions
+    UI_HOME -->|"Chuyển trang & Tìm kiếm"| VM
+    UI_DETAIL -->|"Bấm Đặt Vé / Gửi Đánh Giá"| VM
+    UI_MYTICKETS -->|"Mở Lời Nhắc / Mã QR"| VM
+    UI_ACCOUNT -->|"Chụp Camera / Đổi Địa Chỉ"| VM
+
+    VM <-->|"Đọc / Cập nhật StateFlow"| REPO
+    REPO -->|"1. Tải sự kiện mạng"| REST_API
+    REPO <-->|"2. Lưu & Nạp tức thì < 1ms"| PREFS
+    REPO <-->|"3. Đọc/Ghi Offline Persistence"| SQLITE
+    REPO <-->|"4. Đồng bộ Cloud 2 chiều"| FIRESTORE
+    REPO <-->|"5. Cập nhật thời gian thực"| REALTIME
+    SESSION -->|"Kiểm tra quá hạn 7 ngày"| SQLITE
+```
+
+---
+
+## 🏃 3. Sơ Đồ Hoạt Động (Activity Diagram)
+
+### Activity 1: Quy Trình Đặt Vé & Tạo Mã QR Check-In
+
+```mermaid
+stateDiagram-v2
+    [*] --> ChonVe: Khán giả chọn Vé sự kiện trên Trang Chủ
+    ChonVe --> XemChiTiet: Mở DetailScreen xem mô tả, địa điểm & đánh giá
+    XemChiTiet --> ChonHangVe: Chọn Hạng vé (Standard / VIP / SVIP) & Số lượng
+    ChonHangVe --> KiemTraDangNhap: Nhấp chọn 'ĐẶT VÉ NGAY'
+
+    state KiemTraDangNhap <<choice>>
+    KiemTraDangNhap --> DialogYeuCauDangNhap: Nếu chưa đăng nhập / Khách Ẩn Danh
+    KiemTraDangNhap --> DialogXacNhanThanhToan: Nếu đã đăng nhập tài khoản chính chủ
+
+    DialogYeuCauDangNhap --> ChuyenSangManHinhLogin: Nhấp 'ĐĂNG NHẬP NGAY'
+    ChuyenSangManHinhLogin --> DangNhapThanhCong: Đăng nhập Google / Email thành công
+    DangNhapThanhCong --> DialogXacNhanThanhToan: Tự động quay lại Màn hình Đặt Vé
+
+    DialogXacNhanThanhToan --> XacNhanThanhToan: Chọn phương thức (MoMo/Visa) & Bấm Thanh toán
+    XacNhanThanhToan --> LuuLocalSQLite: Ghi đơn hàng vào CSDL SQLite Local
+    LuuLocalSQLite --> DongBoFirebase: Đồng bộ đơn hàng lên Firestore & Realtime DB
+    DongBoFirebase --> PhatThongBao: Phát Thông báo đẩy FCM & Mở Dialog Thành Công
+    PhatThongBao --> MoViVe: Nhấp 'Xem Ví Vé' mở MyTicketsScreen
+    MoViVe --> HienThiMaQR: Xuất trình Mã QR Check-in điện tử tại cổng
+    HienThiMaQR --> [*]
+```
+
+### Activity 2: Quy Trình Chỉnh Sửa Hồ Sơ & Chụp Ảnh Avatar Bằng Camera
+
+```mermaid
+stateDiagram-v2
+    [*] --> MoManHinhTaiKhoan: Khán giả vào tab 'Tài khoản'
+    MoManHinhTaiKhoan --> BamChinhSua: Nhấp biểu tượng 'Chỉnh sửa hồ sơ'
+    BamChinhSua --> HienDialogHoSo: Mở EditProfileDialog
+    HienDialogHoSo --> ChonChupCamera: Bấm chọn nút '📸 Chụp Camera'
+    ChonChupCamera --> MoCameraIntent: Kích hoạt ActivityResultContracts.TakePicturePreview()
+    MoCameraIntent --> ChupAnhThanhCong: Khán giả chụp ảnh khuôn mặt mới
+    ChupAnhThanhCong --> HienThiPreview: Lưu ảnh vào cache & Xem trước trên Avatar Frame
+    HienThiPreview --> NhapHoTenDiaChi: Nhập Họ tên, Số điện thoại & Địa chỉ mới
+    NhapHoTenDiaChi --> LuuThayDoi: Bấm nút 'Lưu Thay Đổi'
+    LuuThayDoi --> LuuSharedPreferences: Lưu hồ sơ tức thời vào SharedPreferences (< 1ms)
+    LuuSharedPreferences --> LuuSQLite: Lưu bản ghi vào SQLite LocalDatabaseManager
+    LuuSQLite --> DongBoFirestoreCloud: Ghi cập nhật lên Firebase Cloud Firestore
+    DongBoFirestoreCloud --> CapNhatGiaoDien: Cập nhật UI Header ngay lập tức
+    CapNhatGiaoDien --> [*]
+```
+
+---
+
+## 🎯 4. Sơ Đồ Use Case (Use Case Diagram)
+
+Sơ đồ Use Case phân định rõ quyền hạn và các chức năng tương tác giữa các Tác nhân (**Khách Ẩn Danh**, **Khách Hàng Đã Đăng Nhập**, **Hệ Thống Firebase/REST API**):
+
+```mermaid
+graph LR
+    subgraph ACTORS ["Tác Nhân (Actors)"]
+        GUEST["👤 Khách Ẩn Danh / Chưa Đăng Nhập"]
+        USER["🔐 Khách Hàng Đã Đăng Nhập"]
+        SYSTEM["⚡ Firebase Backend & REST APIs"]
+    end
+
+    subgraph USE_CASES ["Các Chức Năng (Use Cases)"]
+        UC1["UC-01: Khám phá vé Concert & Thể thao"]
+        UC2["UC-02: Xem chi tiết vé & Địa điểm Google Maps"]
+        UC3["UC-03: Đăng ký tài khoản chính chủ"]
+        UC4["UC-04: Đăng nhập Email / Google CredentialManager"]
+        UC5["UC-05: Đặt vé & Chọn hạng vé (Standard/VIP/SVIP)"]
+        UC6["UC-06: Xuất trình mã QR Code Check-in điện tử"]
+        UC7["UC-07: Hẹn giờ nhắc nhở sự kiện Lịch hệ thống"]
+        UC8["UC-08: Thả tim lưu vé Yêu Thích"]
+        UC9["UC-09: Đánh giá 5 sao & Viết nhận xét khán giả"]
+        UC10["UC-10: Chụp ảnh Avatar từ Camera & Sửa địa chỉ"]
+        UC11["UC-11: Nhận thông báo đẩy FCM khi đặt vé"]
+        UC12["UC-12: Đồng bộ CSDL Kép Offline SQLite & Cloud"]
+    end
+
+    %% Guest Relationships
+    GUEST --> UC1
+    GUEST --> UC2
+    GUEST --> UC3
+    GUEST --> UC4
+
+    %% Authenticated User Relationships
+    USER --> UC1
+    USER --> UC2
+    USER --> UC5
+    USER --> UC6
+    USER --> UC7
+    USER --> UC8
+    USER --> UC9
+    USER --> UC10
+
+    %% System Backend Relationships
+    SYSTEM --> UC4
+    SYSTEM --> UC11
+    SYSTEM --> UC12
+
+    %% Include / Extend relationships
+    UC5 -.->|"<<include>>"| UC6
+    UC5 -.->|"<<include>>"| UC11
+    UC8 -.->|"<<include>>"| UC12
+    UC10 -.->|"<<include>>"| UC12
+```
+
+---
+
+*Tài liệu sơ đồ hệ thống TicketSave - Đã xác minh tương thích 100% với cấu trúc mã nguồn dự án hiện tại.*
