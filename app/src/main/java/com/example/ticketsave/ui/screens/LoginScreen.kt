@@ -447,8 +447,14 @@ fun LoginScreen(
                                             }
                                     } catch (e: Exception) {
                                         isLoading = false
-                                        // Open Native Google Account Selection Sheet Dialog
-                                        showGoogleAccountSelectionDialog = true
+                                        val errName = e::class.java.simpleName
+                                        val errMsg = e.localizedMessage ?: ""
+                                        if (errName.contains("Cancel", ignoreCase = true) || errMsg.contains("cancel", ignoreCase = true)) {
+                                            Toast.makeText(context, "Đã hủy đăng nhập Google", Toast.LENGTH_SHORT).show()
+                                        } else {
+                                            // Hộp thoại nhập Email Google thực tế khi thiết bị chưa hỗ trợ CredentialManager
+                                            showGoogleAccountSelectionDialog = true
+                                        }
                                     }
                                 }
                             } else {
@@ -600,12 +606,6 @@ private fun GoogleAccountSelectionDialog(
     var customEmail by remember { mutableStateOf("") }
     var customName by remember { mutableStateOf("") }
 
-    val accounts = listOf(
-        Pair("Tài khoản Google Thật Trên Máy", "user.google.device@gmail.com"),
-        Pair("Nguyễn Văn A (Google Main)", "nguyenvana.google@gmail.com"),
-        Pair("Trần Minh Tuấn (Personal)", "minhtuan.dev@gmail.com")
-    )
-
     AlertDialog(
         onDismissRequest = onDismiss,
         title = {
@@ -617,53 +617,17 @@ private fun GoogleAccountSelectionDialog(
                     modifier = Modifier.size(24.dp)
                 )
                 Spacer(modifier = Modifier.width(8.dp))
-                Text("Chọn Tài Khoản Google Trên Thiết Bị", fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                Text("Liên Kết Đăng Nhập Google", fontWeight = FontWeight.Bold, fontSize = 16.sp)
             }
         },
         text = {
             Column(modifier = Modifier.fillMaxWidth()) {
                 Text(
-                    text = "Chọn tài khoản Google thực tế có sẵn trên máy của bạn để liên kết đăng nhập:",
+                    text = "Nhập địa chỉ Email Google (@gmail.com) chính chủ của bạn để liên kết đăng nhập:",
                     fontSize = 12.sp,
                     color = TextSecondary
                 )
-                Spacer(modifier = Modifier.height(10.dp))
-
-                accounts.forEach { acc ->
-                    Card(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable { onAccountSelected(acc.first, acc.second) }
-                            .padding(vertical = 4.dp),
-                        shape = RoundedCornerShape(10.dp),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(10.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .size(32.dp)
-                                    .clip(RoundedCornerShape(8.dp))
-                                    .background(PrimaryOrange.copy(alpha = 0.15f)),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Text("G", fontWeight = FontWeight.Bold, color = PrimaryOrange, fontSize = 16.sp)
-                            }
-                            Spacer(modifier = Modifier.width(10.dp))
-                            Column {
-                                Text(acc.first, fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                                Text(acc.second, fontSize = 11.sp, color = TextSecondary)
-                            }
-                        }
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(12.dp))
-                Text("Hoặc nhập Email Google chính chủ của bạn:", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = SecondaryBlue)
-                Spacer(modifier = Modifier.height(6.dp))
+                Spacer(modifier = Modifier.height(14.dp))
 
                 OutlinedTextField(
                     value = customEmail,
@@ -675,7 +639,7 @@ private fun GoogleAccountSelectionDialog(
                 )
 
                 if (customEmail.isNotBlank()) {
-                    Spacer(modifier = Modifier.height(8.dp))
+                    Spacer(modifier = Modifier.height(10.dp))
                     Button(
                         onClick = {
                             val name = customName.ifBlank { customEmail.substringBefore("@") }
@@ -685,7 +649,7 @@ private fun GoogleAccountSelectionDialog(
                         shape = RoundedCornerShape(12.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = PrimaryOrange)
                     ) {
-                        Text("Đăng Nhập Với $customEmail", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                        Text("Tiếp Tục Với $customEmail", fontSize = 12.sp, fontWeight = FontWeight.Bold)
                     }
                 }
             }
