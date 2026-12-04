@@ -339,6 +339,7 @@ fun MainAppScreen(
                         },
                         onCategoryClick = { category ->
                             ticketViewModel.onCategorySelected(category)
+                            showSearchScreen = true
                         },
                         onSearchNavigation = {
                             ticketViewModel.onCategorySelected("Tất cả")

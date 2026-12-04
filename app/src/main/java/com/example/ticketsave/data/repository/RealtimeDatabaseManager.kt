@@ -19,12 +19,6 @@ class RealtimeDatabaseManager {
     private val usersRef: DatabaseReference by lazy { database.getReference("users") }
     private val announcementsRef: DatabaseReference by lazy { database.getReference("announcements") }
 
-    init {
-        // Ghi thông điệp chào mừng khởi tạo lên Firebase Realtime Database
-        val welcomeRef = database.getReference("message")
-        welcomeRef.setValue("Hello, TicketSave Realtime Sync!")
-    }
-
     fun saveBookingToRealtimeDb(bookedTicket: BookedTicket) {
         try {
             val bookingMap = mapOf(
