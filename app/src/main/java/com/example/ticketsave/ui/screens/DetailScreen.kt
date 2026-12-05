@@ -4,6 +4,8 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
 import android.net.Uri
 import android.widget.Toast
 import androidx.compose.foundation.BorderStroke
@@ -157,7 +159,9 @@ fun DetailScreen(
                     onQuantityDecrease = { if (quantity > 1) quantity-- },
                     onQuantityIncrease = { if (quantity < 10) quantity++ },
                     onBookClick = {
-                        if (!isRealAuthenticatedUser) {
+                        if (!isNetworkAvailable(context)) {
+                            Toast.makeText(context, "⚠️ Không có Wi-Fi/Internet! Vui lòng bật kết nối mạng để tiến hành Đặt Vé.", Toast.LENGTH_LONG).show()
+                        } else if (!isRealAuthenticatedUser) {
                             showLoginRequiredDialog = true
                         } else {
                             showOrderConfirmationDialog = true
@@ -627,6 +631,10 @@ fun DetailScreen(
             totalPrice = effectiveUnitPrice * quantity,
             onDismiss = { showOrderConfirmationDialog = false },
             onConfirmOrder = {
+                if (!isNetworkAvailable(context)) {
+                    Toast.makeText(context, "⚠️ Không có Wi-Fi/Internet! Vui lòng bật kết nối mạng để tiến hành Đặt Vé.", Toast.LENGTH_LONG).show()
+                    return@OrderConfirmationDialog
+                }
                 viewModel.bookTicket(
                     context = context,
                     ticket = ticket,
@@ -1263,4 +1271,13 @@ private fun OrderConfirmationDialog(
 private fun formatDetailVnd(amount: Double): String {
     val formatter = NumberFormat.getCurrencyInstance(Locale("vi", "VN"))
     return formatter.format(amount)
+}
+
+private fun isNetworkAvailable(context: Context): Boolean {
+    val connectivityManager = context.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager ?: return false
+    val activeNetwork = connectivityManager.activeNetwork ?: return false
+    val capabilities = connectivityManager.getNetworkCapabilities(activeNetwork) ?: return false
+    return capabilities.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) ||
+            capabilities.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) ||
+            capabilities.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET)
 }
