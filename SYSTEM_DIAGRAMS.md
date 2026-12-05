@@ -215,9 +215,9 @@ stateDiagram-v2
 
 ---
 
-## 🎯 4. Sơ Đồ Use Case (Use Case Diagram)
+## 🎯 4. Sơ Đồ Use Case Chi Tiết (Detailed Use Case Diagrams)
 
-Sơ đồ Use Case phân định rõ quyền hạn và các chức năng tương tác giữa các Tác nhân (**Khách Ẩn Danh**, **Khách Hàng Đã Đăng Nhập**, **Hệ Thống Firebase/REST API**):
+### 4.1. Sơ Đồ Use Case Tổng Quan Hệ Thống
 
 ```mermaid
 graph LR
@@ -242,13 +242,11 @@ graph LR
         UC12["UC-12: Đồng bộ CSDL Kép Offline SQLite & Cloud"]
     end
 
-    %% Guest Relationships
     GUEST --> UC1
     GUEST --> UC2
     GUEST --> UC3
     GUEST --> UC4
 
-    %% Authenticated User Relationships
     USER --> UC1
     USER --> UC2
     USER --> UC5
@@ -258,16 +256,185 @@ graph LR
     USER --> UC9
     USER --> UC10
 
-    %% System Backend Relationships
     SYSTEM --> UC4
     SYSTEM --> UC11
     SYSTEM --> UC12
 
-    %% Include / Extend relationships
     UC5 -.->|"<<include>>"| UC6
     UC5 -.->|"<<include>>"| UC11
     UC8 -.->|"<<include>>"| UC12
     UC10 -.->|"<<include>>"| UC12
+```
+
+---
+
+### 4.2. Sơ Đồ Use Case UC-01: Khám Phá & Lọc Sự Kiện
+
+```mermaid
+graph LR
+    Actor1["👤 Khách Ẩn Danh / Khách Hàng"] --> UC_Search["UC-01.1: Tìm kiếm sự kiện theo từ khóa"]
+    Actor1 --> UC_Category["UC-01.2: Lọc sự kiện theo Danh mục (Âm Nhạc, Thể Thao, Kịch)"]
+    Actor1 --> UC_Location["UC-01.3: Lọc sự kiện 'Near You' theo vị trí (Hà Nội, TPHCM...)"]
+
+    subgraph "Khám Phá Sự Kiện (Explore Events)"
+        UC_Search
+        UC_Category
+        UC_Location
+        UC_FetchAPI["UC-01.4: Tải dữ liệu sự kiện từ Render Backend API"]
+    end
+
+    UC_Search -.->|"<<include>>"| UC_FetchAPI
+    UC_Category -.->|"<<include>>"| UC_FetchAPI
+    UC_Location -.->|"<<include>>"| UC_FetchAPI
+    UC_FetchAPI --> API_Backend["⚡ Render Backend API"]
+```
+
+---
+
+### 4.3. Sơ Đồ Use Case UC-02: Xem Chi Tiết Vé & Bản Đồ Địa Điểm
+
+```mermaid
+graph LR
+    Actor1["👤 Khách Ẩn Danh / Khách Hàng"] --> UC_ViewDetail["UC-02.1: Xem thông tin chi tiết sự kiện & Lộ trình Artist"]
+    Actor1 --> UC_Map["UC-02.2: Xem vị trí bản đồ & Mở chỉ đường Google Maps"]
+    Actor1 --> UC_Reviews["UC-02.3: Xem danh sách đánh giá nhận xét từ khán giả"]
+
+    subgraph "Xem Chi Tiết Vé (Detail Screen)"
+        UC_ViewDetail
+        UC_Map
+        UC_Reviews
+        UC_LoadPackages["UC-02.4: Hiển thị các hạng vé (Standard, VIP, SVIP)"]
+    end
+
+    UC_ViewDetail -.->|"<<include>>"| UC_LoadPackages
+```
+
+---
+
+### 4.4. Sơ Đồ Use Case UC-03 & UC-04: Đăng Ký & Đăng Nhập Tài Khoản
+
+```mermaid
+graph LR
+    Actor_Guest["👤 Khách Chưa Đăng Nhập"] --> UC_Register["UC-03: Đăng ký tài khoản mới bằng Email/Password"]
+    Actor_Guest --> UC_LoginEmail["UC-04.1: Đăng nhập bằng Email/Password"]
+    Actor_Guest --> UC_LoginGoogle["UC-04.2: Đăng nhập liên kết Google (CredentialManager)"]
+
+    subgraph "Xác Thực Nhanh (Authentication)"
+        UC_Register
+        UC_LoginEmail
+        UC_LoginGoogle
+        UC_FirebaseAuth["UC-04.3: Xác thực qua Firebase Authentication API"]
+    end
+
+    UC_Register -.->|"<<include>>"| UC_FirebaseAuth
+    UC_LoginEmail -.->|"<<include>>"| UC_FirebaseAuth
+    UC_LoginGoogle -.->|"<<include>>"| UC_FirebaseAuth
+    UC_FirebaseAuth --> Firebase_Auth["⚡ Firebase Auth Service"]
+```
+
+---
+
+### 4.5. Sơ Đồ Use Case UC-05 & UC-06: Đặt Vé, Chọn Hạng Vé & Sinh Mã QR Check-in
+
+```mermaid
+graph LR
+    Actor_User["🔐 Khách Hàng Đã Đăng Nhập"] --> UC_SelectTier["UC-05.1: Chọn Hạng Vé (Standard / VIP / SVIP) & Số Lượng"]
+    Actor_User --> UC_Checkout["UC-05.2: Thanh Toán & Xác Nhận Mua Vé"]
+
+    subgraph "Đặt Vé & Check-in (Booking & QR Generation)"
+        UC_SelectTier
+        UC_Checkout
+        UC_GenQR["UC-06: Sinh mã QR Check-in điện tử duy nhất (TS-XXXXXX)"]
+        UC_SaveLocal["UC-05.3: Lưu đơn vé vào SQLite Local DB (Offline-First)"]
+        UC_SyncCloud["UC-05.4: Đồng bộ đơn vé lên Cloud Firestore"]
+    end
+
+    UC_SelectTier -.->|"<<include>>"| UC_Checkout
+    UC_Checkout -.->|"<<include>>"| UC_GenQR
+    UC_Checkout -.->|"<<include>>"| UC_SaveLocal
+    UC_SaveLocal -.->|"<<include>>"| UC_SyncCloud
+    UC_SyncCloud --> Cloud_Firestore["⚡ Firebase Cloud Firestore"]
+```
+
+---
+
+### 4.6. Sơ Đồ Use Case UC-07: Quản Lý Lịch Sự Kiện & Lời Nhắc
+
+```mermaid
+graph LR
+    Actor_User["🔐 Khách Hàng Đã Đăng Nhập"] --> UC_CalendarView["UC-07.1: Xem lịch sự kiện dạng lưới ngày trong tháng"]
+    Actor_User --> UC_SetReminder["UC-07.2: Đặt lời nhắc hẹn giờ thông báo sự kiện sắp diễn ra"]
+
+    subgraph "Quản Lý Lịch & Hẹn Giờ (Calendar & Reminders)"
+        UC_CalendarView
+        UC_SetReminder
+        UC_MarkIcons["UC-07.3: Hiển thị icon vé đã đặt 🎟️ và vé yêu thích ❤️ trên ô ngày"]
+    end
+
+    UC_CalendarView -.->|"<<include>>"| UC_MarkIcons
+```
+
+---
+
+### 4.7. Sơ Đồ Use Case UC-08 & UC-09: Thả Tim Vé Yêu Thích & Viết Đánh Giá 5 Sao
+
+```mermaid
+graph LR
+    Actor_User["🔐 Khách Hàng Đã Đăng Nhập"] --> UC_Favorite["UC-08: Thả tim/Bỏ tim lưu vé Yêu Thích"]
+    Actor_User --> UC_AddReview["UC-09.1: Chọn số sao đánh giá (1-5) & Viết nhận xét"]
+
+    subgraph "Yêu Thích & Đánh Giá (Favorites & Reviews)"
+        UC_Favorite
+        UC_AddReview
+        UC_SyncReviewCloud["UC-09.2: Đồng bộ đánh giá đa thiết bị qua Realtime Database"]
+    end
+
+    UC_AddReview -.->|"<<include>>"| UC_SyncReviewCloud
+    UC_SyncReviewCloud --> Realtime_DB["⚡ Firebase Realtime Database"]
+```
+
+---
+
+### 4.8. Sơ Đồ Use Case UC-10: Chụp Ảnh Avatar Camera & Cập Nhật Hồ Sơ
+
+```mermaid
+graph LR
+    Actor_User["🔐 Khách Hàng Đã Đăng Nhập"] --> UC_Camera["UC-10.1: Chụp ảnh Avatar mới trực tiếp từ Camera"]
+    Actor_User --> UC_Gallery["UC-10.2: Chọn ảnh Avatar từ Thư viện thiết bị"]
+    Actor_User --> UC_EditAddress["UC-10.3: Cập nhật Địa chỉ & Số điện thoại"]
+
+    subgraph "Quản Lý Hồ Sơ (Profile & Avatar Upload)"
+        UC_Camera
+        UC_Gallery
+        UC_EditAddress
+        UC_UploadStorage["UC-10.4: Tải ảnh lên Firebase Storage (avatars/{uid}/profile.jpg)"]
+        UC_SaveFirestore["UC-10.5: Lưu downloadUrl vào Firestore Profile"]
+    end
+
+    UC_Camera -.->|"<<include>>"| UC_UploadStorage
+    UC_Gallery -.->|"<<include>>"| UC_UploadStorage
+    UC_UploadStorage -.->|"<<include>>"| UC_SaveFirestore
+    UC_UploadStorage --> Firebase_Storage["⚡ Firebase Storage"]
+```
+
+---
+
+### 4.9. Sơ Đồ Use Case UC-11 & UC-12: Thông Báo Đẩy FCM & Đồng Bộ CSDL Kép SQLite - Cloud
+
+```mermaid
+graph LR
+    System_Backend["⚡ System Backend / Firebase"] --> UC_FCM["UC-11.1: Phát thông báo đẩy FCM (Firebase Cloud Messaging)"]
+    System_Backend --> UC_HeadsUp["UC-11.2: Hiển thị Heads-Up Status Bar Notification khi Đặt Vé / Đăng Nhập"]
+    System_Backend --> UC_DualSync["UC-12: Đồng bộ 2 chiều CSDL Kép (SQLite Local DB <-> Cloud Firestore)"]
+
+    subgraph "Thông Báo & Đồng Bộ CSDL Kép (Notifications & Dual Sync)"
+        UC_FCM
+        UC_HeadsUp
+        UC_DualSync
+    end
+
+    UC_FCM --> Local_Device["📱 Thiết Bị Điện Thoại"]
+    UC_HeadsUp --> Local_Device
 ```
 
 ---
