@@ -3,19 +3,13 @@ package com.example.ticketsave.data.repository
 import android.content.Context
 import android.net.Uri
 import android.util.Log
-import com.example.ticketsave.data.api.ApiFootballClient
-import com.example.ticketsave.data.api.RenderTicketApiClient
-import com.example.ticketsave.data.api.TicketApiClient
+import com.example.ticketsave.data.api.EventsApiClient
+import com.example.ticketsave.data.api.TmdbApiClient
 import com.example.ticketsave.data.db.FirebaseFirestoreManager
 import com.example.ticketsave.data.db.FirebaseStorageManager
 import com.example.ticketsave.data.db.LocalDatabaseManager
 import com.example.ticketsave.data.model.Artist
 import com.example.ticketsave.data.model.BookedTicket
-import com.example.ticketsave.data.model.RenderEventDto
-import com.example.ticketsave.data.model.RenderOrderItemDto
-import com.example.ticketsave.data.model.RenderOrderRequest
-import com.example.ticketsave.data.model.RenderTicketTierDto
-import com.example.ticketsave.data.model.RenderVenueDto
 import com.example.ticketsave.data.model.Ticket
 import com.example.ticketsave.data.model.TicketPackage
 import com.example.ticketsave.data.model.TicketReview
@@ -119,6 +113,158 @@ class TicketRepo {
             organizer = "TicketSave Official",
             venueName = "Nhà Hát Thành Phố",
             venueCity = "TP. Hồ Chí Minh"
+        ),
+        Ticket(
+            id = "TOUR-DL-01",
+            title = "Tour Du Lịch Trải Nghiệm Sapa & Fansipan 3N2Đ",
+            category = "Du lịch",
+            location = "Sapa, Lào Cai",
+            date = "30/12/2025",
+            time = "06:00",
+            price = 1850000.0,
+            originalPrice = 2200000.0,
+            rating = 4.8,
+            soldCount = 920,
+            description = "Trải nghiệm săn mây đỉnh Fansipan, khám phá bản Cát Cát và văn hóa Tây Bắc.",
+            imageUrl = "https://images.unsplash.com/photo-1542314831-068cd1dbfeeb",
+            eventUrl = "https://images.unsplash.com/photo-1542314831-068cd1dbfeeb",
+            highlights = listOf("Vé cáp treo Fansipan", "Xe giường nằm cao cấp"),
+            organizer = "TicketSave Travel",
+            venueName = "Ga cáp treo Fansipan",
+            venueCity = "Lào Cai"
+        ),
+        Ticket(
+            id = "SPORT-TT-01",
+            title = "Giải Marathon Quốc Tế Thành Phố Hồ Chí Minh 2025",
+            category = "Thể thao",
+            location = "Khu đô thị Phú Mỹ Hưng, Quận 7, TP. Hồ Chí Minh",
+            date = "31/12/2025",
+            time = "04:30",
+            price = 500000.0,
+            originalPrice = 650000.0,
+            rating = 4.9,
+            soldCount = 4100,
+            description = "Giải chạy marathon lớn nhất năm quy tụ hàng ngàn vận động viên trong và ngoài nước.",
+            imageUrl = "https://images.unsplash.com/photo-1530549387789-4c1017266635",
+            eventUrl = "https://images.unsplash.com/photo-1530549387789-4c1017266635",
+            highlights = listOf("Huy chương hoàn thành chặng đua", "Áo đấu chính thức"),
+            organizer = "HCMC Athletics Federation",
+            venueName = "Phú Mỹ Hưng",
+            venueCity = "TP. Hồ Chí Minh"
+        ),
+        Ticket(
+            id = "EVT-SING-01",
+            title = "Sơn Tùng M-TP: Sky Tour Live Concert 2026",
+            category = "Ca sĩ",
+            location = "Sân vận động Mỹ Đình, Hà Nội",
+            date = "15/01/2026",
+            time = "19:00",
+            price = 600000.0,
+            originalPrice = 800000.0,
+            rating = 5.0,
+            soldCount = 15000,
+            description = "Đêm diễn hoành tráng trong chuỗi Sky Tour trở lại tại Thủ đô Hà Nội.",
+            imageUrl = "https://images.unsplash.com/photo-1470225620780-dba8ba36b745",
+            eventUrl = "https://images.unsplash.com/photo-1470225620780-dba8ba36b745",
+            highlights = listOf("Dàn âm thanh ánh sáng chuẩn quốc tế", "Quà tặng độc quyền Sky"),
+            organizer = "M-TP Entertainment",
+            venueName = "SVĐ Mỹ Đình",
+            venueCity = "Hà Nội"
+        ),
+        Ticket(
+            id = "EVT-SING-02",
+            title = "Hà Anh Tuấn Live Concert: Chân Trời Rực Rỡ",
+            category = "Ca sĩ",
+            location = "Trung tâm Hội nghị Quốc gia, Hà Nội",
+            date = "20/01/2026",
+            time = "20:00",
+            price = 850000.0,
+            originalPrice = 1000000.0,
+            rating = 4.9,
+            soldCount = 4200,
+            description = "Đêm nhạc lãng mạn với những bản hit vượt thời gian cùng dàn nhạc giao hưởng.",
+            imageUrl = "https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4",
+            eventUrl = "https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4",
+            highlights = listOf("Khách mời đặc biệt", "Không gian âm nhạc thăng hoa"),
+            organizer = "VietVision",
+            venueName = "Trung tâm Hội nghị Quốc gia",
+            venueCity = "Hà Nội"
+        ),
+        Ticket(
+            id = "EVT-MUS-01",
+            title = "Đại Nhạc Hội V-Pop Summer Fest 2026",
+            category = "Âm nhạc",
+            location = "Bến Bạch Đằng, Quận 1, TP. Hồ Chí Minh",
+            date = "25/01/2026",
+            time = "17:30",
+            price = 300000.0,
+            originalPrice = 450000.0,
+            rating = 4.8,
+            soldCount = 6800,
+            description = "Đại nhạc hội ngoài trời quy tụ hơn 20 nghệ sĩ trẻ hàng đầu V-Pop.",
+            imageUrl = "https://images.unsplash.com/photo-1514525253161-7a46d19cd819",
+            eventUrl = "https://images.unsplash.com/photo-1514525253161-7a46d19cd819",
+            highlights = listOf("Sân khấu nước ngoài trời", "DJ Set cực sung"),
+            organizer = "V-Pop Media",
+            venueName = "Bến Bạch Đằng",
+            venueCity = "TP. Hồ Chí Minh"
+        ),
+        Ticket(
+            id = "EVT-SPO-02",
+            title = "El Clasico: Real Madrid vs FC Barcelona",
+            category = "Bóng đá",
+            location = "Santiago Bernabeu, Madrid, Tây Ban Nha",
+            date = "28/01/2026",
+            time = "03:00",
+            price = 950000.0,
+            originalPrice = 1200000.0,
+            rating = 5.0,
+            soldCount = 25000,
+            description = "Trận siêu kinh điển Tây Ban Nha được truyền hình trực tiếp màn ảnh lớn.",
+            imageUrl = "https://images.unsplash.com/photo-1508098682722-e99c43a406b2",
+            eventUrl = "https://images.unsplash.com/photo-1508098682722-e99c43a406b2",
+            highlights = listOf("Màn hình LED 500 inch", "Giao lưu cầu thủ huyền thoại"),
+            organizer = "La Liga Official",
+            venueName = "Sân khấu Mega Live",
+            venueCity = "TP. Hồ Chí Minh"
+        ),
+        Ticket(
+            id = "EVT-TOUR-02",
+            title = "Tour Đà Nẵng - Hội An - Bà Nà Hills 3N2Đ",
+            category = "Du lịch",
+            location = "Đà Nẵng & Quảng Nam",
+            date = "05/02/2026",
+            time = "07:00",
+            price = 2400000.0,
+            originalPrice = 3000000.0,
+            rating = 4.9,
+            soldCount = 1850,
+            description = "Khám phá thành phố đáng sống nhất Việt Nam, check-in Cầu Vàng và phố cổ Hội An.",
+            imageUrl = "https://images.unsplash.com/photo-1542314831-068cd1dbfeeb",
+            eventUrl = "https://images.unsplash.com/photo-1542314831-068cd1dbfeeb",
+            highlights = listOf("Vé cáp treo Bà Nà Hills khứ hồi", "Khách sạn 4 sao"),
+            organizer = "Danang Tourism",
+            venueName = "Sân bay Đà Nẵng",
+            venueCity = "Đà Nẵng"
+        ),
+        Ticket(
+            id = "EVT-EVT-01",
+            title = "Đại Lễ Hội Đếm Ngược Countdown Party 2026",
+            category = "Sự kiện",
+            location = "Phố đi bộ Nguyễn Huệ, TP. Hồ Chí Minh",
+            date = "31/12/2025",
+            time = "18:00",
+            price = 0.0,
+            originalPrice = 0.0,
+            rating = 4.9,
+            soldCount = 50000,
+            description = "Đại tiệc ánh sáng, âm nhạc và pháo hoa chào đón năm mới hoành tráng nhất năm.",
+            imageUrl = "https://images.unsplash.com/photo-1470225620780-dba8ba36b745",
+            eventUrl = "https://images.unsplash.com/photo-1470225620780-dba8ba36b745",
+            highlights = listOf("Miễn phí vé vào cửa", "Bắn pháo hoa nghệ thuật tầm cao"),
+            organizer = "UBND TP. Hồ Chí Minh",
+            venueName = "Phố đi bộ Nguyễn Huệ",
+            venueCity = "TP. Hồ Chí Minh"
         )
     )
 
@@ -133,73 +279,46 @@ class TicketRepo {
     }
 
     suspend fun fetchTicketsFromApi(context: Context? = null, query: String = "", category: String = "Tất cả"): List<Ticket> = withContext(Dispatchers.IO) {
-        val fetchedList = mutableListOf<Ticket>()
+        val eventFetchedList = mutableListOf<Ticket>()
 
-        // 0. Kết nối TicketSave Render Backend API (https://ticketsave-api.onrender.com/)
+        // 1. API riêng: sự kiện, ca sĩ, âm nhạc, thể thao, du lịch... từ api/events.json trong repo GitHub
         try {
-            val renderCategory = when (category.lowercase()) {
-                "tất cả" -> null
-                "concert", "ca sĩ", "âm nhạc" -> "concert"
-                "bóng đá", "thể thao" -> "sport"
-                "rạp phim" -> "film"
-                "du lịch" -> "travel"
-                else -> null
-            }
-
-            var renderEvents: List<RenderEventDto> = emptyList()
-            try {
-                val paginated = RenderTicketApiClient.apiService.getEventsPaginated(
-                    category = renderCategory,
-                    query = query.ifBlank { null }
-                )
-                renderEvents = paginated.allEvents
-            } catch (e: Exception) {
-                try {
-                    renderEvents = RenderTicketApiClient.apiService.getEventsList(
-                        category = renderCategory,
-                        query = query.ifBlank { null }
-                    )
-                } catch (e2: Exception) {
-                    Log.e("TicketRepo", "Lỗi getEventsList: ${e2.localizedMessage}")
+            val eventsUrl = EventsApiClient.eventsUrl()
+            if (eventsUrl.isNotBlank()) {
+                val eventTickets = EventsApiClient.api.getEvents(eventsUrl).mapNotNull { it.toDomainModel() }
+                if (eventTickets.isNotEmpty()) {
+                    eventFetchedList.addAll(eventTickets)
+                    Log.d("TicketRepo", "API sự kiện (events.json) trả về ${eventTickets.size} sự kiện")
                 }
             }
-
-            if (renderEvents.isNotEmpty()) {
-                val renderTickets = renderEvents.map { it.toDomainModel() }
-                fetchedList.addAll(0, renderTickets)
-                Log.d("TicketRepo", "Render Backend API (onrender.com) trả về thành công ${renderTickets.size} sự kiện")
-            }
         } catch (e: Exception) {
-            Log.e("TicketRepo", "Lỗi kết nối Render Backend API: ${e.localizedMessage}", e)
+            Log.e("TicketRepo", "Lỗi gọi API sự kiện (events.json): ${e.localizedMessage}", e)
         }
 
-        // 1. Kết nối API-Football (v3.football.api-sports.io - V.League 1)
-        try {
-            val fbResponse = ApiFootballClient.api.getFixtures(leagueId = 340, season = 2024)
-            val fbTickets = fbResponse.response?.map { it.toDomainModel() } ?: emptyList()
-            if (fbTickets.isNotEmpty()) {
-                fetchedList.addAll(fbTickets)
-                Log.d("TicketRepo", "API-Football (Bóng đá) trả về thành công ${fbTickets.size} trận đấu")
-            }
-        } catch (e: Exception) {
-            Log.e("TicketRepo", "Lỗi mạng / HTTP khi gọi API-Football", e)
-        }
-
-        // 2. Kết nối TicketSave REST API Endpoint
-        try {
-            val genericDtos = TicketApiClient.apiService.getEvents(category = category, query = query)
-            val genericTickets = genericDtos.map { it.toDomainModel() }
-            if (genericTickets.isNotEmpty()) {
-                fetchedList.addAll(genericTickets)
-                Log.d("TicketRepo", "REST API Endpoint trả về ${genericTickets.size} vé")
-            }
-        } catch (e: Exception) {
-            Log.e("TicketRepo", "Lỗi mạng / HTTP khi gọi REST API Endpoint", e)
-        }
-
-        if (fetchedList.isNotEmpty()) {
+        // Nếu gọi events.json thành công, merge với các vé mặc định sẵn có
+        if (eventFetchedList.isNotEmpty()) {
+            val nonMovieTickets = remoteTickets.filter { !it.id.startsWith("TMDB_") }
+            val mergedEvents = (eventFetchedList + nonMovieTickets).distinctBy { it.id }
             remoteTickets.clear()
-            remoteTickets.addAll(fetchedList)
+            remoteTickets.addAll(mergedEvents)
+        }
+
+        // 2. TMDB: phim đang chiếu (chỉ gọi khi đã có TMDB_API_KEY)
+        if (TmdbApiClient.isConfigured) {
+            try {
+                val movies = TmdbApiClient.api.getNowPlaying(apiKey = TmdbApiClient.apiKey)
+                    .results.orEmpty()
+                    .mapNotNull { it.toDomainModel() }
+                if (movies.isNotEmpty()) {
+                    remoteTickets.removeAll { it.id.startsWith("TMDB_") }
+                    remoteTickets.addAll(movies)
+                    Log.d("TicketRepo", "TMDB trả về ${movies.size} phim")
+                }
+            } catch (e: Exception) {
+                Log.e("TicketRepo", "Lỗi gọi TMDB: ${e.localizedMessage}")
+            }
+        } else {
+            Log.w("TicketRepo", "Chưa có TMDB_API_KEY nên bỏ qua nguồn phim")
         }
 
         remoteTickets.forEach { ticket ->
@@ -211,7 +330,8 @@ class TicketRepo {
 
     suspend fun fetchArtistsFromApi(): List<Artist> = withContext(Dispatchers.IO) {
         try {
-            val genericArtists = TicketApiClient.apiService.getArtists()
+            val artistsUrl = EventsApiClient.artistsUrl()
+            val genericArtists = if (artistsUrl.isBlank()) emptyList() else EventsApiClient.api.getArtists(artistsUrl)
             genericArtists.map { it.toDomainModel() }.forEach { artist ->
                 if (!remoteArtists.any { it.id == artist.id }) {
                     remoteArtists.add(artist)
@@ -219,7 +339,7 @@ class TicketRepo {
                 firestoreManager.saveArtistToFirestore(artist)
             }
         } catch (e: Exception) {
-            Log.e("TicketRepo", "Lỗi mạng / HTTP khi gọi Artist REST API", e)
+            Log.e("TicketRepo", "Lỗi gọi API nghệ sĩ (artists.json)", e)
         }
 
         return@withContext getArtists()
@@ -405,8 +525,26 @@ class TicketRepo {
                 userReviews = mergedReviews
             )
         }.filter { ticket ->
-            val matchesCategory = category == "Tất cả" ||
-                ticket.category.contains(category, ignoreCase = true)
+            val matchesCategory = when {
+                category == "Tất cả" -> true
+                category.equals("Thể thao", ignoreCase = true) -> 
+                    ticket.category.contains("Thể thao", ignoreCase = true) || 
+                    ticket.category.contains("Bóng đá", ignoreCase = true) ||
+                    ticket.category.contains("Football", ignoreCase = true)
+                category.equals("Ca sĩ", ignoreCase = true) || category.equals("Âm nhạc", ignoreCase = true) ->
+                    ticket.category.contains("Ca sĩ", ignoreCase = true) ||
+                    ticket.category.contains("Âm nhạc", ignoreCase = true) ||
+                    ticket.category.contains("Concert", ignoreCase = true) ||
+                    ticket.category.contains("Nhạc", ignoreCase = true)
+                category.equals("Sự kiện", ignoreCase = true) ->
+                    ticket.category.contains("Sự kiện", ignoreCase = true) ||
+                    ticket.category.contains("Concert", ignoreCase = true) ||
+                    ticket.category.contains("Đại hội", ignoreCase = true)
+                category.equals("Du lịch", ignoreCase = true) ->
+                    ticket.category.contains("Du lịch", ignoreCase = true) ||
+                    ticket.category.contains("Travel", ignoreCase = true)
+                else -> ticket.category.contains(category, ignoreCase = true)
+            }
             val matchesQuery = q.isBlank() ||
                     ticket.title.contains(q, ignoreCase = true) ||
                     ticket.location.contains(q, ignoreCase = true) ||
@@ -502,17 +640,6 @@ class TicketRepo {
 
         realtimeDbManager.saveBookingToRealtimeDb(bookedTicket)
         firestoreManager.saveBookingToFirestore(bookedTicket)
-
-        try {
-            val orderRequest = RenderOrderRequest(
-                eventId = ticket.id,
-                userId = "user_ticketsave_app",
-                items = listOf(RenderOrderItemDto(ticketType = packageName, quantity = quantity))
-            )
-            Log.d("TicketRepo", "Đã gửi đơn hàng '${bookedTicket.bookingId}' lên Render Backend API!")
-        } catch (e: Exception) {
-            Log.e("TicketRepo", "Lỗi gửi order lên Render Backend API: ${e.localizedMessage}")
-        }
 
         return bookedTicket
     }

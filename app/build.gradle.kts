@@ -1,3 +1,4 @@
+import java.io.StringReader
 import java.util.Properties
 
 plugins {
@@ -6,14 +7,22 @@ plugins {
     id("com.google.gms.google-services")
 }
 
-val localProperties = Properties().apply {
-    val localFile = rootProject.file("local.properties")
-    if (localFile.exists()) {
-        localFile.inputStream().use { load(it) }
-    }
+// Đọc file cấu hình qua providers.fileContents để Gradle nhận ra khi file đổi (an toàn với configuration cache)
+fun readProps(fileName: String): Properties = Properties().apply {
+    val text = providers.fileContents(rootProject.layout.projectDirectory.file(fileName)).asText.orNull
+    if (!text.isNullOrBlank()) load(StringReader(text))
 }
-val mockApiToken = localProperties.getProperty("MOCK_API_TOKEN", "ticketsave-official-auth").ifBlank { "ticketsave-official-auth" }
-val mockApiUrl = localProperties.getProperty("MOCK_API_URL", "http://10.0.2.2:3001").ifBlank { "http://10.0.2.2:3001" }
+
+// local.properties (không commit) ghi đè api-keys.defaults.properties (được commit)
+val localProperties = readProps("local.properties")
+val defaultApiProperties = readProps("api-keys.defaults.properties")
+
+fun apiValue(key: String): String =
+    localProperties.getProperty(key).orEmpty()
+        .ifBlank { defaultApiProperties.getProperty(key).orEmpty() }
+        .trim()
+        .replace("\\", "\\\\")
+        .replace("\"", "\\\"")
 
 android {
     namespace = "com.example.ticketsave"
@@ -29,8 +38,8 @@ android {
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-        buildConfigField("String", "MOCK_API_TOKEN", "\"$mockApiToken\"")
-        buildConfigField("String", "MOCK_API_URL", "\"$mockApiUrl\"")
+        buildConfigField("String", "TMDB_API_KEY", "\"${apiValue("TMDB_API_KEY")}\"")
+        buildConfigField("String", "API_BASE_URL", "\"${apiValue("API_BASE_URL")}\"")
     }
 
     buildTypes {
